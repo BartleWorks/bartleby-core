@@ -354,6 +354,24 @@ def test_entry_steps_drop_a_step_left_empty():
     assert config.entry_steps(2) == [EntryStep(players=[1, 2], round=1)]
 
 
+def test_a_player_above_max_players_walks_in_with_the_team_after_the_steps_with_it():
+    """A pick run anyway with more players than it was written for: nobody is left standing outside (#351)."""
+    config = DuelConfig(max_players=2, entry=[EntryStep(players=[2]), EntryStep(players=[1], round=2)])
+
+    assert config.entry_steps(4) == [
+        EntryStep(players=[2]),
+        EntryStep(players=[3]),
+        EntryStep(players=[4]),
+        EntryStep(players=[1], round=2),
+    ]
+    assert config.team_order(4) == [2, 3, 4, 1]
+    assert config.entry_steps(2) == [EntryStep(players=[2]), EntryStep(players=[1], round=2)]
+
+
+def test_with_no_entry_a_player_above_max_players_is_in_the_one_step():
+    assert DuelConfig(max_players=2).entry_steps(3) == [EntryStep(players=[1, 2, 3])]
+
+
 def test_no_entry_is_one_step_of_everyone_connected():
     assert DuelConfig().entry_steps(3) == [EntryStep(players=[1, 2, 3])]
     assert DuelConfig().entry_steps(0) == []

@@ -29,6 +29,12 @@ combat order hands it over as ``order``, player numbers in that order (Default T
 that player's combat as wizsprinter's ``team_order``, so ``ally(last)`` is the order's last
 player in the fight however the team sat. With none, the seats decide, as before.
 
+**Players who join late.** :func:`run_fight` takes ``joins``, the players still on their way,
+each with the awaitable of its join: each starts its combat once its join returns True. A
+``round_hold`` (``hold.RoundHold``) holds every fighter's cast, at the start of each planning
+phase, for the players walking in during that round, and a fight that still has a player to
+join is never counted as one to flee.
+
 wizwalker and wizsprinter are imported where they are used, so importing this module
 pulls in neither. Moved from BartleBot's ``nodes/combat_runner.py`` (BartleBuddy #31,
 Stage 2).
@@ -41,7 +47,7 @@ import contextlib
 import enum
 import logging
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -49,11 +55,13 @@ from typing import NamedTuple
 
 from bartleby.runtime import run_trace
 from bartleby.runtime.combat import dsl
+from bartleby.runtime.combat.hold import RoundHold
 from bartleby.runtime.timing import (
     FLEE_AFTER_ROUNDS,
     FLEE_CONFIRM_TIMEOUT,
     FLEE_TIMEOUT,
     FLEE_VOTE_TIMEOUT,
+    POLL_INTERVAL,
     ROUND_REPORT_READS,
     ROUND_REPORT_RETRY_INTERVAL,
 )
@@ -173,7 +181,10 @@ class FightWatch:
     - no enemy carries damage over time; and
     - none of our players in it did anything with a card on its last turn: a cast (a fizzle
       included), an enchant, a discard or a draw. A large deck can take many turns to reach a
-      hit. Cards run out, so a team that keeps casting passes in the end.
+      hit. Cards run out, so a team that keeps casting passes in the end; and
+    - no player of ours is still to join (*round_hold*'s ``pending``): a late player counts as
+      able to deal damage, as a player whose report can't be read does, since a hitter joining
+      in round 3 is the damage the team is waiting for.
 
     Players are grouped into fights by what each one's duel lists: two of ours share a fight
     when both are participants of it. Neither zone nor duel circle can tell, since two realms
@@ -194,6 +205,7 @@ class FightWatch:
 
     *order*, the duel's combat order as player numbers, is the order wizsprinter counts the
     team from the end in (:meth:`team_order`). A caller may set it once the duel is known.
+    *round_hold* holds each player's cast for the players joining in its round (:meth:`hold_round`).
     """
 
     def __init__(
@@ -204,9 +216,11 @@ class FightWatch:
         casts: Casts | None = None,
         hold: Hold | None = None,
         order: Sequence[int] | None = None,
+        round_hold: RoundHold | None = None,
     ):
         self._numbers = numbers  # client -> 1-based player number
         self.order: tuple[int, ...] = tuple(order or ())
+        self.round_hold = round_hold
         self.log = log
         self._casts = casts
         self._hold = hold
@@ -255,6 +269,30 @@ class FightWatch:
 
     def note_fled(self, client) -> None:
         self.fled.add(self._numbers[client])
+
+    @property
+    def fleeing(self) -> bool:
+        """Whether a flee has been called for: of every fight, or of one fight our players are in."""
+        return self._flee_all_reason is not None or bool(self._fleeing)
+
+    async def hold_round(self, combat) -> None:
+        """Hold *combat*'s cast this planning phase for the players walking in during its round.
+
+        No hold without a *round_hold*, or when the round cannot be read. A flee called for
+        ends the hold at once.
+        """
+        if self.round_hold is None:
+            return
+        try:
+            round_num = int(await combat.client.duel.round_num())
+        except Exception:
+            return
+        waiting = self.round_hold.waiting_for(round_num)
+        if not waiting:
+            return
+        names = ", ".join(f"P{self._numbers[p]}" for p in waiting if p in self._numbers)
+        self.log(f"P{self._numbers[combat.client]} holds its round-{round_num} cast for {names}", logging.DEBUG)
+        await self.round_hold.wait(combat.client, round_num, stop=lambda: self.fleeing)
 
     def number(self, client) -> int:
         return self._numbers[client]
@@ -390,6 +428,9 @@ class FightWatch:
         acted = frozenset(gid for gid, vote in ballot.votes.items() if vote.acted)
         if acted:
             return f"{self._players(acted)} used a card last turn"
+        if self.round_hold is not None and (late := self.round_hold.pending):
+            names = ", ".join(f"P{self._numbers[p]}" for p in late if p in self._numbers)
+            return f"{names} still to join"
         return None
 
     def _flee_unless_by_hand(self, fight: frozenset[int], what: str, *, announce: bool = True) -> bool:
@@ -568,6 +609,10 @@ def _watched_combat_class():
                     run_trace.note(by_hand=True)
                     self.watch.note_turn(self.client, True)  # what the player did cannot be told
                     return
+                # The players walking in this round come first: once they are in, everyone
+                # votes on the same fight, and casts with them on the team.
+                with run_trace.span("combat.round_hold"):
+                    await self.watch.hold_round(self)
                 # Outside SprintyCombat's own mouse_handler block: the flee's clicks take it themselves.
                 # The vote waits on the others, so it is made before the hold is taken.
                 if await self.watch.should_flee(self):
@@ -615,9 +660,10 @@ class CombatRun:
 
     *numbers* maps every client that may fight to its 1-based player number, so the watch
     can group players by fight whichever of them turn up. The time limit runs from creation.
-    *casts*, *hold* and *order* are the watch's: who is cast for at each planning phase, what
-    a cast is made under, and the duel's combat order (the module's docstring). A caller that
-    resolves the duel once the fight has begun sets :attr:`order` then.
+    *casts*, *hold*, *order* and *round_hold* are the watch's: who is cast for at each planning
+    phase, what a cast is made under, the duel's combat order (the module's docstring), and
+    the hold for players joining late. A caller that resolves the duel once the fight has
+    begun sets :attr:`order` then.
     """
 
     def __init__(
@@ -629,8 +675,9 @@ class CombatRun:
         casts: Casts | None = None,
         hold: Hold | None = None,
         order: Sequence[int] | None = None,
+        round_hold: RoundHold | None = None,
     ):
-        self.watch = FightWatch(numbers, log, casts=casts, hold=hold, order=order)
+        self.watch = FightWatch(numbers, log, casts=casts, hold=hold, order=order, round_hold=round_hold)
         self._numbers = numbers
         self._deadline = None if time_limit is None else time.monotonic() + time_limit
         self._tasks: list[tuple[int, asyncio.Task]] = []
@@ -687,6 +734,15 @@ class CombatRun:
             self.stuck = True
         return self.stuck
 
+    def seconds_to_check(self) -> float | None:
+        """Seconds until :meth:`check_time_limit` next has something to do, or None with no limit."""
+        if self._deadline is None or self.stuck:
+            return None
+        now = time.monotonic()
+        if now < self._deadline:
+            return self._deadline - now
+        return max(0.0, self._deadline + FLEE_TIMEOUT - now)
+
     def cancel(self) -> None:
         for task in self.tasks:
             if not task.done():
@@ -716,6 +772,8 @@ async def run_fight(
     time_limit: float | None,
     log: Callable[..., None],
     order: Sequence[int] | None = None,
+    joins: Mapping[object, Awaitable[bool]] | None = None,
+    round_hold: RoundHold | None = None,
 ) -> FightResult:
     """Fight to the end with every one of *clients*, fleeing any fight that cannot be won.
 
@@ -725,24 +783,71 @@ async def run_fight(
     level)``, so the caller decides whose logger the lines are filed under. *order* is the
     duel's combat order, as player numbers, which wizsprinter counts ``ally(-N)`` through.
 
+    *joins* maps each of *clients* still on its way to the awaitable of its join. Every other
+    client's combat starts at once, and each joining one's once its join returns True; one
+    whose join returns False, or raises, is left out. A *round_hold* is told each join's
+    outcome (``joined`` or ``gave_up``), and holds the fighters' casts for the players walking
+    in during their round. The run ends once every started combat is done, and a join still
+    pending then is cancelled, as is every pending join once a flee is called for: walking
+    onto a circle a fight has left, or one being fled, would start a fight of its own. The
+    time limit and the flee cover every player started.
+
     One player's combat raising does not stop the others; it is reported in the result.
     """
     if not clients:
         return FightResult(FightEnd.FINISHED, [])
     await dsl.parse_strategies(dsls)
-    run = CombatRun(dict(zip(clients, numbers)), log, time_limit, order=order)
+    run = CombatRun(dict(zip(clients, numbers)), log, time_limit, order=order, round_hold=round_hold)
     await run.identify()
-    for client, text in zip(clients, dsls):
-        run.start(client, text)
+    dsl_of = dict(zip(clients, dsls))
+    joins = dict(joins or {})
+    for client in clients:
+        if client not in joins:
+            run.start(client, dsl_of[client])
+    pending = {asyncio.ensure_future(join): client for client, join in joins.items()}
+
+    def _settle(future: asyncio.Future, client) -> None:
+        joined = False
+        if not future.cancelled():
+            try:
+                joined = future.result() is True
+            except Exception as exc:
+                logger.debug("The join of P%s raised %r", run.watch.number(client), exc)
+        if joined:
+            run.start(client, dsl_of[client])
+            if round_hold is not None:
+                round_hold.joined(client)
+        elif round_hold is not None:
+            round_hold.gave_up(client)
+
+    def _call_off() -> None:
+        for future in pending:
+            future.cancel()
+
     try:
-        _done, pending = await asyncio.wait(run.tasks, timeout=time_limit)
-        if pending:
-            run.watch.flee_all("The fight ran past its time limit")
-            _done, pending = await asyncio.wait(pending, timeout=FLEE_TIMEOUT)
-        if pending:
-            run.stuck = True
-            run.cancel()
-            await asyncio.gather(*pending, return_exceptions=True)
+        while True:
+            if run.check_time_limit():
+                break
+            if pending and (run.watch.fleeing or (run.tasks and not run.busy)):
+                _call_off()  # the fight is over for us, or being fled: nobody walks in now
+            live = [task for task in run.tasks if not task.done()]
+            if not live and not pending:
+                break
+            timeout = run.seconds_to_check()
+            if pending:
+                # A flee is decided inside a combat: look for it as often as for anything else.
+                timeout = POLL_INTERVAL if timeout is None else min(timeout, POLL_INTERVAL)
+            done, _ = await asyncio.wait([*live, *pending], timeout=timeout, return_when=asyncio.FIRST_COMPLETED)
+            for future in done:
+                if future in pending:
+                    _settle(future, pending.pop(future))
+        if run.stuck:
+            await asyncio.gather(*run.tasks, return_exceptions=True)
     finally:
+        _call_off()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+            for future, client in pending.items():
+                _settle(future, client)
         run.cancel()  # only anything left when this was cancelled from outside
     return run.result()

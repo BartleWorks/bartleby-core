@@ -394,7 +394,9 @@ class DuelConfig(BaseModel):
         """The steps that walk *players* connected players in, P1 to P<players>, empty ones dropped.
 
         No entry is one step of everyone. A player above ``max_players``, which only a pick
-        the user runs anyway can have, is in no step of an entry, as no combat order named one.
+        the user runs anyway can have, gets a step of its own with the team, after the other
+        steps with the team, as :meth:`repair_entry` pads a player no step names: left out,
+        it was never walked in, and its combat waited for a fight it never got to (#351).
         """
         if players < 1:
             return []
@@ -405,6 +407,10 @@ class DuelConfig(BaseModel):
             kept = [p for p in step.players if p <= players]
             if kept:
                 steps.append(EntryStep(players=kept, round=step.round))
+        above = [EntryStep(players=[p]) for p in range(self.max_players + 1, players + 1)]
+        if above:
+            at = sum(1 for s in steps if s.round == 0)
+            steps[at:at] = above
         return steps
 
     def team_order(self, players: int) -> list[int] | None:
