@@ -15,6 +15,7 @@ import pytest
 from bartleby.runtime.actions import node_helpers
 from bartleby.runtime.combat import fight as combat_runner
 from bartleby.runtime.combat.fight import FightEnd, FightWatch, RoundReport, run_fight
+from bartleby.runtime.combat.hold import RoundHold
 from tests.conftest import FakeClient
 
 _ROUNDS = combat_runner.FLEE_AFTER_ROUNDS
@@ -800,3 +801,320 @@ async def test_run_fight_hands_its_order_to_the_watch(monkeypatch):
     await run_fight([_client(11), _client(22)], ["a", "b"], [1, 2], time_limit=None, log=_Log(), order=[2, 1])
 
     assert orders == [[22, 11], [22, 11]]
+
+
+# --- Players who join late (BartleBot #351) --------------------------------------------
+
+
+async def test_a_pending_join_counts_as_able_to_deal_damage():
+    """A hitter joining in round 3 is the damage the team is waiting for: no round counts toward a flee."""
+    clients = [_client(11), _client(22)]
+    late = _client(33)
+    rounds = RoundHold()
+    rounds.expect(late, 5)
+    log = _Log()
+    watch = FightWatch({clients[0]: 1, clients[1]: 2, late: 3}, log, round_hold=rounds)
+    await watch.identify()
+    fight = {11, 22}
+    with _reports({(11, "*"): (fight, False, False), (22, "*"): (fight, False, False)}):
+        decisions = [await _round(watch, clients) for _ in range(_ROUNDS + 1)]
+
+    assert not any(any(d) for d in decisions)
+    assert any("not counted: P3 still to join" in line for line, _level in log.lines)
+
+
+async def test_with_nobody_left_to_join_an_unwinnable_fight_flees_as_before():
+    """A duel with no late step, or whose late players are in or gave up, flees exactly as without a hold."""
+    clients = [_client(11), _client(22)]
+    late = _client(33)
+    rounds = RoundHold()
+    rounds.expect(late, 2)
+    rounds.gave_up(late)
+    watch = FightWatch({clients[0]: 1, clients[1]: 2, late: 3}, _Log(), round_hold=rounds)
+    await watch.identify()
+    fight = {11, 22}
+    with _reports({(11, "*"): (fight, False, False), (22, "*"): (fight, False, False)}):
+        decisions = [await _round(watch, clients) for _ in range(_ROUNDS)]
+
+    assert decisions == [[False, False]] * (_ROUNDS - 1) + [[True, True]]
+
+
+async def test_the_round_hold_comes_before_the_flee_vote():
+    """Held first, everyone votes once the joiner is in: one ballot, with it on the team."""
+    from wizwalker.extensions.wizsprinter import SprintyCombat
+
+    events: list[str] = []
+    client, late = FakeClient(), FakeClient()
+    client.duel.round_num = AsyncMock(return_value=2)
+    rounds = RoundHold()
+    rounds.expect(late, 2)
+    watch = FightWatch({client: 1, late: 2}, _Log(), round_hold=rounds)
+
+    async def wait(fighter, round_num, *, stop):
+        events.append(f"held in round {round_num}")
+
+    async def vote(_combat):
+        events.append("voted")
+        return False
+
+    async def cast(*_args):
+        events.append("cast")
+
+    rounds.wait = wait
+    watch.should_flee = vote
+    combat = combat_runner._watched_combat_class()(client, MagicMock(), watch)
+    with patch.object(SprintyCombat, "handle_round", cast):
+        await combat.handle_round()
+
+    assert events == ["held in round 2", "voted", "cast"]
+
+
+async def test_a_held_cast_is_logged_with_whom_it_waits_for():
+    client, late = FakeClient(), FakeClient()
+    client.duel.round_num = AsyncMock(return_value=1)
+    rounds = RoundHold()
+    rounds.expect(late, 1)
+    rounds.wait = AsyncMock()
+    log = _Log()
+    watch = FightWatch({client: 2, late: 1}, log, round_hold=rounds)
+
+    await watch.hold_round(_combat(client))
+
+    assert ("P2 holds its round-1 cast for P1", logging.DEBUG) in log.lines
+    rounds.wait.assert_awaited_once()
+
+
+async def test_a_flee_called_for_ends_the_hold():
+    client, late = FakeClient(), FakeClient()
+    client.duel.round_num = AsyncMock(return_value=1)
+    rounds = RoundHold()
+    rounds.expect(late, 1)
+    watch = FightWatch({client: 1, late: 2}, _Log(), round_hold=rounds)
+    stops = []
+
+    async def wait(fighter, round_num, *, stop):
+        stops.append(stop())
+        watch.flee_all("The fight ran past its time limit")
+        stops.append(stop())
+
+    rounds.wait = wait
+    await watch.hold_round(_combat(client))
+
+    assert stops == [False, True]
+
+
+async def test_a_round_that_cannot_be_read_holds_nothing():
+    client, late = FakeClient(), FakeClient()
+    client.duel.round_num = AsyncMock(side_effect=RuntimeError("unreadable"))
+    rounds = RoundHold()
+    rounds.expect(late, 1)
+    rounds.wait = AsyncMock()
+    watch = FightWatch({client: 1, late: 2}, _Log(), round_hold=rounds)
+
+    await watch.hold_round(_combat(client))
+
+    rounds.wait.assert_not_awaited()
+
+
+async def _until(condition, timeout: float = 5.0) -> None:
+    """Wait for *condition* to hold, so a loaded machine never fails a test a fixed sleep would."""
+    async with asyncio.timeout(timeout):
+        while not condition():
+            await asyncio.sleep(0.001)
+
+
+def _fights_until(ended: asyncio.Event, started: list):
+    """A stand-in for SprintyCombat that records whose combat started and runs until *ended* is set."""
+
+    async def fight(_client, _dsl, _watch, number=None):
+        started.append(number)
+        await ended.wait()
+
+    return fight
+
+
+async def _forever_until_called_off(called_off: asyncio.Event) -> bool:
+    try:
+        await asyncio.Event().wait()
+    except asyncio.CancelledError:
+        called_off.set()
+        raise
+    return True
+
+
+async def test_a_joining_players_combat_starts_once_its_join_returns_true(monkeypatch):
+    ended, started = asyncio.Event(), []
+    monkeypatch.setattr(combat_runner, "_run_combat", _fights_until(ended, started))
+    p1, p2 = _client(11), _client(22)
+    walked_in = asyncio.Event()
+    rounds = RoundHold()
+    rounds.expect(p2, 1)
+
+    async def join():
+        await walked_in.wait()
+        return True
+
+    fighting = asyncio.create_task(
+        run_fight([p1, p2], ["a", "b"], [1, 2], time_limit=None, log=_Log(), joins={p2: join()}, round_hold=rounds)
+    )
+    await _until(lambda: started == [1])  # P1 fights round 1 while P2 is on its way
+    await asyncio.sleep(0.01)
+    assert started == [1]
+
+    walked_in.set()
+    await _until(lambda: started == [1, 2])
+    assert rounds.pending == []
+
+    ended.set()
+    assert (await asyncio.wait_for(fighting, 5)).end is FightEnd.FINISHED
+
+
+@pytest.mark.parametrize("outcome", ["false", "raises"])
+async def test_a_player_whose_join_fails_is_left_out(monkeypatch, outcome):
+    ended, started = asyncio.Event(), []
+    monkeypatch.setattr(combat_runner, "_run_combat", _fights_until(ended, started))
+    p1, p2 = _client(11), _client(22)
+    rounds = RoundHold()
+    rounds.expect(p2, 2)
+
+    async def join():
+        if outcome == "raises":
+            raise RuntimeError("lost the window")
+        return False
+
+    fighting = asyncio.create_task(
+        run_fight([p1, p2], ["a", "b"], [1, 2], time_limit=None, log=_Log(), joins={p2: join()}, round_hold=rounds)
+    )
+    await _until(lambda: started == [1] and rounds.pending == [])
+    ended.set()
+    result = await asyncio.wait_for(fighting, 5)
+
+    assert started == [1]
+    assert rounds.pending == []
+    assert result == combat_runner.FightResult(FightEnd.FINISHED, [])
+
+
+async def test_a_join_still_pending_once_every_started_combat_is_done_is_called_off(monkeypatch):
+    """Walking onto the circle of a fight that has ended, lost or won, would start a fight of its own."""
+    monkeypatch.setattr(combat_runner, "_run_combat", AsyncMock())  # the fight ends at once
+    p1, p2 = _client(11), _client(22)
+    called_off = asyncio.Event()
+    rounds = RoundHold()
+    rounds.expect(p2, 3)
+
+    result = await asyncio.wait_for(
+        run_fight(
+            [p1, p2],
+            ["a", "b"],
+            [1, 2],
+            time_limit=None,
+            log=_Log(),
+            joins={p2: _forever_until_called_off(called_off)},
+            round_hold=rounds,
+        ),
+        5,
+    )
+
+    assert called_off.is_set()
+    assert result.end is FightEnd.FINISHED
+    assert rounds.pending == []
+
+
+async def test_every_pending_join_is_called_off_once_a_flee_is_called_for(monkeypatch):
+    """P1 is still in the fight being fled; nobody walks into it now."""
+    ended = asyncio.Event()
+
+    async def fight(client, _dsl, watch, number=None):
+        # Stands in for SprintyCombat: votes each planning phase until the fight is fled, then flees.
+        while not await watch.should_flee(_combat(client)):
+            pass
+        await ended.wait()
+
+    monkeypatch.setattr(combat_runner, "_run_combat", fight)
+    monkeypatch.setattr(combat_runner, "POLL_INTERVAL", 0.001)
+    p1, p2 = _client(11), _client(22)
+    called_off = asyncio.Event()
+    with _reports({(11, "*"): ({11}, False, False)}):
+        fighting = asyncio.create_task(
+            run_fight(
+                [p1, p2],
+                ["a", "b"],
+                [1, 2],
+                time_limit=None,
+                log=_Log(),
+                joins={p2: _forever_until_called_off(called_off)},
+            )
+        )
+        await asyncio.wait_for(called_off.wait(), 5)
+    assert not fighting.done()  # P1 is still fleeing
+
+    ended.set()
+    assert (await asyncio.wait_for(fighting, 5)).end is FightEnd.FINISHED
+
+
+async def test_a_join_still_pending_at_the_time_limit_is_called_off_and_the_fight_fled(monkeypatch):
+    async def fight(client, _dsl, watch, number=None):
+        while not await watch.should_flee(_combat(client)):
+            await asyncio.sleep(0.001)
+        watch.note_fled(client)
+
+    monkeypatch.setattr(combat_runner, "_run_combat", fight)
+    p1, p2 = _client(11), _client(22)
+    called_off = asyncio.Event()
+    rounds = RoundHold()
+    rounds.expect(p2, 2)
+    with _reports({(11, "*"): ({11}, True, False)}):
+        result = await asyncio.wait_for(
+            run_fight(
+                [p1, p2],
+                ["a", "b"],
+                [1, 2],
+                time_limit=0.05,
+                log=_Log(),
+                joins={p2: _forever_until_called_off(called_off)},
+                round_hold=rounds,
+            ),
+            5,
+        )
+
+    assert result.end is FightEnd.FLED
+    assert called_off.is_set()
+    assert rounds.pending == []
+
+
+async def test_the_order_names_a_late_player_from_round_one_and_its_combat_starts_once_it_is_in(monkeypatch):
+    """Default Team Duel with P1 at round 2: every id is in the order from the start; wizsprinter skips one not in yet."""
+    orders = []
+    ended = asyncio.Event()
+
+    async def fight(_client, _dsl, watch, number=None):
+        orders.append((number, watch.team_order()))
+        await ended.wait()
+
+    monkeypatch.setattr(combat_runner, "_run_combat", fight)
+    clients = [_client(11), _client(22), _client(33), _client(44)]
+    walked_in = asyncio.Event()
+
+    async def join():
+        await walked_in.wait()
+        return True
+
+    fighting = asyncio.create_task(
+        run_fight(
+            clients,
+            list("abcd"),
+            [1, 2, 3, 4],
+            time_limit=None,
+            log=_Log(),
+            order=[4, 3, 2, 1],
+            joins={clients[0]: join()},
+        )
+    )
+    await _until(lambda: len(orders) == 3)
+    walked_in.set()
+    await _until(lambda: len(orders) == 4)
+    ended.set()
+    await asyncio.wait_for(fighting, 5)
+
+    assert sorted(orders) == [(n, [44, 33, 22, 11]) for n in (1, 2, 3, 4)]
+    assert orders[-1][0] == 1  # P1's combat started last, once its join was in
