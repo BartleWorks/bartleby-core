@@ -8,6 +8,40 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Breaking
+
+- **`DuelConfig.entry_steps(n)` gives a player above `max_players` a step of its own** with
+  the team, after the other steps with the team, as `repair_entry` pads a player no step
+  names; `team_order(n)` follows. Only a pick the user runs anyway can have one. Left out, it
+  was never walked in, and its combat waited for a fight it never got to until the time limit,
+  or for ever with none (BartleBot #351).
+
+### Added
+
+- **`run_fight(..., joins=, round_hold=)`**: *joins* maps each player still on its way to the
+  awaitable of its join, and each starts its combat once its join returns True; one whose
+  join returns False or raises is left out. The run ends once every started combat is done,
+  and a join still pending then is cancelled, as is every pending join once a flee is called
+  for. `run_fight` is otherwise unchanged (BartleBot #351).
+- **`hold.RoundHold`**, a cast held in any round for the players walking in during it:
+  `expect(player, round)`, `walking_in(player, round)`, `joined(player)`, `gave_up(player)`,
+  `pending`, `waiting_for(round)` and `wait(fighter, round, stop=)`. `CombatRun(round_hold=)`
+  and `FightWatch(round_hold=)` take one, and each watched combat waits on it at the start of
+  every planning phase, before its flee vote (`FightWatch.hold_round`). The wait ends once
+  nobody is left to wait for, AMBIENT_HELP_HOLD after the later of the round's planning phase
+  and its latest join, once the planning phase has ended, or once a flee is called for.
+  `FirstCastHold` is unchanged, and shares its end with it (`hold.hold_ends`).
+- **A player still to join counts as able to deal damage** in `FightWatch`'s flee rule, as a
+  player whose report can't be read does: a fight with a `round_hold` whose `pending` isn't
+  empty never counts a round toward fleeing. Without a `round_hold`, or with nobody pending,
+  it flees as before.
+- **`late_join.wait_for_planning(members, round)`**, which waits, through the players already
+  in a fight, for the planning phase of a round or a later one, and returns the round read,
+  or None once none of them is in battle.
+- `FightWatch.fleeing`, whether a flee has been called for, and `CombatRun.seconds_to_check()`.
+
 ## 0.16.0
 
 ### Breaking
