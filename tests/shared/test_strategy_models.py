@@ -5,13 +5,18 @@ from pathlib import Path
 
 import pytest
 
+from bartleby.shared import strategy_models
 from bartleby.shared.strategy_models import (
+    DUEL_FORMAT,
+    MAX_JOIN_ROUND,
     DeckData,
     DeckPreset,
     DuelCombatStrategy,
     DuelConfig,
+    EntryStep,
     PlayerAssignment,
     PlayerCombatStrategy,
+    one_at_a_time,
 )
 
 # ---------------------------------------------------------------------------
@@ -169,7 +174,7 @@ def test_dcs_save_load_roundtrip(tmp_path: Path):
         name="Boss Fight",
         min_players=2,
         max_players=4,
-        combat_order=[4, 3, 2, 1],
+        entry=one_at_a_time([4, 3, 2, 1]),
         player_assignments=[
             PlayerAssignment(players=[1], player_combat_strategy_id="pcs-1"),
         ],
@@ -178,18 +183,221 @@ def test_dcs_save_load_roundtrip(tmp_path: Path):
     dcs.save(path)
     loaded = DuelCombatStrategy.load(path)
     assert loaded.id == dcs.id
-    assert loaded.combat_order == [4, 3, 2, 1]
+    assert loaded.entry == one_at_a_time([4, 3, 2, 1])
     assert len(loaded.player_assignments) == 1
     assert loaded.player_assignments[0].players == [1]
 
 
-def test_dcs_simultaneous_combat_order_none(tmp_path: Path):
-    """combat_order=None (simultaneous) survives a round-trip."""
-    dcs = DuelCombatStrategy(name="X", combat_order=None)
+def test_dcs_with_no_entry_round_trips_with_none(tmp_path: Path):
+    """No entry (everyone at once) is left out of the file and survives a round-trip."""
+    dcs = DuelCombatStrategy(name="X")
     path = tmp_path / f"{dcs.id}.json"
     dcs.save(path)
-    loaded = DuelCombatStrategy.load(path)
-    assert loaded.combat_order is None
+    assert "entry" not in json.loads(path.read_text(encoding="utf-8"))
+    assert DuelCombatStrategy.load(path).entry == []
+
+
+# ---------------------------------------------------------------------------
+# DuelConfig entry (BartleBot #337)
+# ---------------------------------------------------------------------------
+
+
+def test_a_step_with_the_team_leaves_its_round_out_of_the_file():
+    dcs = DuelCombatStrategy(name="X", entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)])
+
+    assert dcs.file_dump()["entry"] == [{"players": [1, 2, 3]}, {"players": [4], "round": 2}]
+
+
+def test_every_duel_is_written_in_the_duel_format():
+    assert DuelCombatStrategy(name="X").file_dump()["format"] == DUEL_FORMAT == 2
+
+
+def test_the_format_sits_where_it_always_has_after_the_name():
+    keys = list(DuelCombatStrategy(name="X", history=["a"]).file_dump())
+
+    assert keys[keys.index("name") + 1] == "format"
+
+
+def test_a_duel_from_a_newer_format_keeps_its_format():
+    assert DuelCombatStrategy(name="X", format=DUEL_FORMAT + 1).format == DUEL_FORMAT + 1
+
+
+def test_a_duel_nested_in_another_file_carries_its_format_too():
+    """exclude_defaults would drop a format of 2 if 2 were the default; a nested duel keeps it."""
+
+    class Holder(PlayerAssignment):
+        duels: list[DuelCombatStrategy] = []
+
+    holder = Holder(players=[1], duels=[DuelCombatStrategy(name="X")])
+
+    assert holder.model_dump(exclude_defaults=True)["duels"][0]["format"] == DUEL_FORMAT
+
+
+@pytest.fixture
+def fresh_legacy_warnings(monkeypatch):
+    monkeypatch.setattr(strategy_models, "_LEGACY_WARNED", set())
+
+
+def test_a_file_still_holding_combat_order_loads_with_no_entry_and_names_the_file(
+    tmp_path: Path, caplog, fresh_legacy_warnings
+):
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps({"name": "Old", "id": "old-id", "combat_order": [4, 3, 2, 1]}), encoding="utf-8")
+
+    with caplog.at_level("WARNING"):
+        loaded = DuelCombatStrategy.load(path)
+
+    assert loaded.entry == []
+    assert "combat_order" not in loaded.file_dump()
+    warning = next(r for r in caplog.records if "combat_order" in r.getMessage())
+    assert warning.levelname == "WARNING"
+    assert str(path) in warning.getMessage()
+    assert "'Old' (old-id)" in warning.getMessage()
+
+
+def test_the_combat_order_warning_is_logged_once_per_duel(caplog, fresh_legacy_warnings):
+    data = {"name": "Old", "id": "old-id", "combat_order": [1, 2]}
+
+    with caplog.at_level("WARNING"):
+        DuelCombatStrategy.model_validate(data)
+        DuelCombatStrategy.model_validate(data)
+
+    assert sum("combat_order" in r.getMessage() for r in caplog.records) == 1
+
+
+def test_a_player_named_twice_keeps_its_first_step(caplog):
+    with caplog.at_level("WARNING"):
+        config = DuelConfig(max_players=2, entry=[EntryStep(players=[2]), EntryStep(players=[1, 2])])
+
+    assert config.entry == one_at_a_time([2, 1])
+    assert "named twice" in caplog.text
+
+
+def test_a_player_out_of_range_is_dropped(caplog):
+    with caplog.at_level("WARNING"):
+        config = DuelConfig(max_players=2, entry=one_at_a_time([3, 2, 0, 1]))
+
+    assert config.entry == one_at_a_time([2, 1])
+    assert "outside 1 to 2" in caplog.text
+
+
+def test_a_round_out_of_range_joins_with_the_team(caplog):
+    with caplog.at_level("WARNING"):
+        config = DuelConfig(
+            max_players=2,
+            entry=[EntryStep(players=[1]), EntryStep(players=[2], round=MAX_JOIN_ROUND + 1)],
+        )
+
+    assert config.entry == one_at_a_time([1, 2])
+    assert "outside 0 to 5" in caplog.text
+
+
+def test_a_round_below_zero_joins_with_the_team():
+    config = DuelConfig(max_players=2, entry=[EntryStep(players=[1]), EntryStep(players=[2], round=-1)])
+
+    assert config.entry == one_at_a_time([1, 2])
+
+
+def test_an_empty_step_is_dropped(caplog):
+    with caplog.at_level("WARNING"):
+        config = DuelConfig(max_players=2, entry=[EntryStep(players=[]), *one_at_a_time([2, 1])])
+
+    assert config.entry == one_at_a_time([2, 1])
+    assert "no player in it" in caplog.text
+
+
+def test_the_steps_are_sorted_stably_by_round():
+    config = DuelConfig(
+        max_players=4,
+        entry=[
+            EntryStep(players=[4], round=2),
+            EntryStep(players=[3]),
+            EntryStep(players=[2], round=1),
+            EntryStep(players=[1]),
+        ],
+    )
+
+    assert [(s.players, s.round) for s in config.entry] == [([3], 0), ([1], 0), ([2], 1), ([4], 2)]
+
+
+def test_a_player_no_step_names_joins_with_the_team_after_the_others():
+    config = DuelConfig(max_players=4, entry=[EntryStep(players=[2]), EntryStep(players=[1], round=2)])
+
+    assert [(s.players, s.round) for s in config.entry] == [([2], 0), ([3], 0), ([4], 0), ([1], 2)]
+
+
+def test_one_step_of_everyone_is_stored_as_no_entry():
+    assert DuelConfig(max_players=3, entry=[EntryStep(players=[3, 1, 2])]).entry == []
+
+
+def test_one_late_step_of_everyone_is_kept():
+    config = DuelConfig(max_players=2, entry=[EntryStep(players=[1, 2], round=1)])
+
+    assert config.entry == [EntryStep(players=[1, 2], round=1)]
+
+
+def test_a_valid_entry_is_left_alone():
+    entry = [EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)]
+
+    assert DuelConfig(entry=entry).entry == entry
+
+
+def test_entry_steps_drop_players_not_connected():
+    config = DuelConfig(min_players=2, entry=one_at_a_time([4, 3, 2, 1]))
+
+    assert config.entry_steps(2) == one_at_a_time([2, 1])
+
+
+def test_entry_steps_drop_a_step_left_empty():
+    config = DuelConfig(entry=[EntryStep(players=[3, 4]), EntryStep(players=[1, 2], round=1)])
+
+    assert config.entry_steps(2) == [EntryStep(players=[1, 2], round=1)]
+
+
+def test_no_entry_is_one_step_of_everyone_connected():
+    assert DuelConfig().entry_steps(3) == [EntryStep(players=[1, 2, 3])]
+    assert DuelConfig().entry_steps(0) == []
+
+
+def test_the_team_order_is_the_steps_flattened_when_each_holds_one_player():
+    config = DuelConfig(entry=one_at_a_time([4, 3, 2, 1]))
+
+    assert config.team_order(4) == [4, 3, 2, 1]
+    assert config.team_order(2) == [2, 1]
+
+
+def test_there_is_no_team_order_with_a_step_of_several_players():
+    config = DuelConfig(entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)])
+
+    assert config.team_order(4) is None
+    assert config.team_order(1) == [1]
+
+
+def test_there_is_no_team_order_with_no_entry():
+    assert DuelConfig().team_order(4) is None
+
+
+def test_the_starters_are_the_first_step_with_the_team():
+    config = DuelConfig(entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)])
+
+    assert config.starters(4) == [1, 2, 3]
+    assert DuelConfig().starters(2) == [1, 2]
+
+
+def test_a_first_step_that_waits_for_a_round_starts_nobody():
+    config = DuelConfig(entry=[EntryStep(players=[3, 4]), EntryStep(players=[1, 2], round=1)])
+
+    assert config.starters(4) == [3, 4]
+    # With two connected, their first step is the one that waits for round 1.
+    assert config.starters(2) == []
+
+
+def test_a_duel_accepts_no_team_whose_first_step_waits_for_a_round():
+    config = DuelConfig(min_players=1, entry=[EntryStep(players=[3, 4]), EntryStep(players=[1, 2], round=1)])
+
+    assert config.accepts(4)
+    assert not config.accepts(2)
+    assert not config.accepts(5)
 
 
 # ---------------------------------------------------------------------------

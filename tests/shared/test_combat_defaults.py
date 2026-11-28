@@ -13,7 +13,7 @@ from bartleby.shared.combat_defaults import (
     shortfall_text,
     slot_dsls,
 )
-from bartleby.shared.strategy_models import DuelCombatStrategy, PlayerAssignment, PlayerCombatStrategy
+from bartleby.shared.strategy_models import DuelCombatStrategy, EntryStep, PlayerAssignment, PlayerCombatStrategy
 
 HITTER = PlayerCombatStrategy(id="hitter", name="Hitter", dsl="any<damage>")
 SUPPORT = PlayerCombatStrategy(id="support", name="Support", dsl="any<blade> @ ally(last)")
@@ -133,3 +133,20 @@ def test_a_shortfall_says_where_the_players_are():
     duel = DuelCombatStrategy(name="Boss", min_players=4, max_players=4)
     assert shortfall_text(duel, 2) == "'Boss' takes 4 players, and 2 are connected"
     assert shortfall_text(duel, 1, where="in the fight") == "'Boss' takes 4 players, and 1 is in the fight"
+
+
+def test_a_shortfall_with_nobody_to_start_the_fight_says_so():
+    """A team of a size the duel takes, whose first step waits for a round (BartleBot #337)."""
+    duel = DuelCombatStrategy(
+        name="Boss", min_players=1, entry=[EntryStep(players=[3, 4]), EntryStep(players=[1, 2], round=1)]
+    )
+    assert shortfall_text(duel, 2) == "'Boss' starts nobody with the team when 2 are connected"
+
+
+def test_a_choice_that_starts_nobody_for_some_sizes_names_them():
+    duel = DuelCombatStrategy(
+        name="Boss", min_players=2, entry=[EntryStep(players=[3, 4]), EntryStep(players=[1, 2], round=1)]
+    )
+    assert _notes(TeamSize.TEAM, duel) == [
+        "It starts nobody with the team with 2 clients connected, so the recommended one is used."
+    ]

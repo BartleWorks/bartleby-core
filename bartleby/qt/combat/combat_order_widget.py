@@ -6,6 +6,12 @@ that reasoning is written down; what matters here is that ``_order[0]`` is the p
 enters *first* and is drawn *rightmost*, so every loop that builds a row reverses and
 every loop that reads or writes the value does not.
 
+Its value is a duel's entry steps (:class:`~bartleby.shared.strategy_models.EntryStep`), and
+it draws the two shapes the editor has always offered: everyone at once, which is no steps
+and the checked box, and one player per step, which is an order of chips. Any other entry,
+a step of several players or one with a round, is drawn as its players in order and handed
+back unchanged until the user edits the row (BartleBot #337, whose last stage draws steps).
+
 Moved from BartleBot's ``gui/sidebar/sections/combat_order_widget.py``.
 """
 
@@ -29,6 +35,7 @@ from bartleby.qt.theming.theme import THEME
 from bartleby.qt.theming.themed import set_style_sheet
 from bartleby.qt.widgets.cards.duel_slot_gem import DuelSlotGem, duel_slot_tooltip
 from bartleby.qt.widgets.layout.discard import discard_widget
+from bartleby.shared.strategy_models import EntryStep
 
 _CHIP_MIME = "application/x-bartleby-combat-order-chip"
 _ORDINALS = ["1st", "2nd", "3rd", "4th"]
@@ -176,7 +183,7 @@ class CombatOrderWidget(QWidget):
     :mod:`bartleby.qt.widgets.cards.duel_slot_gem`. Only the *drawing* is mirrored: the value
     is still an ordinary first-to-last list, so nothing outside this widget changes.
 
-    get_value() returns [] when the checkbox is checked (empty order).
+    get_value() returns [] when the checkbox is checked (no entry), else the steps.
     set_value([]) checks the checkbox; any non-empty list unchecks it and
     arranges the chips. Partial orders are padded with missing players in
     ascending order so the chip row always shows max_players chips.
@@ -188,6 +195,8 @@ class CombatOrderWidget(QWidget):
         super().__init__(parent)
         self._max_players = max_players
         self._order: list[int] = list(range(1, max_players + 1))
+        # An entry the row can't draw as it is, handed back as it came until an edit; see the module docstring.
+        self._held: list[EntryStep] | None = None
         self._editable = True
         self._drag_enabled = True
         self._suppress = False
@@ -313,14 +322,19 @@ class CombatOrderWidget(QWidget):
         """
         self._header_layout.addWidget(widget)
 
-    def get_value(self) -> list[int]:
-        """Return current order, or [] if the checkbox is checked."""
+    def get_value(self) -> list[EntryStep]:
+        """The entry the row shows: [] if the checkbox is checked, else one step per player in order."""
         if self._checkbox.isChecked():
             return []
-        return list(self._order)
+        if self._held is not None:
+            return [step.model_copy(deep=True) for step in self._held]
+        return [EntryStep(players=[p]) for p in self._order]
 
-    def set_value(self, order: list[int]) -> None:
-        """Set the displayed order. [] checks the checkbox; non-empty unchecks it."""
+    def set_value(self, steps: list[EntryStep]) -> None:
+        """Show *steps*: [] checks the checkbox; non-empty unchecks it and lays out their players in order."""
+        order = [p for step in steps for p in step.players]
+        plain = all(len(step.players) == 1 and not step.round for step in steps)
+        self._held = None if plain else [step.model_copy(deep=True) for step in steps]
         self._suppress = True
         self._checkbox.blockSignals(True)
         if not order:
@@ -357,6 +371,9 @@ class CombatOrderWidget(QWidget):
         self._order = [p for p in self._order if p <= n]
         missing = [p for p in range(1, n + 1) if p not in self._order]
         self._order = self._order + missing
+        if self._held is not None:
+            held = [EntryStep(players=[p for p in step.players if p <= n], round=step.round) for step in self._held]
+            self._held = [step for step in held if step.players] + [EntryStep(players=[p]) for p in missing]
         self._rebuild_chips()
 
     def set_editable(self, enabled: bool) -> None:
@@ -391,6 +408,7 @@ class CombatOrderWidget(QWidget):
         except ValueError:
             return
         self._order[i], self._order[j] = self._order[j], self._order[i]
+        self._held = None
         self._rebuild_chips()
         self.changed.emit()
 
@@ -398,6 +416,7 @@ class CombatOrderWidget(QWidget):
         if self._suppress:
             return
         self._drag_enabled = self._editable and not checked
+        self._held = None
         self._header_row.setVisible(not checked)
         self._chip_row.setVisible(not checked)
         for chip in self._chips:

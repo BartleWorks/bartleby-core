@@ -9,6 +9,7 @@ from bartleby.qt.combat.combat_order_widget import CombatOrderWidget
 from bartleby.qt.theming.account_accent import account_accent, account_tint
 from bartleby.qt.theming.theme import THEME
 from bartleby.qt.widgets.pills.player_pills import PlayerPillBar
+from bartleby.shared.strategy_models import one_at_a_time
 
 
 def _chip_for(widget: CombatOrderWidget, player: int):
@@ -18,7 +19,7 @@ def _chip_for(widget: CombatOrderWidget, player: int):
 def test_an_uncolored_chip_looks_exactly_as_it_always_did(qapp):
     """Nothing hooked is the normal authoring case and must not pick a default color."""
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     style = _chip_for(widget, 1).styleSheet()
 
@@ -30,7 +31,7 @@ def test_a_colored_chip_is_tinted_and_outlined_rather_than_filled(qapp):
     """Four saturated fills would make the combat order the loudest thing on the panel,
     when all it is saying is an order the positions already give. See ``AccountPill``."""
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     widget.set_player_color_keys([5, None, None, None])
 
@@ -42,7 +43,7 @@ def test_a_colored_chip_is_tinted_and_outlined_rather_than_filled(qapp):
 def test_a_chip_and_its_pill_agree_about_the_slot_s_color(qapp):
     """The whole of issue #40 in one assertion."""
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
     widget.set_player_color_keys([2, 5, 7, 1])
     bar = PlayerPillBar()
     bar.set_value([3])
@@ -55,7 +56,7 @@ def test_a_chip_and_its_pill_agree_about_the_slot_s_color(qapp):
 def test_colors_survive_a_reorder(qapp):
     """The chips are rebuilt on every swap, so each rebuild has to arrive colored."""
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
     widget.set_player_color_keys([2, 5, 7, 1])
 
     widget._swap_players(1, 4)
@@ -66,7 +67,7 @@ def test_colors_survive_a_reorder(qapp):
 
 def test_colors_survive_a_max_players_change(qapp):
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
     widget.set_player_color_keys([2, 5, 7, 1])
 
     widget.set_max_players(2)
@@ -77,7 +78,7 @@ def test_colors_survive_a_max_players_change(qapp):
 
 def test_a_short_color_list_leaves_the_rest_of_the_chips_plain(qapp):
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     widget.set_player_color_keys([2, 5])
 
@@ -88,7 +89,7 @@ def test_a_short_color_list_leaves_the_rest_of_the_chips_plain(qapp):
 def test_a_disabled_chip_drops_its_color_for_the_app_wide_off_look(qapp):
     """A chip that cannot be dragged is off, and "off" is one look everywhere."""
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
     widget.set_player_color_keys([2, 5, 7, 1])
 
     widget.set_editable(False)

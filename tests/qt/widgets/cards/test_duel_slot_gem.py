@@ -18,9 +18,10 @@ import json
 import pytest
 from PIL import Image
 
-from bartleby.runtime.combat.strategy_summary import format_combat_order
+from bartleby.runtime.combat.strategy_summary import format_order
 from bartleby.runtime.game import card_art
 from bartleby.runtime.game.card_art import duel_slot_icon_name
+from bartleby.shared.strategy_models import one_at_a_time
 
 # -- the read side -----------------------------------------------------------------------
 
@@ -67,11 +68,11 @@ def test_the_tooltip_names_the_symbol_without_any_art(art_home):
 
 
 def test_the_order_facet_reads_right_to_left():
-    assert format_combat_order([1, 2, 3]) == "P3 ← P2 ← P1"
+    assert format_order([1, 2, 3]) == "P3 ← P2 ← P1"
 
 
 def test_an_empty_order_is_still_a_word():
-    assert format_combat_order([]) == "Simultaneous"
+    assert format_order([]) == "Simultaneous"
 
 
 def test_the_facet_reverses_the_stored_list_and_not_the_caller_s():
@@ -79,7 +80,7 @@ def test_the_facet_reverses_the_stored_list_and_not_the_caller_s():
     handing over the first-to-last list it stores."""
     order = [3, 1, 2]
 
-    assert format_combat_order(order) == "P2 ← P1 ← P3"
+    assert format_order(order) == "P2 ← P1 ← P3"
     assert order == [3, 1, 2]
 
 
@@ -108,7 +109,7 @@ def test_the_chips_are_drawn_right_to_left(qapp):
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     assert _chip_players(widget) == [4, 3, 2, 1]
 
@@ -119,9 +120,9 @@ def test_the_value_is_still_stored_first_to_last(qapp):
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
-    widget.set_value([3, 1, 4, 2])
+    widget.set_value(one_at_a_time([3, 1, 4, 2]))
 
-    assert widget.get_value() == [3, 1, 4, 2]
+    assert widget.get_value() == one_at_a_time([3, 1, 4, 2])
     assert _chip_players(widget) == [2, 4, 1, 3]
 
 
@@ -131,12 +132,12 @@ def test_each_header_cell_sits_over_its_own_chip(qapp):
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     # Header cell i names position i; the chip beneath it holds that position's player.
     positions = _visible_header_slots(widget)
     assert positions == [4, 3, 2, 1]
-    assert [widget.get_value()[p - 1] for p in positions] == _chip_players(widget)
+    assert [widget.get_value()[p - 1].players[0] for p in positions] == _chip_players(widget)
 
 
 def test_a_two_player_duel_keeps_sun_and_eye_not_star_and_moon(qapp):
@@ -145,7 +146,7 @@ def test_a_two_player_duel_keeps_sun_and_eye_not_star_and_moon(qapp):
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     widget.set_max_players(2)
 
@@ -168,11 +169,11 @@ def test_a_swap_still_reorders_by_player(qapp):
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
     widget._swap_players(1, 4)
 
-    assert widget.get_value() == [4, 2, 3, 1]
+    assert widget.get_value() == one_at_a_time([4, 2, 3, 1])
     assert _chip_players(widget) == [1, 3, 2, 4]
 
 

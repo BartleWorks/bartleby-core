@@ -18,6 +18,10 @@ was made from (:mod:`bartleby.shared.content_hash`), and carries a ``format``: t
 it is 1, so no file written before it existed changes. A product refuses to save over a
 file whose format is newer than :data:`LIBRARY_FORMAT`, since the models drop fields
 they don't know and the save would lose them.
+
+Format 2 is a duel's :attr:`DuelConfig.entry`, which replaced ``combat_order`` (BartleBot
+#337). Every duel is written in it, so a build that knows only format 1 opens one read-only
+rather than saving over it without its entry. Player strategies and decks are still format 1.
 """
 
 from __future__ import annotations
@@ -26,15 +30,25 @@ import json
 import logging
 import os
 import tempfile
+from collections.abc import Iterable
 from pathlib import Path
 from uuid import uuid4
 
-from pydantic import BaseModel, Field, field_validator, model_validator
+from pydantic import BaseModel, Field, ValidationInfo, field_validator, model_validator
 
 logger = logging.getLogger(__name__)
 
 #: The newest library file format this build reads and writes.
-LIBRARY_FORMAT = 1
+LIBRARY_FORMAT = 2
+
+#: The format every duel file is written in: the first with :attr:`DuelConfig.entry`.
+DUEL_FORMAT = 2
+
+#: The latest round a step of a duel's entry may wait for. Round 0 is with the team.
+MAX_JOIN_ROUND = 5
+
+#: The duels logged for a file still holding ``combat_order``, by id: each once per process.
+_LEGACY_WARNED: set[str] = set()
 
 #: The Role tags a player strategy or a deck stores, in the order they are stored and offered.
 ROLE_TAGS: tuple[str, ...] = (
@@ -235,6 +249,61 @@ class PlayerAssignment(BaseModel):
         return self.player_combat_strategy_id is not None
 
 
+class EntryStep(BaseModel):
+    """One step of a duel's entry: players who walk into the fight together.
+
+    *round* is the round whose planning phase they walk in during: 0, left out of the
+    file, is with the team, and 1 to :data:`MAX_JOIN_ROUND` is joining late.
+    """
+
+    players: list[int]
+    round: int = 0
+
+
+def one_at_a_time(order: Iterable[int]) -> list[EntryStep]:
+    """An entry walking in the players of *order* one at a time, first to last: what a combat order was."""
+    return [EntryStep(players=[p]) for p in order]
+
+
+def collapse_entry(steps: list[EntryStep], max_players: int) -> list[EntryStep]:
+    """*steps*, or no steps when they are one step holding all of P1 to P<max_players> with the team.
+
+    No entry is the one stored form of everyone at once, so it stays that when
+    ``max_players`` changes. The model's repair and the duel editor both store through this.
+    """
+    if len(steps) == 1 and not steps[0].round and sorted(steps[0].players) == list(range(1, max_players + 1)):
+        return []
+    return steps
+
+
+def _drop_legacy_combat_order(data: object, info: ValidationInfo) -> object:
+    """Drop a ``combat_order`` the migration missed, logging the duel once: it then enters everyone at once.
+
+    There is no converter (BartleBot #337): every duel that existed was migrated by
+    BartleBot's ``tools/migrate_duel_entry.py``, so a file still holding the field is one
+    it missed, and the WARNING is how it is seen. A loader that knows the file passes it
+    as the validation context's ``path``.
+    """
+    if not isinstance(data, dict) or "combat_order" not in data:
+        return data
+    data = dict(data)
+    order = data.pop("combat_order")
+    key = str(data.get("id") or data.get("name") or "")
+    if key not in _LEGACY_WARNED:
+        _LEGACY_WARNED.add(key)
+        context = info.context if isinstance(info.context, dict) else {}
+        where = f" in {context['path']}" if context.get("path") else ""
+        logger.warning(
+            "Duel %r (%s)%s still holds combat_order %r, which this version no longer reads, so its "
+            "players enter at once. tools/migrate_duel_entry.py migrates it",
+            data.get("name", ""),
+            data.get("id", "no id"),
+            where,
+            order,
+        )
+    return data
+
+
 class DuelConfig(BaseModel):
     """The shape of a duel-level combat config — no identity of its own.
 
@@ -245,11 +314,14 @@ class DuelConfig(BaseModel):
 
     min_players: int = 1
     max_players: int = 4
-    # None = all players enter combat simultaneously; list = sequential entry order (1-based)
-    combat_order: list[int] | None = None
+    #: How the players walk in: steps in sequence, each step's players together. Empty is
+    #: everyone at once, and the only way that is stored; one player per step is an order.
+    entry: list[EntryStep] = Field(default_factory=list)
     player_assignments: list[PlayerAssignment] = Field(default_factory=list)
     # Author-written: what this fight needs and why.
     description: str = ""
+
+    _legacy_order = model_validator(mode="before")(_drop_legacy_combat_order)
 
     @model_validator(mode="after")
     def clamp_player_range(self) -> DuelConfig:
@@ -271,14 +343,98 @@ class DuelConfig(BaseModel):
             self.max_players = self.min_players
         return self
 
+    @model_validator(mode="after")
+    def repair_entry(self) -> DuelConfig:
+        """Keep the entry one a run can walk, as :meth:`clamp_player_range` keeps the range.
+
+        A hand-edited file still opens: a player outside 1 to ``max_players``, or named
+        twice (the first is kept), is dropped, a round outside 0 to :data:`MAX_JOIN_ROUND`
+        becomes 0, and a step left empty goes, each logged. The steps are sorted stably by
+        round. A player no step names gets a step of its own after the other steps with
+        the team, in ascending order, as the editor pads a partial order. One step holding
+        everyone with the team is stored as no entry, the one form of everyone at once, so
+        it stays everyone at once when ``max_players`` changes.
+        """
+        if not self.entry:
+            return self
+        what = repr(getattr(self, "name", "")) if getattr(self, "name", "") else "config"
+        seen: set[int] = set()
+        steps: list[EntryStep] = []
+        for step in self.entry:
+            kept = []
+            for p in step.players:
+                if not 1 <= p <= self.max_players:
+                    logger.warning("Duel %s: dropping P%s from its entry, outside 1 to %s", what, p, self.max_players)
+                elif p in seen:
+                    logger.warning("Duel %s: dropping P%s from its entry, named twice", what, p)
+                else:
+                    seen.add(p)
+                    kept.append(p)
+            joins = step.round
+            if not 0 <= joins <= MAX_JOIN_ROUND:
+                logger.warning(
+                    "Duel %s: round %s is outside 0 to %s, so it joins with the team", what, joins, MAX_JOIN_ROUND
+                )
+                joins = 0
+            if not kept:
+                logger.warning("Duel %s: dropping an entry step with no player in it", what)
+                continue
+            steps.append(EntryStep(players=kept, round=joins))
+        steps.sort(key=lambda s: s.round)
+        missing = [EntryStep(players=[p]) for p in range(1, self.max_players + 1) if p not in seen]
+        if missing and steps:
+            at = sum(1 for s in steps if s.round == 0)
+            steps[at:at] = missing
+        steps = collapse_entry(steps, self.max_players)
+        if steps != self.entry:
+            self.entry = steps
+        return self
+
+    def entry_steps(self, players: int) -> list[EntryStep]:
+        """The steps that walk *players* connected players in, P1 to P<players>, empty ones dropped.
+
+        No entry is one step of everyone. A player above ``max_players``, which only a pick
+        the user runs anyway can have, is in no step of an entry, as no combat order named one.
+        """
+        if players < 1:
+            return []
+        if not self.entry:
+            return [EntryStep(players=list(range(1, players + 1)))]
+        steps = []
+        for step in self.entry:
+            kept = [p for p in step.players if p <= players]
+            if kept:
+                steps.append(EntryStep(players=kept, round=step.round))
+        return steps
+
+    def team_order(self, players: int) -> list[int] | None:
+        """The order the team sits in, for wizsprinter's ``ally(-N)``: the steps flattened, or None.
+
+        None when a step holds several players, who sit in whatever order they arrive, and
+        with no entry at all: then the seats decide, as they did with no combat order.
+        """
+        if not self.entry:
+            return None
+        steps = self.entry_steps(players)
+        if not steps or any(len(step.players) != 1 for step in steps):
+            return None
+        return [step.players[0] for step in steps]
+
+    def starters(self, players: int) -> list[int]:
+        """Who starts the fight for *players* connected: the first step's players, when it joins with the team."""
+        steps = self.entry_steps(players)
+        return list(steps[0].players) if steps and steps[0].round == 0 else []
+
     def accepts(self, players: int) -> bool:
         """Whether *players* connected clients is a team this duel was written for.
 
-        ``min_players`` and ``max_players`` bound it, both ends included. A duel that does not
-        accept the team is what the run-time resolver passes over, except one the user picked
-        for the bot (``docs/COMBAT_CONFIG.md``, "Resolution at run time").
+        ``min_players`` and ``max_players`` bound it, both ends included, and one of the
+        team must join with it, since somebody has to start the fight (:meth:`starters`).
+        A duel that does not accept the team is what the run-time resolver passes over,
+        except one the user picked for the bot (``docs/COMBAT_CONFIG.md``, "Resolution at
+        run time").
         """
-        return self.min_players <= players <= self.max_players
+        return self.min_players <= players <= self.max_players and bool(self.starters(players))
 
     def resolve_dsl_for_player(self, player_num: int, pcs_map: dict[str, str]) -> str | None:
         """Return DSL for a 1-based player number, or None if unassigned/empty.
@@ -361,7 +517,8 @@ class DuelCombatStrategy(DuelConfig):
 
     id: str = Field(default_factory=lambda: str(uuid4()))
     name: str
-    #: The file format; see the module docstring.
+    #: The file format; see the module docstring. The default stays 1, so the
+    #: :data:`DUEL_FORMAT` that :meth:`at_duel_format` raises it to is never left out.
     format: int = 1
     #: Content hashes of what earlier saves replaced, and an override's Official base (#169).
     history: list[str] = Field(default_factory=list)
@@ -371,10 +528,17 @@ class DuelCombatStrategy(DuelConfig):
     #: changes it, and never in a share file.
     sent_sha256: str | None = None
 
+    @model_validator(mode="after")
+    def at_duel_format(self) -> DuelCombatStrategy:
+        """Write every duel in :data:`DUEL_FORMAT` at least, so a format-1 build opens it read-only."""
+        if self.format < DUEL_FORMAT:
+            self.format = DUEL_FORMAT
+        return self
+
     @classmethod
     def load(cls, path: str | Path) -> DuelCombatStrategy:
         with open(path, encoding="utf-8") as f:
-            return cls.model_validate(json.load(f))
+            return cls.model_validate(json.load(f), context={"path": str(path)})
 
     def file_dump(self) -> dict:
         """The JSON body of this file, as :meth:`save` writes it."""

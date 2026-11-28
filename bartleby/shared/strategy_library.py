@@ -134,8 +134,9 @@ def _digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def _parse(kind: StrategyKind, data: bytes) -> BaseModel:
-    return MODELS[kind].model_validate(json.loads(data))
+def _parse(kind: StrategyKind, data: bytes, path: Path | None = None) -> BaseModel:
+    """``data`` as a ``kind`` item. *path*, the file it was read from, is named by any warning its load logs."""
+    return MODELS[kind].model_validate(json.loads(data), context={"path": str(path)} if path is not None else None)
 
 
 def entries(shipped: Path, user: Path, kind: StrategyKind) -> dict[str, Entry]:
@@ -151,7 +152,7 @@ def entries(shipped: Path, user: Path, kind: StrategyKind) -> dict[str, Entry]:
         for path in index_dir(kind_dir(root, kind)).values():
             try:
                 data = path.read_bytes()
-                item = _parse(kind, data)
+                item = _parse(kind, data, path)
             except Exception:
                 logger.warning("Skipping unloadable %s", path, exc_info=True)
                 continue
@@ -164,11 +165,11 @@ def load(shipped: Path, user: Path, kind: StrategyKind, item_id: str) -> Entry:
     path = find_by_id(kind_dir(user, kind), item_id)
     if path is not None:
         data = path.read_bytes()
-        return Entry(_parse(kind, data), _digest(data))
+        return Entry(_parse(kind, data, path), _digest(data))
     path = find_by_id(kind_dir(shipped, kind), item_id)
     if path is None:
         raise FileNotFoundError(f"No {kind.value} strategy declares id {item_id} in {user} or {shipped}")
-    return Entry(_parse(kind, path.read_bytes()), None)
+    return Entry(_parse(kind, path.read_bytes(), path), None)
 
 
 def shipped_items(shipped: Path, user: Path, kind: StrategyKind) -> list[BaseModel]:
@@ -183,7 +184,7 @@ def shipped_items(shipped: Path, user: Path, kind: StrategyKind) -> list[BaseMod
     items = []
     for path in index_dir(kind_dir(shipped, kind)).values():
         try:
-            items.append(_parse(kind, path.read_bytes()))
+            items.append(_parse(kind, path.read_bytes(), path))
         except Exception:
             logger.warning("Skipping unloadable %s", path, exc_info=True)
     return items

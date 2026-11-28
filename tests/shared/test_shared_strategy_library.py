@@ -12,6 +12,7 @@ from pathlib import Path
 
 import pytest
 
+from bartleby.shared import strategy_library
 from bartleby.shared.strategy_library import (
     ChangedOnDisk,
     NewerFormat,
@@ -23,9 +24,18 @@ from bartleby.shared.strategy_library import (
     load,
     save,
 )
-from bartleby.shared.strategy_models import LIBRARY_FORMAT, DeckPreset, DuelCombatStrategy, PlayerCombatStrategy
+from bartleby.shared.strategy_models import (
+    DUEL_FORMAT,
+    LIBRARY_FORMAT,
+    DeckPreset,
+    DuelCombatStrategy,
+    EntryStep,
+    PlayerCombatStrategy,
+    one_at_a_time,
+)
 
 PLAYER = StrategyKind.PLAYER
+DUEL = StrategyKind.DUEL
 
 
 def _only_file(root: Path, kind: StrategyKind = PLAYER) -> Path:
@@ -135,13 +145,60 @@ def test_entries_and_their_fingerprints_describe_the_same_bytes(tmp_path):
 # ---------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("model", [PlayerCombatStrategy, DuelCombatStrategy, DeckPreset])
-def test_the_current_format_is_never_written_into_a_file(tmp_path, model):
+@pytest.mark.parametrize("model", [PlayerCombatStrategy, DeckPreset])
+def test_format_1_is_never_written_into_a_file(tmp_path, model):
     """Absent means 1, so no file written before the field existed reads differently or changes."""
     path = tmp_path / "item.json"
     model(name="X").save(path)
     assert "format" not in json.loads(path.read_text(encoding="utf-8"))
-    assert model.load(path).format == LIBRARY_FORMAT
+    assert model.load(path).format == 1
+
+
+def test_every_duel_file_is_written_in_format_2(tmp_path):
+    """Its entry is format 2's (BartleBot #337), so every duel says so, however it was made."""
+    path = tmp_path / "duel.json"
+    DuelCombatStrategy(name="X").save(path)
+
+    assert json.loads(path.read_text(encoding="utf-8"))["format"] == DUEL_FORMAT == LIBRARY_FORMAT == 2
+
+
+def _migrated_duel(root: Path) -> DuelCombatStrategy:
+    duel = DuelCombatStrategy(name="Staggered", entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)])
+    save(root, DUEL, duel)
+    return duel
+
+
+def test_a_duel_saves_byte_identical(tmp_path):
+    duel = _migrated_duel(tmp_path)
+    before = _only_file(tmp_path, DUEL).read_bytes()
+
+    entry = load(tmp_path, tmp_path, DUEL, duel.id)
+    save(tmp_path, DUEL, entry.item, expected=entry.fingerprint)
+
+    assert _only_file(tmp_path, DUEL).read_bytes() == before
+
+
+def test_a_format_1_build_opens_a_duel_read_only_and_never_saves_over_it(tmp_path, monkeypatch):
+    duel = _migrated_duel(tmp_path)
+    before = _only_file(tmp_path, DUEL).read_bytes()
+    monkeypatch.setattr(strategy_library, "LIBRARY_FORMAT", 1)
+
+    entry = load(tmp_path, tmp_path, DUEL, duel.id)
+    assert entry.read_only
+    assert entries(tmp_path, tmp_path, DUEL)[duel.id].read_only
+    with pytest.raises(NewerFormat):
+        save(tmp_path, DUEL, entry.item, expected=entry.fingerprint)
+    with pytest.raises(NewerFormat):
+        delete(tmp_path, DUEL, duel.id, expected=entry.fingerprint)
+
+    assert _only_file(tmp_path, DUEL).read_bytes() == before
+
+
+def test_a_one_at_a_time_duel_round_trips_its_entry(tmp_path):
+    duel = DuelCombatStrategy(name="Ordered", entry=one_at_a_time([4, 3, 2, 1]))
+    save(tmp_path, DUEL, duel)
+
+    assert load(tmp_path, tmp_path, DUEL, duel.id).item.entry == one_at_a_time([4, 3, 2, 1])
 
 
 def _newer_file(root: Path) -> PlayerCombatStrategy:

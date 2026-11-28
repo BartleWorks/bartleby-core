@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from bartleby.runtime.combat.slot_order import slot_targets, unfixed_slot_uses
-from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment
+from bartleby.shared.strategy_models import DuelConfig, EntryStep, PlayerAssignment, one_at_a_time
 
 _SUPPORT = "any<blade>[sharp] @ ally(last) | pass"
 
@@ -30,7 +30,7 @@ def test_an_empty_dsl_names_no_slot():
     assert slot_targets("") == ()
 
 
-def test_a_duel_with_no_combat_order_leaves_the_slot_to_chance():
+def test_a_duel_with_no_entry_leaves_the_slot_to_chance():
     config = DuelConfig(
         max_players=4,
         player_assignments=[
@@ -54,10 +54,21 @@ def test_a_linked_strategy_that_is_missing_is_left_to_its_own_fault():
     assert unfixed_slot_uses(config, {}) == []
 
 
-def test_a_combat_order_fixes_every_slot():
-    config = DuelConfig(combat_order=[4, 3, 2, 1], player_assignments=[PlayerAssignment(players=[2], dsl=_SUPPORT)])
+def test_one_player_per_step_fixes_every_slot():
+    config = DuelConfig(
+        entry=one_at_a_time([4, 3, 2, 1]), player_assignments=[PlayerAssignment(players=[2], dsl=_SUPPORT)]
+    )
 
     assert unfixed_slot_uses(config, {}) == []
+
+
+def test_a_step_of_several_players_leaves_the_slot_to_chance():
+    config = DuelConfig(
+        entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)],
+        player_assignments=[PlayerAssignment(players=[2], dsl=_SUPPORT)],
+    )
+
+    assert unfixed_slot_uses(config, {}) == [([2], ("ally(last)",))]
 
 
 def test_a_duel_for_one_player_has_only_one_slot():

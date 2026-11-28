@@ -13,6 +13,8 @@ from bartleby.runtime.combat.strategy_summary import (
     HealthStatus,
     UsageCount,
     find_references,
+    format_entry,
+    format_order,
     format_players,
     slot_order_warning,
     summarize_deck,
@@ -24,8 +26,10 @@ from bartleby.shared.strategy_models import (
     DeckPreset,
     DuelCombatStrategy,
     DuelConfig,
+    EntryStep,
     PlayerAssignment,
     PlayerCombatStrategy,
+    one_at_a_time,
 )
 from tests.runtime.combat.owners import FakeOwner
 
@@ -73,7 +77,7 @@ def test_summarize_duel_with_inline_assignments():
     config = DuelConfig(
         min_players=2,
         max_players=2,
-        combat_order=[1, 2],
+        entry=one_at_a_time([1, 2]),
         description="Boss fight — P1 tanks, P2 heals",
         player_assignments=[
             PlayerAssignment(players=[1], dsl=_VALID_DSL, schools=["Storm"]),
@@ -227,8 +231,10 @@ def test_the_slot_warning_names_each_assignment_and_reads_a_linked_strategy():
     assert warning.startswith("P1 targets ally(2); P2–P3 target ally(0) and ally(last), a slot")
 
 
-def test_a_duel_with_a_combat_order_has_no_slot_warning():
-    config = DuelConfig(combat_order=[2, 1], player_assignments=[PlayerAssignment(players=[1, 2], dsl=_VALID_DSL)])
+def test_a_duel_with_an_order_has_no_slot_warning():
+    config = DuelConfig(
+        entry=one_at_a_time([2, 1]), player_assignments=[PlayerAssignment(players=[1, 2], dsl=_VALID_DSL)]
+    )
 
     assert slot_order_warning(config, {}) is None
     assert summarize_duel(config, []).health.status is HealthStatus.OK
@@ -294,18 +300,51 @@ def test_an_assignment_line_carries_its_slots_as_numbers():
     assert line.slots == (1, 2, 3)
 
 
-def test_a_duel_summary_carries_its_combat_order():
-    config = DuelConfig(min_players=2, max_players=2, combat_order=[2, 1])
+def test_a_duel_summary_carries_its_order():
+    config = DuelConfig(min_players=2, max_players=2, entry=one_at_a_time([2, 1]))
 
     summary = summarize_duel(config, [])
 
-    assert summary.combat_order == (2, 1)
+    assert summary.team_order == (2, 1)
     # Stored first-to-last; the facet reads right to left, as the duel is laid out.
     assert summary.facets[-1] == "P1 ← P2"
 
 
-def test_a_simultaneous_duel_has_no_combat_order():
-    assert summarize_duel(DuelConfig(), []).combat_order == ()
+def test_a_simultaneous_duel_has_no_order():
+    assert summarize_duel(DuelConfig(), []).team_order == ()
+
+
+def test_a_step_of_several_players_has_no_order():
+    config = DuelConfig(entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4])])
+
+    assert summarize_duel(config, []).team_order == ()
+
+
+def test_an_order_reads_right_to_left():
+    assert format_entry(one_at_a_time([4, 3, 2])) == "P2 ← P3 ← P4"
+    assert format_order([4, 3, 2]) == "P2 ← P3 ← P4"
+
+
+def test_no_entry_is_simultaneous():
+    assert format_entry([]) == "Simultaneous"
+
+
+def test_steps_of_several_players_or_a_round_are_said_step_by_step():
+    entry = [EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)]
+
+    assert format_entry(entry) == "P1–P3 together, then P4 in round 2"
+
+
+def test_a_slot_warning_names_a_step_of_several_players():
+    config = DuelConfig(
+        entry=[EntryStep(players=[1, 2, 3]), EntryStep(players=[4])],
+        player_assignments=[PlayerAssignment(players=[2], dsl="any<blade> @ ally(last)")],
+    )
+
+    warning = slot_order_warning(config, {})
+
+    assert warning.startswith("P2 targets ally(last)")
+    assert "walk in together" in warning
 
 
 def test_find_references_counts_a_link_from_an_owners_own_duel():

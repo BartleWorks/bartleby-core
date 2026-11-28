@@ -21,7 +21,7 @@ from bartleby.qt.combat.duel_editor import DuelConfigEditor
 from bartleby.qt.combat.player_editor import PlayerStrategyEditor
 from bartleby.runtime.combat.strategy_workset import StrategyWorkingSet
 from bartleby.shared.strategy_library import StrategyKind
-from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy
+from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy, one_at_a_time
 from tests.qt.combat.library import SampleStrategySettings
 
 
@@ -44,15 +44,15 @@ def _assignment_card() -> QWidget:
     return editor.cards[0]
 
 
-def _combat_order() -> QWidget:
+def _order_row() -> QWidget:
     widget = CombatOrderWidget()
-    widget.set_value([1, 2, 3, 4])
+    widget.set_value(one_at_a_time([1, 2, 3, 4]))
     return widget
 
 
 @pytest.mark.parametrize(
     "build",
-    [_strategy_page, _player_editor, _assignment_card, _combat_order],
+    [_strategy_page, _player_editor, _assignment_card, _order_row],
     ids=lambda b: b.__name__,
 )
 def test_a_style_change_with_the_theme_unchanged_writes_no_stylesheet(qapp, build):

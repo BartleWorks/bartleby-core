@@ -164,9 +164,14 @@ def players_text(duel: DuelCombatStrategy) -> str:
 def shortfall_text(duel: DuelCombatStrategy, clients: int, *, where: str = "connected") -> str:
     """``'Boss' takes 4 players, and 2 are connected``: why *duel* does not accept the team.
 
-    *where* is where the product counts them: BartleBuddy's are ``in the fight``.
+    A team of a size it takes that nobody would start the fight for, since the first step
+    for it waits for a round (:meth:`~bartleby.shared.strategy_models.DuelConfig.starters`),
+    is ``'Boss' starts nobody with the team when 2 are connected``. *where* is where the
+    product counts them: BartleBuddy's are ``in the fight``.
     """
     verb = "is" if clients == 1 else "are"
+    if duel.min_players <= clients <= duel.max_players:
+        return f"'{duel.name}' starts nobody with the team when {clients} {verb} {where}"
     return f"'{duel.name}' takes {players_text(duel)}, and {clients} {verb} {where}"
 
 
@@ -200,10 +205,16 @@ def choice_notes(
     if found is None:
         return [f"It is no longer in the library, so {instead} is used."]
     notes = []
-    unfit = [n for n in SIZE_RANGE[size] if not found.accepts(n)]
+    unfit = [n for n in SIZE_RANGE[size] if not found.min_players <= n <= found.max_players]
     if unfit:
         noun = nouns[0] if unfit == [1] else nouns[1]
         notes.append(f"It takes {players_text(found)}, so with {_counts_text(unfit)} {noun} {where} {instead} is used.")
+    unstarted = [n for n in SIZE_RANGE[size] if n not in unfit and not found.accepts(n)]
+    if unstarted:
+        noun = nouns[0] if unstarted == [1] else nouns[1]
+        notes.append(
+            f"It starts nobody with the team with {_counts_text(unstarted)} {noun} {where}, so {instead} is used."
+        )
     if any(linked and player(linked) is None for linked in found.linked_pcs_ids()):
         notes.append("It links a player strategy that is missing, so those players fight with the built-in DSL.")
     return notes

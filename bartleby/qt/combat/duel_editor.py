@@ -59,7 +59,7 @@ from bartleby.qt.widgets.labels.themed_label import ThemedTextLabel
 from bartleby.qt.widgets.layout.discard import discard_widget
 from bartleby.qt.widgets.layout.drag_reorder import DragReorder
 from bartleby.runtime.combat.strategy_summary import slot_order_warning
-from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy
+from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy, collapse_entry
 
 #: The two section headings, and what the Add card at the foot of the second one reads.
 #: "Player Strategies" rather than "Player assignments": an assignment *is* the pairing
@@ -191,7 +191,7 @@ class DuelConfigEditor(QWidget):
         self._suppress = True
         self._min_spin.setValue(config.min_players)
         self._max_spin.setValue(config.max_players)
-        self._order_widget.set_value(config.combat_order or [])
+        self._order_widget.set_value(config.entry)
         self._rebuild_cards()
         self._suppress = False
         self._apply_max_players_constraints(config.max_players)
@@ -461,8 +461,7 @@ class DuelConfigEditor(QWidget):
             return
         self._config.min_players = self._min_spin.value()
         self._config.max_players = self._max_spin.value()
-        order = self._order_widget.get_value()
-        self._config.combat_order = order if order else None
+        self._config.entry = collapse_entry(self._order_widget.get_value(), self._config.max_players)
         self._update_requirements_label()
         self._update_slot_warning()
         self.changed.emit()
