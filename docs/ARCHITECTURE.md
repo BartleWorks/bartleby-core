@@ -97,8 +97,11 @@ Strategies window: the working set, the summaries and the tags, the DSL's vocabu
 targets and card kinds (`bartleby.runtime.combat`), and the spell-school snapshot
 (`runtime/game/spell_schools.py`). Its Bot Combat Strategy, which keeps duels and player
 strategies of its own, reaches the working set as a `StrategyOwner`
-(`combat/bot_strategy_owner.py`); summarizing one, `summarize_bot`, stays BartleBot's. Since
-Stage 6, so is the window itself (`bartleby.qt.combat`), with the widgets it is drawn from,
+(`combat/bot_strategy_owner.py`); summarizing one, `summarize_bot`, stays BartleBot's. How a
+duel's players walk in is core's too: `DuelConfig.entry`, a list of `EntryStep`s in file format 2
+(`shared/strategy_models.py`), and the questions every reader asks of it, `entry_steps(n)`,
+`team_order(n)` and `starters(n)` (BartleBot #337). An own duel in a newer format is read-only,
+and the owner holding one is not saved. Since Stage 6, so is the window itself (`bartleby.qt.combat`), with the widgets it is drawn from,
 the read side of the game art (`runtime/game/card_art.py`) and what a deck holds
 (`runtime/combat/deck_content.py`). Its own `gui/combat_strategies/dialog.py` is a subclass
 (below); reading a deck from a client and putting one on it stay `combat/deck_io.py`'s, and
@@ -132,8 +135,8 @@ BartleBot supplies what core's copies cut away:
 | `apply_app_theme(app, mode, custom)` | its theme setting, at startup and on Settings' OK |
 | `StartCard(pill=)` | a template's Source pill, on New Bot's and the Templates dialog's cards |
 | `run_fight(clients, dsls, numbers, time_limit=, log=)` and `CombatRun(numbers, log, time_limit)` | the DSLs `resolve_combat` reads from its four levels, `machine.log`, and what follows from the result itself: the flee limit (`note_flee`), the drop poll, a stopped bot |
-| `run_fight(..., order=)` and `CombatRun(..., order=)`, the duel's combat order | the combat order `resolve_combat` returns, for a node's fight and an ambient one. BartleBuddy sets `CombatRun.order` once it resolves a fight's duel |
-| `Follower(..., join_gate=)` and `JoinOrder` | nothing: BartleBot walks its clients in itself (`join_fight`). BartleBuddy's followers share a `JoinOrder`, set to the duel's combat order as the leader's fight starts, or held with `wait()` while which duel it is depends on the fight's kind |
+| `run_fight(..., order=)` and `CombatRun(..., order=)`, the duel's order | `DuelConfig.team_order(n)` of the duel `resolve_combat` returns, for a node's fight and an ambient one: its entry's steps flattened, or None when a step holds several players. BartleBuddy sets `CombatRun.order` once it resolves a fight's duel |
+| `Follower(..., join_gate=)` and `JoinOrder` | nothing: BartleBot walks its clients in itself (`join_fight`). BartleBuddy's followers share a `JoinOrder`, set to the duel's `team_order(n)` as the leader's fight starts, or held with `wait()` while which duel it is depends on the fight's kind |
 | `FirstCastHold.ready(fighter, settled, joined_at)` | `AmbientSession`'s join tasks, and when each helper read in battle |
 | `CombatRun(..., casts=, hold=)` | nothing: every player is cast for, under no hold. BartleBuddy hands the session's answer to who is cast for, asked at each planning phase, and its `Owner.COMBAT` lease |
 | `StrategyWorkingSet(..., roots=, owner=, others=, make_owner=)` and `StrategyWorkingSet.from_store(roots, ...)` | the shared library's `(shipped, user)` roots, from `store_roots.resolve_shared_roots`; every Bot Combat Strategy as a `BotStrategyOwner` among `others`, the loaded bot's as `owner`, and a `make_owner` for a bot with none (`load_working_set`). BartleBuddy has no owner, so its working set is the library alone |

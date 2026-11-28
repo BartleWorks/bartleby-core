@@ -2,9 +2,10 @@
 
 ``ally(0)`` and ``ally(last)`` name a slot on the team, not a player: the team lists players
 in the order they joined. Default Support's blade on ``ally(last)`` reaches P1 only because
-Default Team Duel's combat order, 4, 3, 2, 1, puts P1 in the last slot. A duel with no
-combat order sends every player in at once, so the slots fill in whatever order they arrive
-and the blade lands on a different player from fight to fight (#212).
+Default Team Duel's entry, P4, P3, P2 and P1 one at a time, puts P1 in the last slot. Players
+in one step of a duel's entry walk in together, everyone at once when it has no entry, so
+those slots fill in whatever order they arrive and the blade lands on a different player
+from fight to fight (#212).
 
 Everything here is pure and Qt-free; :mod:`bartleby.runtime.combat.strategy_summary` words the
 warning, and BartleBot's ``combat_warnings`` logs it before a run.
@@ -36,11 +37,12 @@ def slot_targets(dsl: str) -> tuple[str, ...]:
 def unfixed_slot_uses(config: DuelConfig, pcs_dsl: Mapping[str, str]) -> list[tuple[list[int], tuple[str, ...]]]:
     """The assignments whose strategy names a slot this duel leaves to chance.
 
-    Each is ``(players, slots)``. None when the duel has a combat order, which fixes every
-    slot, or has room for one player only, whose every slot is itself. ``pcs_dsl`` maps a
-    linked player strategy's id to its DSL; one missing from it is reported elsewhere.
+    Each is ``(players, slots)``. None when the duel walks one player in at a time, which
+    fixes every slot (:meth:`~bartleby.shared.strategy_models.DuelConfig.team_order`), or has
+    room for one player only, whose every slot is itself. ``pcs_dsl`` maps a linked player
+    strategy's id to its DSL; one missing from it is reported elsewhere.
     """
-    if config.combat_order or config.max_players < 2:
+    if config.max_players < 2 or config.team_order(config.max_players) is not None:
         return []
     uses = []
     for assignment in config.player_assignments:

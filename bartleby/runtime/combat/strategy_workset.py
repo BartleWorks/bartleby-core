@@ -732,7 +732,8 @@ class StrategyWorkingSet:
         The open owner is written after the library and before any library delete. If a
         library write failed, it is not written at all: the library may be the new home of
         an entry that just left it, and rewriting it without that entry would leave no
-        copy anywhere.
+        copy anywhere. Nor is one holding an entry of its own in a newer format, which is
+        listed in :attr:`conflicts` instead: writing it would drop what this build doesn't know.
         """
         written = self.changes()
         self._conflicts = []
@@ -801,10 +802,14 @@ class StrategyWorkingSet:
         return list(self._conflicts)
 
     def is_read_only(self, kind: StrategyKind, uuid: str | None) -> bool:
-        """Whether ``uuid`` came from a file in a newer format than this build knows, so it may not be edited."""
-        if uuid is None or self.is_own_entry(kind, uuid):
+        """Whether ``uuid`` came from a file in a newer format than this build knows, so it may not be edited.
+
+        An entry of the open owner's own counts too: one that is read-only keeps the whole
+        owner from being saved, as :meth:`commit` says.
+        """
+        if uuid is None:
             return False
-        item = self._slots[kind].items.get(uuid)
+        item = self._own_entry(kind, uuid) if self.is_own_entry(kind, uuid) else self._slots[kind].items.get(uuid)
         return item is not None and is_newer_format(item)
 
     def reload(self, kind: StrategyKind, uuid: str):
@@ -843,6 +848,15 @@ class StrategyWorkingSet:
         return copy
 
     def _commit_owner(self) -> None:
+        # An entry of its own from a newer format would lose what this build doesn't know,
+        # so the owner holding one is not written at all.
+        newer = [(kind, item) for kind in OWN_KINDS for item in self._owner.own(kind) if is_newer_format(item)]
+        if newer:
+            for kind, item in newer:
+                refused = NewerFormat(kind, item.id, item.name, item.format)
+                self._refused(kind, item.id, item.name, refused, deleted=False)
+            logger.warning("Not saving owner %s: it holds a strategy in a newer format", self._owner.id)
+            return
         try:
             self._owner.save()
         except Exception:

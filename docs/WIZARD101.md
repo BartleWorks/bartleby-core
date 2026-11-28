@@ -443,6 +443,10 @@ Stated by the user on 2026-11-27.
   a common, legitimate strategy: the first players join, the planning phase starts, then the
   rest join; enemy aggression is set at the start of planning, so the late joiners take less
   damage. A bot must allow it.
+- **Joining during the planning phase restarts its countdown, and every card already chosen
+  stays chosen** (stated by the user on 2026-11-28, for BartleBot's Stagger Joining epic, #337).
+  So the players already in lose nothing by holding their casts for a player who is walking in,
+  and nobody has to plan again.
 - **A helpful or harmful aura** is decided by who it is cast on (self is helpful, an enemy
   harmful), never by its effects: Frenzy is helpful despite its +incoming damage.
 - A cheat about wizards "having" blades or traps counts the **active effects on them**, not
@@ -464,11 +468,12 @@ Stated by the user on 2026-11-21, for BartleBuddy's Auto-combat epic (#31).
   later seat's hit in the same round, and a team's hitter wants the last seat.
 - **wizsprinter's team list is that order on every client**: `get_team()` reads the planning
   phase's combatant windows, which are those HUD portraits. So `ally(last)` is the wizard that
-  entered last, the same one on every client. BartleBot enters its clients in combat order
-  (4, 3, 2, 1) so that P1 sits last; a team that enters on its own, as BartleBot's ambient fights
+  entered last, the same one on every client. BartleBot enters its clients in the duel's
+  entry, one step after another (Default Team Duel's is P4, P3, P2 and P1 one at a time), so
+  that P1 sits last; a team that enters on its own, as BartleBot's ambient fights
   do (#212), seats whoever arrives last there. Since BartleBuddy #31's Stage 4 the fight runner
-  hands wizsprinter the duel's combat order (`team_order`), which `ally(-N)` counts through
-  instead of the seats, and BartleBuddy's followers walk in in that order
+  hands wizsprinter the duel's order (`team_order`, its entry's steps flattened while each
+  holds one player), which `ally(-N)` counts through instead of the seats, and BartleBuddy's followers walk in in that order
   (`bartleby.runtime.movement.join_order`). The casting order is still the seats'.
 - **`is_boss` reads correctly at the first planning phase.** `runtime/combat/fight_kind.py` reads it
   there, from the duel's participants, for which kind of fight it is.

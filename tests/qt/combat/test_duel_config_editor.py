@@ -15,19 +15,19 @@ from bartleby.qt.combat.assignment_card import CHANGE_VERB, CUSTOM_DATA, DEFAULT
 from bartleby.qt.combat.duel_editor import DuelConfigEditor, move_item
 from bartleby.qt.testing.drag_helpers import drag_card, menu_move, row_height, show
 from bartleby.qt.testing.picker_helpers import pick
-from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy
+from bartleby.shared.strategy_models import DuelConfig, EntryStep, PlayerAssignment, PlayerCombatStrategy, one_at_a_time
 
 
 def test_load_populates_fields_from_the_config(qapp):
-    # combat_order must be a full permutation of 1..max_players — CombatOrderWidget
-    # always displays (and round-trips) a complete order, padding partial ones.
-    config = DuelConfig(min_players=2, max_players=3, combat_order=[2, 1, 3])
+    # A one-at-a-time entry of every player -- CombatOrderWidget always displays (and
+    # round-trips) a complete order, padding partial ones, as the model does.
+    config = DuelConfig(min_players=2, max_players=3, entry=one_at_a_time([2, 1, 3]))
     editor = DuelConfigEditor()
     editor.load(config, [])
 
     assert editor._min_spin.value() == 2
     assert editor._max_spin.value() == 3
-    assert editor._order_widget.get_value() == [2, 1, 3]
+    assert editor._order_widget.get_value() == one_at_a_time([2, 1, 3])
 
 
 def test_editing_min_players_mutates_the_config_live_with_no_flush_needed(qapp):
@@ -50,31 +50,55 @@ def test_editing_max_players_mutates_the_config_live(qapp):
     assert config.max_players == 2
 
 
-def test_editing_combat_order_mutates_the_config_live(qapp):
+def test_editing_the_order_mutates_the_entry_live(qapp):
     """CombatOrderWidget.set_value() is for programmatic loading and is silent by
     design (see load()'s own suppress pattern) — a real user reorders by dragging
     chips, which goes through _swap_players() and does emit ``changed``.
     """
     # Order must start non-empty — an empty order means "simultaneous" (checkbox
     # checked), and swapping chips while simultaneous is checked is a no-op.
-    config = DuelConfig(max_players=4, combat_order=[1, 2, 3, 4])
+    config = DuelConfig(max_players=4, entry=one_at_a_time([1, 2, 3, 4]))
     editor = DuelConfigEditor()
     editor.load(config, [])
 
     editor._order_widget._swap_players(1, 2)
 
-    assert config.combat_order == [2, 1, 3, 4]
+    assert config.entry == one_at_a_time([2, 1, 3, 4])
 
 
-def test_clearing_the_combat_order_stores_none_not_an_empty_list(qapp):
-    """Checking the "simultaneous" checkbox is the real user path to an empty order."""
-    config = DuelConfig(max_players=4, combat_order=[1, 2, 3, 4])
+def test_checking_simultaneous_stores_no_entry(qapp):
+    """Checking the "simultaneous" checkbox is the real user path to everyone at once."""
+    config = DuelConfig(max_players=4, entry=one_at_a_time([1, 2, 3, 4]))
     editor = DuelConfigEditor()
     editor.load(config, [])
 
     editor._order_widget._checkbox.setChecked(True)
 
-    assert config.combat_order is None
+    assert config.entry == []
+
+
+def test_a_solo_order_is_stored_as_no_entry(qapp):
+    """One step holding everyone is everyone at once, and is stored as the one form of it."""
+    config = DuelConfig(min_players=1, max_players=1)
+    editor = DuelConfigEditor()
+    editor.load(config, [])
+
+    editor._order_widget._checkbox.setChecked(False)
+
+    assert config.entry == []
+
+
+def test_an_entry_the_row_cannot_draw_is_kept_until_it_is_edited(qapp):
+    """Steps of several players, or with a round, come back unchanged from a load and an unrelated edit."""
+    steps = [EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)]
+    config = DuelConfig(max_players=4, entry=steps)
+    editor = DuelConfigEditor()
+    editor.load(config, [])
+
+    editor._min_spin.setValue(2)
+
+    assert config.entry == steps
+    assert editor._order_widget.get_value() == steps
 
 
 def test_changed_fires_on_every_edit(qapp):
@@ -697,7 +721,7 @@ def _support_duel(**kwargs) -> DuelConfig:
     )
 
 
-def test_a_slot_left_to_chance_is_said_under_the_combat_order(qapp):
+def test_a_slot_left_to_chance_is_said_under_the_order(qapp):
     editor = DuelConfigEditor()
     editor.load(_support_duel(), [_SUPPORT])
 
@@ -706,14 +730,14 @@ def test_a_slot_left_to_chance_is_said_under_the_combat_order(qapp):
 
 def test_an_ordered_duel_says_nothing_about_slots(qapp):
     editor = DuelConfigEditor()
-    editor.load(_support_duel(combat_order=[4, 3, 2, 1]), [_SUPPORT])
+    editor.load(_support_duel(entry=one_at_a_time([4, 3, 2, 1])), [_SUPPORT])
 
     assert editor.slot_warning == ""
 
 
 def test_choosing_simultaneous_entry_brings_the_slot_warning(qapp):
     editor = DuelConfigEditor()
-    editor.load(_support_duel(combat_order=[4, 3, 2, 1]), [_SUPPORT])
+    editor.load(_support_duel(entry=one_at_a_time([4, 3, 2, 1])), [_SUPPORT])
 
     editor._order_widget._checkbox.setChecked(True)
 

@@ -18,6 +18,7 @@ from bartleby.shared.strategy_models import (
     DuelCombatStrategy,
     PlayerAssignment,
     PlayerCombatStrategy,
+    one_at_a_time,
 )
 
 #: The entry each tab of a sheet's window opens on.
@@ -61,7 +62,7 @@ def _official() -> list[tuple[StrategyKind, object]]:
                 description="One hitter, and everyone else buffs",
                 min_players=2,
                 max_players=4,
-                combat_order=[2, 3, 4, 1],
+                entry=one_at_a_time([2, 3, 4, 1]),
                 player_assignments=[
                     PlayerAssignment(players=[1], player_combat_strategy_id=HITTER_ID, schools=["Storm", "Fire"]),
                     PlayerAssignment(

@@ -14,7 +14,7 @@ from bartleby.runtime.combat.strategy_workset import SharedUse, StrategyWorkingS
 from bartleby.shared import strategy_library as library
 from bartleby.shared.store_files import Origin
 from bartleby.shared.strategy_library import StrategyKind
-from bartleby.shared.strategy_models import DuelCombatStrategy, PlayerAssignment, PlayerCombatStrategy
+from bartleby.shared.strategy_models import DUEL_FORMAT, DuelCombatStrategy, PlayerAssignment, PlayerCombatStrategy
 from tests.runtime.combat.owners import FakeOwner
 
 
@@ -430,3 +430,32 @@ def test_the_shared_use_sentence_reads_as_the_plan_has_it():
     )
     one = SharedUse("Boss Burn", owners=("'Solo' (Atlantea)",), nouns=FakeOwner.nouns)
     assert one.sentence() == "'Boss Burn' is also used by 1 other Bot Combat Strategy: 'Solo' (Atlantea)."
+
+
+# ---------------------------------------------------------------------------
+# An own entry in a newer format (BartleBot #337)
+# ---------------------------------------------------------------------------
+
+
+def test_an_own_duel_in_a_newer_format_is_read_only(tmp_path: Path):
+    newer = DuelCombatStrategy(name="Newer", format=DUEL_FORMAT + 1)
+    owner = FakeOwner(duels=[newer, DuelCombatStrategy(name="Ours")])
+    ws = _own_ws(tmp_path, owner)
+
+    assert ws.is_read_only(StrategyKind.DUEL, newer.id)
+    assert not ws.is_read_only(StrategyKind.DUEL, owner.duels[1].id)
+
+
+def test_an_owner_holding_a_duel_in_a_newer_format_is_never_saved(tmp_path: Path):
+    newer = DuelCombatStrategy(name="Newer", format=DUEL_FORMAT + 1)
+    ours = DuelCombatStrategy(name="Ours")
+    owner = FakeOwner(duels=[newer, ours])
+    ws = _own_ws(tmp_path, owner)
+
+    ws.get(StrategyKind.DUEL, ours.id).name = "Edited"
+    ws.commit()
+
+    assert owner.saved == []
+    (conflict,) = ws.conflicts
+    assert conflict.newer_format and conflict.uuid == newer.id
+    assert ws.owner_dirty

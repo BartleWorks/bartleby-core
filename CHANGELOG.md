@@ -8,6 +8,40 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Breaking
+
+- **`DuelConfig.combat_order` is removed**, replaced by `DuelConfig.entry`, a list of
+  `EntryStep(players, round=0)` run in sequence: a step's players walk in together, and a
+  step with a round (1 to `MAX_JOIN_ROUND`, 5) joins during that round's planning phase
+  (BartleBot #337). No entry is everyone at once, and the only way that is stored; one player
+  per step is what an order was (`one_at_a_time(order)`). There is no converter: a file still
+  holding `combat_order` loads with no entry and logs a WARNING naming the duel, and its file
+  where the loader knows it. A product reads `entry_steps(n)`, `team_order(n)` (the steps
+  flattened while each holds one player, else None, and None with no entry) or `starters(n)`.
+- **`LIBRARY_FORMAT` is 2, and every duel file is written in format 2** (`DUEL_FORMAT`), so a
+  build that knows only format 1 opens one read-only. Player strategies and decks stay format 1.
+- **`DuelConfig.accepts(n)` also needs a starter**: the first step for *n* players must join
+  with the team. `shortfall_text` says "starts nobody with the team" for that case, and
+  `choice_notes` names the sizes.
+- **`strategy_summary.format_combat_order` is `format_order`**, and `format_entry(entry)` says
+  any entry ("P1–P3 together, then P4 in round 2"). `StrategySummary.combat_order` is
+  `team_order`. `slot_order_warning` and `unfixed_slot_uses` read a step of several players,
+  or no entry, as a slot left to chance.
+- **`CombatOrderWidget`'s value is a list of `EntryStep`s**, in `set_value` and `get_value`.
+  It draws the same two shapes as before; any other entry is handed back unchanged until edited.
+- **An owner's own duel in a newer format is read-only** (`StrategyWorkingSet.is_read_only`),
+  and `commit` does not save an owner holding one, listing it in `conflicts` instead.
+
+### Added
+
+- `DuelConfig.repair_entry`, which keeps a hand-edited entry walkable: it drops a player out
+  of range or named twice and an empty step, puts a round out of range at 0, sorts the steps
+  by round, gives a player no step names a step of its own with the team, and stores one step
+  of everyone as no entry (`collapse_entry`).
+- `strategy_library`'s loads pass the file to the models as the validation context's `path`.
+
 ## 0.15.8
 
 Nothing breaks.

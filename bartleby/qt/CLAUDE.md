@@ -819,7 +819,7 @@ right to left: slot 1 is the rightmost, and the game's own "Set Sigil Slot Prefe
 dialog lists 4, 3, 2, 1 in that order with a gold gem on each. `widgets/cards/duel_slot_gem.py` holds
 the reasoning and the lookup; `CombatOrderWidget` (where an order is set) and
 `PlayerBadgeRow(duel_order=True)` (where it is summarized) both mirror, and
-`strategy_summary.format_combat_order` mirrors the text with them. **All four have to
+`strategy_summary.format_order` mirrors the text with them. **All four have to
 agree** — a half-mirrored app is worse than the unmirrored one, because two surfaces then
 disagree about which end enters first.
 

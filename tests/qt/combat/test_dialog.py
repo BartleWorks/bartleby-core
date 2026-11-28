@@ -40,6 +40,7 @@ from bartleby.shared.strategy_models import (
     DuelCombatStrategy,
     PlayerAssignment,
     PlayerCombatStrategy,
+    one_at_a_time,
 )
 from tests.qt.combat.library import SampleStrategySettings, library_roots, open_dialog, save, stored
 from tests.runtime.combat.owners import FakeOwner
@@ -950,10 +951,10 @@ def test_an_assignment_added_later_gets_the_colors_too(qapp, roots):
     assert account_accent(4) in editor.cards[0].pills.pills[0].styleSheet()
 
 
-def test_the_colors_reach_the_combat_order_chips_as_well(qapp, roots):
+def test_the_colors_reach_the_order_chips_as_well(qapp, roots):
     from bartleby.qt.theming.account_accent import account_accent  # noqa: PLC0415
 
-    dcs = DuelCombatStrategy(name="Boss", combat_order=[1, 2, 3, 4])
+    dcs = DuelCombatStrategy(name="Boss", entry=one_at_a_time([1, 2, 3, 4]))
     save(dcs, roots[0])
 
     dlg = _dialog(roots, kind=StrategyKind.DUEL, current_id=dcs.id, player_color_keys=[4, 5, 6, 7])

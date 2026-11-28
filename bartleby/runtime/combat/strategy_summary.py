@@ -15,7 +15,7 @@ Bot Combat Strategy is seen from here.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
@@ -33,7 +33,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from bartleby.runtime.combat.strategy_workset import StrategyOwner
-    from bartleby.shared.strategy_models import DeckPreset, DuelConfig, PlayerCombatStrategy
+    from bartleby.shared.strategy_models import DeckPreset, DuelConfig, EntryStep, PlayerCombatStrategy
 
 # Truncation length for an inline DSL preview — the picker's own figure, now
 # canonical everywhere.  Surfaces that elide visually (the Combat tab's
@@ -226,10 +226,12 @@ class StrategySummary:
     lines: list[AssignmentLine] = field(default_factory=list)
     health: Health = field(default_factory=lambda: _OK)
     usage: UsageCount | None = None
-    #: A duel's combat order as slot numbers, empty for simultaneous entry or for any
-    #: other kind. The facet already says it in words; this is for a surface that draws
-    #: the order as colored pills and has to leave that facet out when it does.
-    combat_order: tuple[int, ...] = ()
+    #: A duel's order, as slot numbers, when its entry walks one player in at a time
+    #: (:meth:`~bartleby.shared.strategy_models.DuelConfig.team_order`); empty for everyone
+    #: at once, for a step of several players, or for any other kind. The facet already says
+    #: it in words; this is for a surface that draws the order as colored pills and has to
+    #: leave that facet out when it does (its words are :func:`format_order`'s).
+    team_order: tuple[int, ...] = ()
     #: Official, modified or custom, for a surface that shows it; None where the question
     #: does not arise. Supplied by whoever knows the working set — the summarize_*
     #: functions see one entry and cannot tell (#124).
@@ -289,11 +291,28 @@ def _duel_facets(config: DuelConfig) -> list[str]:
         players = f"{config.min_players} player{'s' if config.min_players != 1 else ''}"
     else:
         players = f"{config.min_players}–{config.max_players} players"
-    return [players, format_combat_order(config.combat_order)]
+    return [players, format_entry(config.entry)]
 
 
-def format_combat_order(order: list[int] | tuple[int, ...]) -> str:
-    """'P3 ← P2 ← P1', or 'Simultaneous' for an empty order -- the combat-order facet.
+def format_entry(entry: Sequence[EntryStep]) -> str:
+    """A duel's entry in words, the combat-order facet: 'P2 ← P3 ← P4', or 'Simultaneous' for none.
+
+    One player per step, with the team, is an order (:func:`format_order`). Anything else
+    is said step by step, first to last: 'P1–P3 together, then P4 in round 2'.
+    """
+    if not entry:
+        return "Simultaneous"
+    if all(len(step.players) == 1 and not step.round for step in entry):
+        return format_order([step.players[0] for step in entry])
+    parts = []
+    for step in entry:
+        text = format_players(step.players) + (" together" if len(step.players) > 1 else "")
+        parts.append(f"{text} in round {step.round}" if step.round else text)
+    return ", then ".join(parts)
+
+
+def format_order(order: Sequence[int]) -> str:
+    """'P3 ← P2 ← P1', or 'Simultaneous' for an empty order: one player per step, in words.
 
     Right to left, because that is the order a duel lines a team up in: slot 1 is the
     rightmost wizard and turns run clockwise from there. Every surface that shows a combat
@@ -304,7 +323,7 @@ def format_combat_order(order: list[int] | tuple[int, ...]) -> str:
     *order* is first-to-last, as it is stored and as every caller has it; the reversal
     happens here and only here.
     """
-    return " ← ".join(f"P{p}" for p in reversed(order)) if order else "Simultaneous"
+    return " ← ".join(f"P{p}" for p in reversed(list(order))) if order else "Simultaneous"
 
 
 def slot_order_warning(config: DuelConfig, pcs_dsl: dict[str, str]) -> str | None:
@@ -320,9 +339,9 @@ def slot_order_warning(config: DuelConfig, pcs_dsl: dict[str, str]) -> str | Non
         for players, slots in uses
     ]
     return (
-        f"{'; '.join(clauses)}, a slot on the team rather than a player. With no combat order, "
-        "players fill the slots in the order they arrive, so that slot can be a different "
-        "player each fight. Set a combat order to fix who is in which slot."
+        f"{'; '.join(clauses)}, a slot on the team rather than a player. Players who walk in "
+        "together fill the slots in the order they arrive, so that slot can be a different "
+        "player each fight. Set a combat order, one player at a time, to fix who is in which slot."
     )
 
 
@@ -381,7 +400,7 @@ def summarize_duel(
         schools=config.school_requirements(pcs_by_id),
         lines=lines,
         health=_duel_health(config, pcs_by_id, validate),
-        combat_order=tuple(config.combat_order or ()),
+        team_order=tuple(config.team_order(config.max_players) or ()),
         slot_schools=tuple(config.slot_schools(pcs_by_id)),
         player_range=(config.min_players, config.max_players),
     )
