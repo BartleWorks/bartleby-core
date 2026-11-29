@@ -718,7 +718,14 @@ class CombatOrderWidget(QWidget):
         target = drop_target(event.position().x(), self._cells()) if player is not None else None
         if player is None or self._result(player, target) is None:
             self._clear_preview()
-            event.ignore()
+            # The enter of a drag carrying one of this row's chips is taken wherever it is:
+            # Qt sends a widget that ignored the enter no move and no drop for the rest of
+            # the drag, and every drag begins over the chip it lifts, where a drop changes
+            # nothing. A move over a refused spot is still ignored, so no drop lands there.
+            if player is not None and event.type() == QEvent.Type.DragEnter:
+                event.acceptProposedAction()
+            else:
+                event.ignore()
             return
         if target.join is not None:
             mine = entry_edits.step_of(self._steps, target.join)

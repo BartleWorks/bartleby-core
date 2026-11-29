@@ -1136,7 +1136,9 @@ is no checkbox. The rules:
   refused rounds that are fine.
 - **Where a drop lands is `drop_target`**: a chip's middle joins its step, its outer
   `EDGE_SHARE`, a gap or past an end puts the player alone there, and inside a band every
-  drop joins. A refused drop marks nothing and changes nothing.
+  drop joins. A refused drop marks nothing and changes nothing, but the drag's enter is
+  taken anywhere: every drag begins over its own chip, where nothing would land, and Qt sends
+  a widget that ignored the enter no move and no drop for the rest of that drag.
 - **A drop is applied after `QDrag.exec` returns**, and a chip's menu opens a turn after its
   click (`request_menu`) and belongs to the row. Each edit rebuilds the chips, so either one
   done inside a chip's own handler deletes the chip under the call.
