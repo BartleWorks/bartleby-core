@@ -100,7 +100,8 @@ strategies of its own, reaches the working set as a `StrategyOwner`
 (`combat/bot_strategy_owner.py`); summarizing one, `summarize_bot`, stays BartleBot's. How a
 duel's players walk in is core's too: `DuelConfig.entry`, a list of `EntryStep`s in file format 2
 (`shared/strategy_models.py`), and the questions every reader asks of it, `entry_steps(n)`,
-`team_order(n)` and `starters(n)` (BartleBot #337). An own duel in a newer format is read-only,
+`team_order(n)`, `starters(n)` and `unstarted()` (BartleBot #337), with the edits the duel editor's
+chips make to it, without Qt, in `shared/entry_edits.py`. An own duel in a newer format is read-only,
 and the owner holding one is not saved. Since Stage 6, so is the window itself (`bartleby.qt.combat`), with the widgets it is drawn from,
 the read side of the game art (`runtime/game/card_art.py`) and what a deck holds
 (`runtime/combat/deck_content.py`). Its own `gui/combat_strategies/dialog.py` is a subclass

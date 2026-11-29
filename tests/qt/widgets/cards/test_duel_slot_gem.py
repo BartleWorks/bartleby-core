@@ -164,17 +164,17 @@ def test_a_widget_built_small_hides_its_spare_cells(qapp):
     assert _visible_header_slots(widget) == [2, 1]
 
 
-def test_a_swap_still_reorders_by_player(qapp):
-    """Drag and drop names players, not positions, so the mirroring must not reach it."""
+def test_a_move_still_reorders_by_player(qapp):
+    """A drop names players and steps, not positions, so the mirroring must not reach it."""
     from bartleby.qt.combat.combat_order_widget import CombatOrderWidget  # noqa: PLC0415
 
     widget = CombatOrderWidget()
     widget.set_value(one_at_a_time([1, 2, 3, 4]))
 
-    widget._swap_players(1, 4)
+    widget.move_player(1, 4)
 
-    assert widget.get_value() == one_at_a_time([4, 2, 3, 1])
-    assert _chip_players(widget) == [1, 3, 2, 4]
+    assert widget.get_value() == one_at_a_time([2, 3, 4, 1])
+    assert _chip_players(widget) == [1, 4, 3, 2]
 
 
 # -- the summary row ---------------------------------------------------------------------

@@ -442,6 +442,15 @@ class DuelConfig(BaseModel):
         """
         return self.min_players <= players <= self.max_players and bool(self.starters(players))
 
+    def unstarted(self) -> list[int]:
+        """The team sizes from ``min_players`` to ``max_players`` that nobody starts the fight for.
+
+        Empty for a duel every team it takes can start. The duel editor gives no step a
+        round that would put a size here (BartleBot #337), and says which sizes are when a
+        lower Min players or a hand-edited file leaves some.
+        """
+        return [n for n in range(self.min_players, self.max_players + 1) if not self.starters(n)]
+
     def resolve_dsl_for_player(self, player_num: int, pcs_map: dict[str, str]) -> str | None:
         """Return DSL for a 1-based player number, or None if unassigned/empty.
 

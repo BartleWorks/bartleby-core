@@ -175,8 +175,8 @@ def shortfall_text(duel: DuelCombatStrategy, clients: int, *, where: str = "conn
     return f"'{duel.name}' takes {players_text(duel)}, and {clients} {verb} {where}"
 
 
-def _counts_text(counts: Sequence[int]) -> str:
-    """``2``, ``2 or 3``, ``2, 3 or 4``."""
+def counts_text(counts: Sequence[int]) -> str:
+    """``2``, ``2 or 3``, ``2, 3 or 4``: team sizes in words."""
     words = [str(n) for n in counts]
     return words[0] if len(words) == 1 else f"{', '.join(words[:-1])} or {words[-1]}"
 
@@ -208,12 +208,12 @@ def choice_notes(
     unfit = [n for n in SIZE_RANGE[size] if not found.min_players <= n <= found.max_players]
     if unfit:
         noun = nouns[0] if unfit == [1] else nouns[1]
-        notes.append(f"It takes {players_text(found)}, so with {_counts_text(unfit)} {noun} {where} {instead} is used.")
+        notes.append(f"It takes {players_text(found)}, so with {counts_text(unfit)} {noun} {where} {instead} is used.")
     unstarted = [n for n in SIZE_RANGE[size] if n not in unfit and not found.accepts(n)]
     if unstarted:
         noun = nouns[0] if unstarted == [1] else nouns[1]
         notes.append(
-            f"It starts nobody with the team with {_counts_text(unstarted)} {noun} {where}, so {instead} is used."
+            f"It starts nobody with the team with {counts_text(unstarted)} {noun} {where}, so {instead} is used."
         )
     if any(linked and player(linked) is None for linked in found.linked_pcs_ids()):
         notes.append("It links a player strategy that is missing, so those players fight with the built-in DSL.")

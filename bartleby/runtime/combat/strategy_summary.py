@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 
 from bartleby.runtime.combat.dsl import DslCheck, dsl_check, validate_dsl
 from bartleby.runtime.combat.slot_order import unfixed_slot_uses
+from bartleby.shared.combat_defaults import counts_text
 from bartleby.shared.store_files import Origin
 from bartleby.shared.strategy_library import StrategyKind
 
@@ -350,6 +351,20 @@ def slot_order_warning(config: DuelConfig, pcs_dsl: dict[str, str]) -> str | Non
         "together fill the slots in the order they arrive, so that slot can be a different "
         "player each fight. Set a combat order, one player at a time, to fix who is in which slot."
     )
+
+
+def no_starter_warning(config: DuelConfig) -> str | None:
+    """Say which team sizes the duel takes that nobody starts the fight for, or None.
+
+    ``This duel starts nobody with the team with 1 player.``: the words of
+    :func:`~bartleby.shared.combat_defaults.choice_notes`, for the duel editor, where a lower
+    Min players or a hand-edited file can leave a size with only late steps (BartleBot #337).
+    """
+    sizes = config.unstarted()
+    if not sizes:
+        return None
+    noun = "player" if sizes == [1] else "players"
+    return f"This duel starts nobody with the team with {counts_text(sizes)} {noun}."
 
 
 def stagger_warnings(

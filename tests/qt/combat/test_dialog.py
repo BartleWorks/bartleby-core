@@ -38,6 +38,7 @@ from bartleby.shared.strategy_models import (
     DeckData,
     DeckPreset,
     DuelCombatStrategy,
+    EntryStep,
     PlayerAssignment,
     PlayerCombatStrategy,
     one_at_a_time,
@@ -961,6 +962,27 @@ def test_the_colors_reach_the_order_chips_as_well(qapp, roots):
 
     chips = dlg._pages[StrategyKind.DUEL]._editor._order_widget._chips
     assert account_accent(4) in next(c for c in chips if c._player_num == 1).styleSheet()
+
+
+@pytest.mark.parametrize("edit", ["join", "split"])
+def test_cancel_discards_a_join_or_a_split_of_the_order(qapp, roots, edit):
+    """Stage 5 of BartleWorks/BartleBot#337: the order's edits are working-set edits like any other."""
+    entry = (
+        one_at_a_time([4, 3, 2, 1])
+        if edit == "join"
+        else [*one_at_a_time([4]), EntryStep(players=[3, 2]), *one_at_a_time([1])]
+    )
+    dcs = DuelCombatStrategy(name="Boss", entry=entry)
+    save(dcs, roots[0])
+    dlg = _dialog(roots, kind=StrategyKind.DUEL, current_id=dcs.id)
+    order = dlg._pages[StrategyKind.DUEL]._editor._order_widget
+
+    assert order.join(2, 3) if edit == "join" else order.split(2)
+    assert dlg._ws.changes().modified == [dcs.id]
+    with patch.object(QMessageBox, "question", return_value=QMessageBox.StandardButton.Discard):
+        dlg.reject()
+
+    assert stored(StrategyKind.DUEL, roots)[0].entry == entry
 
 
 # ---------------------------------------------------------------------------
