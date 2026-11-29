@@ -2,8 +2,9 @@
 
 A fight runs a DSL through wizsprinter's own provider (:func:`parse_strategies` parses each
 one ahead of the fight). Everything else here answers what a surface asks about a DSL
-before it runs: whether it parses, and where it does not (:func:`dsl_error`), and which of
-its spell names no card has (:func:`dsl_warnings`). Both come from one parse, cached in
+before it runs: whether it parses, and where it does not (:func:`dsl_error`), which of
+its spell names no card has (:func:`dsl_warnings`), and the ``{K}`` rounds and ``ally(N)``
+slots it names (:class:`DslCheck`). All of it comes from one parse, cached in
 memory and on disk (:mod:`bartleby.runtime.combat.dsl_check_cache`), since a parse is the
 most expensive thing a strategy dialog does.
 
@@ -137,10 +138,19 @@ _CARD_NAME_NODES = frozenset({"spell", "enchant", "second_enchant", "target_spel
 
 
 class DslCheck(NamedTuple):
-    """Everything checking a DSL says: why it does not parse, or the names in it no card has."""
+    """Everything checking a DSL says: why it does not parse, or the names in it no card has.
+
+    For one that parses, also what a duel's entry can make of it (epic BartleWorks/BartleBot#337):
+    ``rounds`` are the rounds its ``{K}`` lines name, ascending, which wizsprinter matches
+    against the duel's own round (``CombatConfig.specific_rounds``). ``ally_slots`` are the
+    indexes of every ``ally(N)`` it aims a move or a condition at, ascending, ``ally(last)``
+    being -1 as the parser spells it. ``ally`` with no index picks by the move and is none.
+    """
 
     error: DslError | None
     warnings: tuple[DslWarning, ...] = ()
+    rounds: tuple[int, ...] = ()
+    ally_slots: tuple[int, ...] = ()
 
 
 _BLANK = DslCheck(None)
@@ -238,10 +248,45 @@ def _checked(dsl: str) -> DslCheck:
         tree = _lark_parser().parse(dsl)
         # The transform is where a fight's provider refuses what parses but can never
         # hold: an unknown attribute, a % on a count, a negated filter.
-        TreeToConfig().transform(tree)
+        config = TreeToConfig().transform(tree)
     except Exception as exc:
         return DslCheck(_error_from(exc))
-    return DslCheck(None, _warnings_in(tree))
+    return DslCheck(None, _warnings_in(tree), tuple(sorted(config.specific_rounds)), _ally_slots_in(config))
+
+
+def _ally_slots_in(config) -> tuple[int, ...]:  # noqa: ANN001 - a wizsprinter CombatConfig, imported lazily
+    """Every ``ally(N)`` index *config* aims at, in a move's target, a ``select`` or a condition."""
+    from wizwalker.extensions.wizsprinter.combat_backends.combat_api import (  # noqa: PLC0415
+        AllCondition,
+        TargetData,
+        TargetType,
+    )
+
+    slots: set[int] = set()
+
+    def target(data) -> None:  # noqa: ANN001
+        if isinstance(data, list):
+            for each in data:
+                target(each)
+        elif isinstance(data, TargetData):
+            if data.target_type is TargetType.type_ally and isinstance(data.extra_data, int):
+                slots.add(data.extra_data)
+            elif data.target_type is TargetType.type_select:
+                target(data.extra_data)
+
+    def condition(cond) -> None:  # noqa: ANN001
+        clauses = cond.clauses if isinstance(cond, AllCondition) else [cond]
+        for clause in clauses:
+            aimed = getattr(clause, "target", None)
+            if getattr(aimed, "target_type", None) is TargetType.type_ally and isinstance(aimed.index, int):
+                slots.add(aimed.index)
+
+    for line in [*config.specific_rounds.values(), *config.infinite_rounds]:
+        for move in line.priorities:
+            target(move.target)
+            if move.condition is not None:
+                condition(move.condition)
+    return tuple(sorted(slots))
 
 
 def _error_from(exc: Exception) -> DslError:
@@ -306,6 +351,8 @@ def _encoded(check: DslCheck) -> dict:
     return {
         "error": list(check.error) if check.error is not None else None,
         "warnings": [list(warning) for warning in check.warnings],
+        "rounds": list(check.rounds),
+        "ally_slots": list(check.ally_slots),
     }
 
 
@@ -314,6 +361,8 @@ def _decoded(stored: dict) -> DslCheck:
     return DslCheck(
         DslError(*error) if error is not None else None,
         tuple(DslWarning(*warning) for warning in stored["warnings"]),
+        tuple(int(k) for k in stored["rounds"]),
+        tuple(int(n) for n in stored["ally_slots"]),
     )
 
 
