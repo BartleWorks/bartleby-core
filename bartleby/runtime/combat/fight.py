@@ -26,8 +26,10 @@ Without either, every player is cast for, under no hold, as BartleBot's are.
 walked in, and wizsprinter counts ``ally(last)`` by seat. A caller that knows the duel's
 combat order hands it over as ``order``, player numbers in that order (Default Team Duel's
 4, 3, 2, 1). Each round the watch turns it into the players' global ids and gives it to
-that player's combat as wizsprinter's ``team_order``, so ``ally(last)`` is the order's last
-player in the fight however the team sat. With none, the seats decide, as before.
+that player's combat as wizsprinter's ``team_order``, which reseats the order's players in
+the seats they hold, so ``ally(last)`` is the team's last seat however the team sat: the
+order's last player, unless a minion or someone else's wizard sits after it. With none, the
+seats decide, as before.
 
 **Players who join late.** :func:`run_fight` takes ``joins``, the players still on their way,
 each with the awaitable of its join: each starts its combat once its join returns True. A

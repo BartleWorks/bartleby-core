@@ -8,6 +8,24 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **A real mouse drag on the combat order row lands** (BartleBot #355). Every drag begins over
+  the chip it lifts, where a drop changes nothing, so the row ignored the drag's enter, and
+  Qt then sends a widget nothing more for the rest of that drag: no move, no drop, wherever
+  the chip was taken. The row now takes the enter of any drag carrying one of its chips, and
+  refuses only a move or a drop over a spot the rules refuse.
+
+### Changed
+
+- **`ally(last)` is the team's last seat, a minion's included.** wizsprinter's `team_order`
+  reseats the order's players in the seats they hold, where it used to put everyone it
+  doesn't name ahead of them: a minion or someone else's wizard now keeps its own seat, so
+  one sitting last is `ally(last)`. A minion never counts as one of the order's players. The
+  DSL help says so.
+
 ## 0.18.0
 
 ### Breaking

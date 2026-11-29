@@ -221,6 +221,11 @@ Current pins, both on `main`:
   where they were fixed waits, and the round waits read the duel every 0.2 s, not 0.5 s.
   On top of `7900369` (`bartlebot-pin-20261021`), which polls for the friend-teleport
   confirmation.
+- **wizsprinter `c561203`** (`bartlebot-pin-20261129`): `ally(last)` is the team's last seat.
+  `team_order` reseats the order's players in the seats they hold, where it put everyone it
+  doesn't name ahead of them, so a minion or someone else's wizard keeps its own seat and one
+  sitting last is `ally(last)`. A minion never counts as one of the order's players. On top
+  of `6c6d51d`, below.
 - **wizsprinter `6c6d51d`** (`bartlebot-pin-20261127b`): `SprintyCombat.turn_acted`, whether
   the round just played cast a card (a fizzle included), fused an enchant, discarded or drew,
   which `FightWatch` reads so a round in which a player used a card never counts toward fleeing.
