@@ -52,13 +52,14 @@ from PyQt6.QtWidgets import (
 
 from bartleby.qt.combat.assignment_card import AssignmentCard
 from bartleby.qt.combat.combat_order_widget import CombatOrderWidget
+from bartleby.qt.combat.dsl_checks import DeferredDslChecks
 from bartleby.qt.widgets.cards.add_card import AddCard
 from bartleby.qt.widgets.labels.elided_label import apply_muted_color
 from bartleby.qt.widgets.labels.rule_heading import RuleHeading
 from bartleby.qt.widgets.labels.themed_label import ThemedTextLabel
 from bartleby.qt.widgets.layout.discard import discard_widget
 from bartleby.qt.widgets.layout.drag_reorder import DragReorder
-from bartleby.runtime.combat.strategy_summary import slot_order_warning
+from bartleby.runtime.combat.strategy_summary import slot_order_warning, stagger_warnings
 from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy, collapse_entry
 
 #: The two section headings, and what the Add card at the foot of the second one reads.
@@ -107,8 +108,13 @@ class DuelConfigEditor(QWidget):
     #: edited. Re-emitted from :attr:`AssignmentCard.open_pcs_requested`.
     open_pcs_requested = pyqtSignal(str)
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, *, stagger: bool = False):
+        """*stagger* is a product that walks a late step in at its round, BartleBot: the
+        line under Combat Order then says what a late step costs the strategies below
+        (``stagger_warnings``), from the DSL checks already known, and says it again once
+        the rest are checked off the GUI thread."""
         super().__init__(parent)
+        self._checks = DeferredDslChecks(self, lambda _keys: self._update_slot_warning()) if stagger else None
         self._config: DuelConfig | None = None
         self._all_pcs: list[PlayerCombatStrategy] = []
         self._suppress = False
@@ -146,7 +152,8 @@ class DuelConfigEditor(QWidget):
         outer.addWidget(self._order_widget)
 
         # Under the order it would fix: a strategy below aims at a slot that Simultaneous
-        # entry leaves to chance (#212). Derived, like the requirements line.
+        # entry leaves to chance (#212), or, with stagger, what a late step costs the
+        # strategies below (BartleBot #337). Derived, like the requirements line.
         self._slot_lbl = ThemedTextLabel(color="warning", parent=self)
         self._slot_lbl.setWordWrap(True)
         self._slot_lbl.hide()
@@ -402,16 +409,22 @@ class DuelConfigEditor(QWidget):
 
     @property
     def slot_warning(self) -> str:
-        """What the slot-order line says, or "" while it is hidden."""
+        """What the line under Combat Order says, or "" while it is hidden."""
         return self._slot_lbl.text() if not self._slot_lbl.isHidden() else ""
 
     def _update_slot_warning(self) -> None:
-        """Say when a strategy below aims at a slot this duel leaves to chance."""
-        warning = None
+        """Say when a strategy below aims at a slot this duel leaves to chance, or loses to a late step."""
+        lines: list[str] = []
         if self._config is not None:
-            warning = slot_order_warning(self._config, {p.id: p.dsl for p in self._all_pcs})
-        self._slot_lbl.setText(warning or "")
-        self._slot_lbl.setVisible(bool(warning))
+            pcs_dsl = {p.id: p.dsl for p in self._all_pcs}
+            warning = slot_order_warning(self._config, pcs_dsl)
+            lines = [warning] if warning else []
+            if self._checks is not None:
+                self._checks.reset()
+                lines += stagger_warnings(self._config, pcs_dsl, check=self._checks.checker())
+                self._checks.request_unknown()
+        self._slot_lbl.setText("\n".join(lines))
+        self._slot_lbl.setVisible(bool(lines))
 
     def _on_min_players_changed(self, value: int) -> None:
         """Drag Max up when Min passes it, so the range can never invert.

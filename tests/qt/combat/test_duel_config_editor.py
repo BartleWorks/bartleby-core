@@ -751,3 +751,55 @@ def test_removing_the_support_takes_the_slot_warning_with_it(qapp):
     editor._on_remove_card(editor.cards[0])
 
     assert editor.slot_warning == ""
+
+
+# The stagger lines (epic BartleWorks/BartleBot#337, Stage 3)
+
+_HITTER = PlayerCombatStrategy(name="Hitter", dsl="{1} any<damage & aoe> @ aoe\nany<damage> @ boss")
+
+
+def _late_hitter_duel() -> DuelConfig:
+    """Default Team Duel's shape with its hitter's step at round 2."""
+    return DuelConfig(
+        max_players=4,
+        entry=[*one_at_a_time([4, 3, 2]), EntryStep(players=[1], round=2)],
+        player_assignments=[
+            PlayerAssignment(players=[1], player_combat_strategy_id=_HITTER.id),
+            PlayerAssignment(players=[2, 3, 4], player_combat_strategy_id=_SUPPORT.id),
+        ],
+    )
+
+
+def test_with_stagger_the_line_under_the_order_says_what_a_late_step_costs(qapp):
+    from bartleby.runtime.combat.dsl import dsl_check
+
+    dsl_check(_HITTER.dsl), dsl_check(_SUPPORT.dsl)
+    editor = DuelConfigEditor(stagger=True)
+    editor.load(_late_hitter_duel(), [_HITTER, _SUPPORT])
+
+    assert editor.slot_warning.splitlines() == [
+        "P1 joins in round 2, so its {1} line never runs.",
+        "P2–P4 target ally(last), which is P2 until round 2, then P1.",
+    ]
+
+
+def test_without_stagger_the_line_says_nothing_of_a_late_step(qapp):
+    from bartleby.runtime.combat.dsl import dsl_check
+
+    dsl_check(_HITTER.dsl), dsl_check(_SUPPORT.dsl)
+    editor = DuelConfigEditor()
+    editor.load(_late_hitter_duel(), [_HITTER, _SUPPORT])
+
+    assert editor.slot_warning == ""
+
+
+def test_with_stagger_the_line_is_said_once_the_strategies_below_are_checked(qtbot):
+    """Nothing is parsed on the GUI thread to draw it: the line follows the background check."""
+    hitter = PlayerCombatStrategy(name="Hitter", dsl="{1} any<damage> @ boss\nany<damage> @ enemy | pass")
+    config = _late_hitter_duel()
+    config.player_assignments[0].player_combat_strategy_id = hitter.id
+    editor = DuelConfigEditor(stagger=True)
+    qtbot.addWidget(editor)
+    editor.load(config, [hitter, _SUPPORT])
+
+    qtbot.waitUntil(lambda: "P1 joins in round 2" in editor.slot_warning, timeout=15_000)
