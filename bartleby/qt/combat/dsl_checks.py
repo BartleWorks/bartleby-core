@@ -46,7 +46,7 @@ from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
 from bartleby.runtime.combat.dsl import DslCheck, check_dsl_uncached, known_dsl_check, store_dsl_check
 from bartleby.runtime.combat.dsl_check_worker import exit_with_parent
-from bartleby.runtime.combat.strategy_summary import Validate
+from bartleby.runtime.combat.strategy_summary import Check, Validate
 
 logger = logging.getLogger(__name__)
 
@@ -136,12 +136,20 @@ class DeferredDslChecks:
     DSL editor's own debounce included. When one turns out not to parse, *on_broken* runs
     on the GUI thread with the keys of the cards drawn from it, coalesced into one call.
     One that parses changes nothing on a card, so it costs no redraw.
+
+    ``checker(key)`` is the same for ``summarize_duel``'s *check*, which asks what a DSL
+    names for the stagger lines (``stagger_warnings``): a DSL with no answer yet names
+    nothing. One that turns out to name a ``{K}`` round or an ``ally(-N)`` slot redraws the
+    cards drawn from it too, since those are what a stagger line is made of. Only a duel with
+    a late step asks, so the redraw is for those alone.
     """
 
     def __init__(self, owner: QObject, on_broken: Callable[[set[Hashable]], None]) -> None:
         self._on_broken = on_broken
         #: DSL -> the keys of the cards drawn as if it parsed.
         self._unknown: dict[str, set[Hashable]] = {}
+        #: DSL -> the keys of the cards drawn as if it named no round and no slot.
+        self._unnamed: dict[str, set[Hashable]] = {}
         self._broken_keys: set[Hashable] = set()
         self._timer = QTimer(owner)
         self._timer.setSingleShot(True)
@@ -164,30 +172,50 @@ class DeferredDslChecks:
 
         return validate
 
+    def checker(self, key: Hashable = None) -> Check:
+        """A ``check`` for the card named *key*: what checking a DSL says if known, else None."""
+
+        def check(dsl: str) -> DslCheck | None:
+            known = known_dsl_check(dsl)
+            if known is None:
+                self._unnamed.setdefault(dsl, set()).add(key)
+            return known
+
+        return check
+
     def reset(self) -> None:
         """Forget what was drawn: call before redrawing every card."""
         self._unknown.clear()
+        self._unnamed.clear()
         self._broken_keys.clear()
 
     def request_unknown(self) -> None:
         """Check, in the background, every DSL a card was drawn without an answer for."""
-        for dsl in list(self._unknown):
+        for dsl in list(dict.fromkeys([*self._unknown, *self._unnamed])):
             if checker().request(dsl) is not None:
                 # Known since the card was drawn: another surface checked it meanwhile.
                 self._on_checked(dsl)
 
     @property
     def unknown(self) -> frozenset[str]:
-        """The DSLs drawn as valid that are not known to be yet."""
-        return frozenset(self._unknown)
+        """The DSLs drawn as valid, or as naming nothing, that are not known to be yet."""
+        return frozenset([*self._unknown, *self._unnamed])
 
     def _on_checked(self, dsl: str) -> None:
         keys = self._unknown.pop(dsl, None)
-        if keys is None:
+        unnamed = self._unnamed.pop(dsl, None)
+        if keys is None and unnamed is None:
             return
         known = known_dsl_check(dsl)
-        if known is not None and known.error is not None:
-            self._broken_keys |= keys
+        if known is None:
+            return
+        stale = set()
+        if keys is not None and known.error is not None:
+            stale |= keys
+        if unnamed is not None and (known.rounds or any(slot < 0 for slot in known.ally_slots)):
+            stale |= unnamed
+        if stale:
+            self._broken_keys |= stale
             self._timer.start()
 
     def _flush(self) -> None:

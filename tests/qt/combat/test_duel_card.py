@@ -183,3 +183,36 @@ def test_new_art_redraws_the_strategy(make):
 
     assert card.strategy_card is not before
     assert _name(card) == "Default Duel"
+
+
+# The stagger lines (epic BartleWorks/BartleBot#337, Stage 3)
+
+
+def _late_hitter(roots) -> DuelCombatStrategy:
+    from bartleby.runtime.combat.dsl import check_dsl_uncached, store_dsl_check
+    from bartleby.shared.strategy_models import EntryStep, PlayerAssignment, one_at_a_time
+
+    dsl = "{1} any<damage & aoe> @ aoe\nany<damage> @ boss"
+    store_dsl_check(dsl, check_dsl_uncached(dsl))
+    duel = DuelCombatStrategy(
+        id="late",
+        name="Late Hitter",
+        min_players=2,
+        max_players=4,
+        entry=[*one_at_a_time([4, 3, 2]), EntryStep(players=[1], round=2)],
+        player_assignments=[PlayerAssignment(players=[1], dsl=dsl)],
+    )
+    library.save(duel, roots[1])
+    return duel
+
+
+@pytest.mark.parametrize("stagger", [True, False])
+def test_the_card_warns_of_a_late_step_only_in_a_product_that_staggers(make, roots, monkeypatch, stagger):
+    duel = _late_hitter(roots)
+    monkeypatch.setattr(DuelCard, "stagger", stagger)
+
+    card = make(duel.id)
+
+    assert card.strategy_card._warned is stagger
+    if stagger:
+        assert "P1 joins in round 2" in card.strategy_card._name_lbl.toolTip()

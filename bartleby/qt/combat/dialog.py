@@ -501,6 +501,9 @@ class KindPage(QWidget):
 
     #: The Source word of the open owner's own entries, in a product that has one.
     own_source: str | None = None
+    #: Whether the product walks a late step in at its round, BartleBot: a duel's card and
+    #: its editor then say what a late step costs its strategies (``stagger_warnings``).
+    stagger: bool = False
 
     def __init__(
         self,
@@ -663,7 +666,7 @@ class KindPage(QWidget):
             # No wrapper around the config editor: a DuelCombatStrategy IS-A DuelConfig,
             # and the one field the library entry added — the name — is the About
             # section's now.
-            self._editor = DuelConfigEditor()
+            self._editor = DuelConfigEditor(stagger=self.stagger)
             self._editor.promote_requested.connect(self.promote_requested)
             self._editor.open_pcs_requested.connect(self.open_pcs_requested)
         elif self._kind is StrategyKind.PLAYER:
@@ -731,7 +734,12 @@ class KindPage(QWidget):
             # duels names its own player strategies, and a library duel one only when
             # a hand-edited file broke the rule, which it then shows rather than hides.
             summary = summarize_duel(
-                item, self._ws.in_reach(StrategyKind.PLAYER), name=item.name, validate=self._checks.validator(item.id)
+                item,
+                self._ws.in_reach(StrategyKind.PLAYER),
+                name=item.name,
+                validate=self._checks.validator(item.id),
+                check=self._checks.checker(item.id),
+                stagger=self.stagger,
             )
         elif self._kind is StrategyKind.PLAYER:
             summary = summarize_player(item, validate=self._checks.validator(item.id))

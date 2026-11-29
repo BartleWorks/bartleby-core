@@ -1174,3 +1174,34 @@ def test_an_empty_section_keeps_its_heading_over_the_note_a_subclass_adds(qapp, 
     page.filter_bar.search.setText("matches nothing")
 
     assert page.section_headings() == ["Solo"]
+
+
+# The stagger lines (epic BartleWorks/BartleBot#337, Stage 3)
+
+
+@pytest.mark.parametrize("stagger", [True, False])
+def test_a_duel_s_card_and_editor_warn_of_a_late_step_only_in_a_product_that_staggers(
+    qtbot, tmp_path, monkeypatch, stagger
+):
+    from bartleby.runtime.combat.dsl import check_dsl_uncached, store_dsl_check
+    from bartleby.shared.strategy_models import EntryStep, PlayerAssignment
+
+    dsl = "{1} any<damage & aoe> @ aoe\nany<damage> @ boss"
+    store_dsl_check(dsl, check_dsl_uncached(dsl))
+    roots = library_roots(tmp_path)
+    duel = DuelCombatStrategy(
+        name="Late Hitter",
+        max_players=2,
+        entry=[EntryStep(players=[2]), EntryStep(players=[1], round=2)],
+        player_assignments=[PlayerAssignment(players=[1], dsl=dsl)],
+    )
+    save(duel, roots[1])
+    monkeypatch.setattr(KindPage, "stagger", stagger)
+
+    dlg = open_dialog(roots)
+    qtbot.addWidget(dlg)
+    page = dlg.page(StrategyKind.DUEL)
+    page.select(duel.id)
+
+    assert page.card_for(duel.id)._warned is stagger
+    assert ("P1 joins in round 2" in page.editor.slot_warning) is stagger

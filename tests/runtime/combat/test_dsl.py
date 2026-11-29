@@ -15,6 +15,7 @@ from bartleby.runtime.combat import dsl as combat_dsl
 from bartleby.runtime.combat.dsl import (
     _combat_provider,
     _lark_parser,
+    check_dsl_uncached,
     dsl_check,
     dsl_error,
     dsl_warning_text,
@@ -194,7 +195,65 @@ def test_an_answer_stored_in_another_shape_is_checked_again():
     dsl_check.cache_clear()
     try:
         assert dsl_error(dsl) is None
-        assert shared_cache(_check_fingerprint()).get(dsl) == {"error": None, "warnings": []}
+        assert shared_cache(_check_fingerprint()).get(dsl) == {
+            "error": None,
+            "warnings": [],
+            "rounds": [],
+            "ally_slots": [2],
+        }
+    finally:
+        dsl_check.cache_clear()
+
+
+# ---------------------------------------------------------------------------
+# What a duel's entry asks of a DSL (epic BartleWorks/BartleBot#337, Stage 3)
+# ---------------------------------------------------------------------------
+
+
+def test_a_check_names_the_rounds_of_its_numbered_lines():
+    """From the parse's own specific_rounds, so a "{1}" inside a quoted name is no round."""
+    check = check_dsl_uncached('{3} pass\n{1} "Feint {2}" @ boss\npass')
+
+    assert check.rounds == (1, 3)
+
+
+@pytest.mark.parametrize(
+    "dsl, slots",
+    [
+        ("any<blade>[sharp] @ ally(last) | pass", (-1,)),
+        ("any<blade> @ ally(-1) | any<heal> @ ally(-2)", (-2, -1)),
+        ("?(ally(last).health == 0) any<damage> @ enemy | pass", (-1,)),
+        ("?(self.health > 1 && ally(-3).health < 50%) any<heal> @ self", (-3,)),
+        ("any<blade> @ select(ally(-2), self) | any<heal> @ ally(0)", (-2, 0)),
+        ("any<heal> @ ally | any<blade> @ self", ()),
+        ('"ally(last)" @ boss', ()),
+    ],
+)
+def test_a_check_names_every_ally_slot_a_move_or_a_condition_aims_at(dsl, slots):
+    """ally(last) is -1, as the parser spells it; ally with no index picks by the move and is none."""
+    assert check_dsl_uncached(dsl).ally_slots == slots
+
+
+def test_a_dsl_that_does_not_parse_names_no_round_and_no_slot():
+    check = check_dsl_uncached("{1} any<blade> @ ally(last) |")
+
+    assert check.error is not None
+    assert (check.rounds, check.ally_slots) == ((), ())
+
+
+def test_the_rounds_and_slots_survive_the_disk_cache(monkeypatch):
+    from bartleby.runtime.combat import dsl_check_cache
+
+    dsl = "{1} pass\nany<blade> @ ally(last)"
+    dsl_check.cache_clear()
+    try:
+        first = dsl_check(dsl)
+        dsl_check.cache_clear()
+        monkeypatch.setattr(dsl_check_cache, "_instances", {})
+
+        with patch("bartleby.runtime.combat.dsl._lark_parser", side_effect=AssertionError("parsed again")):
+            assert dsl_check(dsl) == first
+        assert (first.rounds, first.ally_slots) == ((1,), (-1,))
     finally:
         dsl_check.cache_clear()
 

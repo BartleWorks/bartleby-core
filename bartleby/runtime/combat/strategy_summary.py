@@ -15,12 +15,12 @@ Bot Combat Strategy is seen from here.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING
 
-from bartleby.runtime.combat.dsl import validate_dsl
+from bartleby.runtime.combat.dsl import DslCheck, dsl_check, validate_dsl
 from bartleby.runtime.combat.slot_order import unfixed_slot_uses
 from bartleby.shared.store_files import Origin
 from bartleby.shared.strategy_library import StrategyKind
@@ -28,6 +28,9 @@ from bartleby.shared.strategy_library import StrategyKind
 #: Answers a DSL's parse error, or None: :func:`validate_dsl`, or a stand-in that answers
 #: only from checks already known (``bartleby/qt/combat/dsl_checks.py``).
 Validate = Callable[[str], str | None]
+#: Answers everything checking a DSL says, or None when that is not known yet: :func:`dsl_check`,
+#: or a stand-in that answers only from checks already known (``bartleby/qt/combat/dsl_checks.py``).
+Check = Callable[[str], DslCheck | None]
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -47,6 +50,10 @@ class HealthStatus(Enum):
     INVALID_DSL = "invalid_dsl"
     #: Runs, but a strategy aims at a slot the duel leaves to chance (:mod:`~bartleby.runtime.combat.slot_order`).
     SLOT_ORDER = "slot_order"
+    #: Runs, but a player who joins late misses a ``{K}`` line, or ``ally(last)`` is someone
+    #: else until a late step joins (:func:`stagger_warnings`). The reason holds the slot-order
+    #: text as well when both apply.
+    STAGGER = "stagger"
 
 
 @dataclass(frozen=True)
@@ -58,8 +65,8 @@ class Health:
     It exists as its own status because a picker still wants to say "nothing
     configured yet" rather than "OK", which reads as "checked and fine".
 
-    SLOT_ORDER is not a problem either, in that the strategy runs: it is a warning, which
-    the user may mean (``is_warning``).
+    SLOT_ORDER and STAGGER are not problems either, in that the strategy runs: each is a
+    warning, which the user may mean (``is_warning``).
     """
 
     status: HealthStatus
@@ -71,7 +78,7 @@ class Health:
 
     @property
     def is_warning(self) -> bool:
-        return self.status is HealthStatus.SLOT_ORDER
+        return self.status in (HealthStatus.SLOT_ORDER, HealthStatus.STAGGER)
 
 
 _OK = Health(HealthStatus.OK)
@@ -345,9 +352,104 @@ def slot_order_warning(config: DuelConfig, pcs_dsl: dict[str, str]) -> str | Non
     )
 
 
+def stagger_warnings(
+    config: DuelConfig, pcs_dsl: Mapping[str, str], players: int | None = None, *, check: Check = dsl_check
+) -> list[str]:
+    """What a late step costs its strategies, one line each, or none (epic BartleWorks/BartleBot#337).
+
+    First, one line per player in a late step whose strategy has a ``{K}`` line for a round
+    before its own: "P1 joins in round 2, so its {1} line never runs." wizsprinter matches
+    ``{K}`` against the duel's round, so that line is dead. Then one line per assignment
+    aiming at ``ally(last)`` or ``ally(-N)`` while a late step changes who that is, counting
+    only the rounds its own players are in: "P2–P4 target ally(last), which is P2 until
+    round 2, then P1." The team sits in the order its steps walk in, and a step of several
+    players in whatever order they arrive, so a slot that falls in one is "whichever of
+    P1–P3 sat last", or "one of P1–P3". ``ally(0)`` and the other counts from the front name
+    the same player as others join behind it, so they get no line.
+
+    *players* is the team the lines are for, ``max_players`` when None: a card's lines are
+    for a full team, a run's for the players connected, and a player above that is in no
+    line. A team nobody starts the fight for gets none, since the run then walks its first
+    step in with the team, and the pre-run check makes it a fault. ``pcs_dsl`` maps a linked
+    player strategy's id to its DSL. *check* answers what a DSL names, and a DSL it has no
+    answer for yet adds nothing.
+    """
+    n = config.max_players if players is None else players
+    steps = config.entry_steps(n)
+    if not any(step.round for step in steps) or not config.starters(n):
+        return []
+    linked = dict(pcs_dsl)
+    lines: list[str] = []
+    for step in steps:
+        if not step.round:
+            continue
+        for player in step.players:
+            facts = check(config.resolve_dsl_for_player(player, linked) or "")
+            missed = [k for k in (facts.rounds if facts is not None else ()) if k < step.round]
+            if missed:
+                named = name_list([f"{{{k}}}" for k in missed], limit=len(missed))
+                noun, verb = ("line", "runs") if len(missed) == 1 else ("lines", "run")
+                lines.append(f"P{player} joins in round {step.round}, so its {named} {noun} never {verb}.")
+    joins = {player: step.round for step in steps for player in step.players}
+    for assignment in config.player_assignments:
+        members = sorted(p for p in assignment.players if p in joins)
+        if not members:
+            continue
+        dsl = linked.get(assignment.player_combat_strategy_id, "") if assignment.is_linked else assignment.dsl
+        facts = check(dsl or "")
+        slots = sorted((slot for slot in facts.ally_slots if slot < 0), reverse=True) if facts is not None else []
+        first_in = max(1, min(joins[p] for p in members))
+        clauses = [clause for slot in slots if (clause := _slot_clause(steps, slot, first_in))]
+        aim = "targets" if len(members) == 1 else "target"
+        if clauses:
+            lines.append(" ".join(f"{format_players(members)} {aim} {clause}" for clause in clauses))
+    return lines
+
+
+def _slot_name(slot: int) -> str:
+    return "ally(last)" if slot == -1 else f"ally({slot})"
+
+
+def _seat(steps: Sequence[EntryStep], slot: int, round_: int) -> tuple[int, ...]:
+    """Who ``ally(slot)``, a count from the back, can be in *round_*: one player, a step's several, or nobody."""
+    count = -slot
+    for step in reversed([step for step in steps if step.round <= round_]):
+        if count <= len(step.players):
+            return tuple(sorted(step.players))
+        count -= len(step.players)
+    return ()
+
+
+def _seat_text(seat: tuple[int, ...], slot: int) -> str:
+    if not seat:
+        return "nobody"
+    if len(seat) == 1:
+        return f"P{seat[0]}"
+    if slot == -1:
+        return f"whichever of {format_players(list(seat))} sat last"
+    return f"one of {format_players(list(seat))}"
+
+
+def _slot_clause(steps: Sequence[EntryStep], slot: int, first_in: int) -> str | None:
+    """ "ally(last), which is P2 until round 2, then P1.", or None when it is one seat from *first_in* on."""
+    seats: list[tuple[int, tuple[int, ...]]] = []
+    for start in [first_in, *sorted({step.round for step in steps if step.round > first_in})]:
+        seat = _seat(steps, slot, start)
+        if not seats or seats[-1][1] != seat:
+            seats.append((start, seat))
+    if len(seats) < 2:
+        return None
+    until = [f"{_seat_text(seat, slot)} until round {seats[i + 1][0]}" for i, (_start, seat) in enumerate(seats[:-1])]
+    return f"{_slot_name(slot)}, which is {', '.join(until)}, then {_seat_text(seats[-1][1], slot)}."
+
+
 def _duel_health(
-    config: DuelConfig, pcs_by_id: dict[str, PlayerCombatStrategy], validate: Validate = validate_dsl
+    config: DuelConfig,
+    pcs_by_id: dict[str, PlayerCombatStrategy],
+    validate: Validate = validate_dsl,
+    check: Check | None = None,
 ) -> Health:
+    """The duel's health. *check* answers :func:`stagger_warnings`; None leaves them out."""
     if config.is_empty():
         return _EMPTY
     for assignment in config.player_assignments:
@@ -359,18 +461,31 @@ def _duel_health(
         error = validate(dsl)
         if error:
             return Health(HealthStatus.INVALID_DSL, error)
-    warning = slot_order_warning(config, {pcs_id: pcs.dsl for pcs_id, pcs in pcs_by_id.items()})
+    pcs_dsl = {pcs_id: pcs.dsl for pcs_id, pcs in pcs_by_id.items()}
+    warning = slot_order_warning(config, pcs_dsl)
+    stagger = stagger_warnings(config, pcs_dsl, check=check) if check is not None else []
+    if stagger:
+        return Health(HealthStatus.STAGGER, "\n".join([warning, *stagger] if warning else stagger))
     if warning:
         return Health(HealthStatus.SLOT_ORDER, warning)
     return _OK
 
 
 def summarize_duel(
-    config: DuelConfig, all_pcs: list[PlayerCombatStrategy], name: str = "", *, validate: Validate = validate_dsl
+    config: DuelConfig,
+    all_pcs: list[PlayerCombatStrategy],
+    name: str = "",
+    *,
+    validate: Validate = validate_dsl,
+    check: Check = dsl_check,
+    stagger: bool = False,
 ) -> StrategySummary:
     """Summarize a duel-level config. Pass ``name`` for a named DuelCombatStrategy.
 
-    *validate* decides the health; the default parses whatever it has not seen.
+    *validate* decides the health; the default parses whatever it has not seen. *stagger*
+    adds :func:`stagger_warnings` to it, answered by *check*: on in a product that walks a
+    late step in at its round, as BartleBot does, and off in one that walks everyone in with
+    the team, where the lines would be wrong.
     """
     pcs_by_id = {p.id: p for p in all_pcs}
     lines: list[AssignmentLine] = []
@@ -399,7 +514,7 @@ def summarize_duel(
         facets=_duel_facets(config),
         schools=config.school_requirements(pcs_by_id),
         lines=lines,
-        health=_duel_health(config, pcs_by_id, validate),
+        health=_duel_health(config, pcs_by_id, validate, check if stagger else None),
         team_order=tuple(config.team_order(config.max_players) or ()),
         slot_schools=tuple(config.slot_schools(pcs_by_id)),
         player_range=(config.min_players, config.max_players),

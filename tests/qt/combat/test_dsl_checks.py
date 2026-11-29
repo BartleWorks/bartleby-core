@@ -192,6 +192,7 @@ def test_a_dsl_that_parses_costs_no_redraw(qtbot, parses):
 def test_reset_forgets_what_was_drawn(qapp, parses):
     checks = DeferredDslChecks(PlayerStrategyEditor(), lambda _keys: None)
     checks.validator("card")(_BROKEN)
+    checks.checker("card")(_VALID)
 
     checks.reset()
 
@@ -257,3 +258,35 @@ def test_a_check_for_text_since_typed_over_is_not_shown(qtbot, parses):
     qtbot.waitUntil(lambda: known_dsl_check(_BROKEN) is not None, timeout=_WAIT_MS)
     qtbot.wait(20)
     assert editor._dsl_error_lbl.isHidden()
+
+
+# The facts a stagger line is made of (epic BartleWorks/BartleBot#337, Stage 3)
+
+
+def test_an_unknown_dsl_names_nothing_and_its_card_is_redrawn_once_it_names_a_round(qtbot, parses):
+    owner = PlayerStrategyEditor()
+    redrawn: list[set] = []
+    checks = DeferredDslChecks(owner, redrawn.append)
+    rounds = "{1} pass\nany<damage> @ enemy"
+    slot = "any<blade> @ ally(last)"
+
+    assert checks.checker("card-a")(rounds) is None, "not known yet, so drawn as naming nothing"
+    assert checks.checker("card-b")(slot) is None
+    assert checks.checker("card-c")(_VALID) is None
+    checks.request_unknown()
+
+    qtbot.waitUntil(lambda: not checks.unknown, timeout=_WAIT_MS)
+    qtbot.waitUntil(lambda: set().union(*redrawn) == {"card-a", "card-b"}, timeout=_WAIT_MS)
+    qtbot.wait(20)
+    assert set().union(*redrawn) == {"card-a", "card-b"}, "the card drawn from a DSL naming neither is left alone"
+    assert _on_gui_thread(parses) == []
+    assert checks.checker("card-a")(rounds).rounds == (1,), "and redrawn, it is known"
+
+
+def test_a_known_dsl_is_answered_by_the_checker_at_once(qapp, parses):
+    dsl = "{2} pass\npass"
+    dsl_check(dsl)
+    checks = DeferredDslChecks(PlayerStrategyEditor(), lambda _keys: None)
+
+    assert checks.checker("card")(dsl).rounds == (2,)
+    assert checks.unknown == frozenset()

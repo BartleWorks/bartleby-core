@@ -79,6 +79,10 @@ class DuelCard(SettingCard):
     duel is one duel: picking it by name is the same as going back to it.
     """
 
+    #: Whether the product walks a late step in at its round, BartleBot: the card's health
+    #: then says what a late step costs the duel's strategies (``stagger_warnings``).
+    stagger: bool = False
+
     #: The choice changed: the duel id, or None for none.
     changed = pyqtSignal(object)
 
@@ -228,7 +232,14 @@ class DuelCard(SettingCard):
             self._strategy_card.deleteLater()
             self._strategy_card = None
         if shown is not None:
-            summary = summarize_duel(shown, library.players, name=shown.name, validate=self._checks.validator())
+            summary = summarize_duel(
+                shown,
+                library.players,
+                name=shown.name,
+                validate=self._checks.validator(),
+                check=self._checks.checker(),
+                stagger=self.stagger,
+            )
             # With its source pill, as the window draws it: Official for a shipped one, and
             # whatever the user's choice is.
             summary = replace(summary, source=library.status(StrategyKind.DUEL, shown.id))

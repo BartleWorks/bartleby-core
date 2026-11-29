@@ -17,6 +17,7 @@ from bartleby.runtime.combat.strategy_summary import (
     format_order,
     format_players,
     slot_order_warning,
+    stagger_warnings,
     summarize_deck,
     summarize_duel,
     summarize_player,
@@ -251,8 +252,10 @@ def test_health_is_ok_true_only_when_not_invalid():
     assert Health(HealthStatus.SLOT_ORDER, "why").is_ok
 
 
-def test_health_is_warning_only_for_a_slot_left_to_chance():
+def test_health_is_warning_only_for_a_slot_left_to_chance_or_a_late_step():
     assert Health(HealthStatus.SLOT_ORDER, "why").is_warning
+    assert Health(HealthStatus.STAGGER, "why").is_warning
+    assert Health(HealthStatus.STAGGER, "why").is_ok
     assert not Health(HealthStatus.OK).is_warning
     assert not Health(HealthStatus.INVALID_DSL, "boom").is_warning
 
@@ -379,3 +382,182 @@ def test_the_usage_phrase_names_the_owner_level_once_before_its_names():
 def test_the_usage_phrase_counts_past_three_names():
     usage = UsageCount(duels=5, names=tuple(f"'D{i}'" for i in range(5)))
     assert usage.phrase() == "Used by 'D0', 'D1', 'D2' and 2 more"
+
+
+# ---------------------------------------------------------------------------
+# What a late step costs (epic BartleWorks/BartleBot#337, Stage 3)
+# ---------------------------------------------------------------------------
+
+#: A hitter with a round-1 line, and a support that blades ally(last), as Default Team
+#: Hitter and Default Support are.
+_HITTER = "{1} any<damage & aoe> @ aoe\nany<damage> @ boss"
+_SUPPORT = "{1} any<blade> @ ally(last)\n?(ally(last).health == 0) any<damage> @ enemy | any<blade> @ ally(last)"
+
+
+def _team_duel(last_round: int = 0, *, entry: list[EntryStep] | None = None) -> DuelConfig:
+    """Default Team Duel's shape: P4, P3 and P2 one at a time, then P1, the hitter."""
+    return DuelConfig(
+        min_players=2,
+        entry=entry or [*one_at_a_time([4, 3, 2]), EntryStep(players=[1], round=last_round)],
+        player_assignments=[
+            PlayerAssignment(players=[1], dsl=_HITTER),
+            PlayerAssignment(players=[2, 3, 4], dsl=_SUPPORT),
+        ],
+    )
+
+
+def test_a_late_joiner_s_earlier_round_line_never_runs():
+    lines = stagger_warnings(_team_duel(2), {})
+
+    assert lines[0] == "P1 joins in round 2, so its {1} line never runs."
+
+
+def test_a_round_1_joiner_misses_nothing():
+    """It walks in during round 1's planning phase, so its {1} line still runs, and the
+    supports' round-1 casts wait for it."""
+    assert stagger_warnings(_team_duel(1), {}) == []
+
+
+def test_every_missed_line_is_named():
+    config = DuelConfig(
+        max_players=2,
+        entry=[EntryStep(players=[2]), EntryStep(players=[1], round=3)],
+        player_assignments=[PlayerAssignment(players=[1], dsl="{1} pass\n{2} pass\n{3} pass\npass")],
+    )
+
+    assert stagger_warnings(config, {}) == ["P1 joins in round 3, so its {1} and {2} lines never run."]
+
+
+def test_a_linked_strategy_is_read_for_its_rounds():
+    pcs = PlayerCombatStrategy(name="Hitter", dsl=_HITTER)
+    config = DuelConfig(
+        max_players=2,
+        entry=[EntryStep(players=[2]), EntryStep(players=[1], round=2)],
+        player_assignments=[PlayerAssignment(players=[1], player_combat_strategy_id=pcs.id)],
+    )
+
+    assert stagger_warnings(config, {pcs.id: pcs.dsl}) == ["P1 joins in round 2, so its {1} line never runs."]
+
+
+def test_ally_last_names_who_is_last_until_the_late_step_joins():
+    lines = stagger_warnings(_team_duel(2), {})
+
+    assert lines[1] == "P2–P4 target ally(last), which is P2 until round 2, then P1."
+
+
+def test_ally_minus_n_counts_from_the_back_of_the_players_in():
+    config = _team_duel(2)
+    config.player_assignments[1].dsl = "any<heal> @ ally(-3)"
+
+    assert stagger_warnings(config, {})[1:] == ["P2–P4 target ally(-3), which is P4 until round 2, then P3."]
+
+
+def test_ally_minus_n_past_the_players_in_is_nobody():
+    config = DuelConfig(
+        max_players=2,
+        entry=[EntryStep(players=[2]), EntryStep(players=[1], round=2)],
+        player_assignments=[PlayerAssignment(players=[2], dsl="any<heal> @ ally(-2)")],
+    )
+
+    assert stagger_warnings(config, {}) == ["P2 targets ally(-2), which is nobody until round 2, then P2."]
+
+
+def test_a_count_from_the_front_gets_no_line():
+    """ally(0) is the same player however many join behind it."""
+    config = _team_duel(2)
+    config.player_assignments[1].dsl = "any<heal> @ ally(0) | any<blade> @ ally(1)"
+
+    assert stagger_warnings(config, {})[1:] == []
+
+
+def test_only_the_rounds_its_own_players_are_in_count():
+    """P1 aims at ally(last) only once it is in, and from then on that is P1 itself."""
+    config = _team_duel(2)
+    config.player_assignments[0].dsl = "any<blade> @ ally(last)"
+
+    assert stagger_warnings(config, {}) == ["P2–P4 target ally(last), which is P2 until round 2, then P1."]
+
+
+def test_several_late_rounds_are_said_in_turn():
+    config = _team_duel(
+        entry=[*one_at_a_time([4, 3]), EntryStep(players=[2], round=2), EntryStep(players=[1], round=3)]
+    )
+
+    assert stagger_warnings(config, {})[-1] == (
+        "P2–P4 target ally(last), which is P3 until round 2, P2 until round 3, then P1."
+    )
+
+
+def test_a_slot_in_a_step_of_several_players_names_the_step():
+    config = _team_duel(entry=[EntryStep(players=[2, 3, 4]), EntryStep(players=[1], round=2)])
+    config.player_assignments[1].dsl = "any<blade> @ ally(last) | any<heal> @ ally(-2)"
+
+    # ally(-2) is one of P2–P4 before P1 joins and after, so it is said by the slot warning alone.
+    assert stagger_warnings(config, {})[1] == (
+        "P2–P4 target ally(last), which is whichever of P2–P4 sat last until round 2, then P1."
+    )
+
+
+def test_the_lines_are_for_the_players_connected():
+    """With two connected, P3 and P4 are in no step: P2 is the only one in until P1 joins."""
+    assert stagger_warnings(_team_duel(2), {}, 2) == [
+        "P1 joins in round 2, so its {1} line never runs.",
+        "P2 targets ally(last), which is P2 until round 2, then P1.",
+    ]
+
+
+def test_a_late_player_who_is_not_connected_gets_no_line():
+    config = _team_duel(entry=[*one_at_a_time([1, 2, 3]), EntryStep(players=[4], round=2)])
+
+    assert stagger_warnings(config, {}, 3) == []
+    assert stagger_warnings(config, {})[0] == "P4 joins in round 2, so its {1} line never runs."
+
+
+def test_a_team_nobody_starts_the_fight_for_gets_no_line():
+    """The run walks its first step in with the team then, and the pre-run check says so."""
+    assert stagger_warnings(_team_duel(2), {}, 1) == []
+
+
+def test_a_duel_with_no_late_step_gets_no_line():
+    assert stagger_warnings(_team_duel(), {}) == []
+    assert stagger_warnings(DuelConfig(player_assignments=[PlayerAssignment(players=[1, 2], dsl=_HITTER)]), {}) == []
+
+
+def test_a_dsl_whose_check_is_not_known_yet_adds_nothing():
+    assert stagger_warnings(_team_duel(2), {}, check=lambda _dsl: None) == []
+
+
+def test_a_card_says_the_stagger_lines_with_stagger_on():
+    health = summarize_duel(_team_duel(2), [], stagger=True).health
+
+    assert health.status is HealthStatus.STAGGER and health.is_warning
+    assert health.reason.splitlines() == stagger_warnings(_team_duel(2), {})
+
+
+def test_a_card_has_no_stagger_lines_with_stagger_off():
+    """A product that walks everyone in with the team, BartleBuddy, would be wrong to say them."""
+    assert summarize_duel(_team_duel(2), []).health.status is HealthStatus.OK
+
+
+def test_the_health_holds_the_slot_warning_and_the_stagger_lines_together():
+    config = _team_duel(entry=[EntryStep(players=[2, 3, 4]), EntryStep(players=[1], round=2)])
+
+    health = summarize_duel(config, [], stagger=True).health
+
+    assert health.status is HealthStatus.STAGGER
+    first, *rest = health.reason.splitlines()
+    assert first == slot_order_warning(config, {})
+    assert rest == stagger_warnings(config, {})
+
+
+def test_a_broken_dsl_outranks_the_stagger_lines():
+    config = _team_duel(2)
+    config.player_assignments[0].dsl = _BROKEN_DSL
+
+    assert summarize_duel(config, [], stagger=True).health.status is HealthStatus.INVALID_DSL
+
+
+def test_a_card_drawn_from_checks_not_known_yet_has_no_stagger_lines():
+    health = summarize_duel(_team_duel(2), [], stagger=True, check=lambda _dsl: None).health
+
+    assert health.status is HealthStatus.OK
