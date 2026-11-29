@@ -182,9 +182,9 @@ class FightWatch:
     - none of our players in it did anything with a card on its last turn: a cast (a fizzle
       included), an enchant, a discard or a draw. A large deck can take many turns to reach a
       hit. Cards run out, so a team that keeps casting passes in the end; and
-    - no player of ours is still to join (*round_hold*'s ``pending``): a late player counts as
-      able to deal damage, as a player whose report can't be read does, since a hitter joining
-      in round 3 is the damage the team is waiting for.
+    - no player of ours is still to join it (*round_hold*'s ``pending_for``): a late player
+      counts as able to deal damage, as a player whose report can't be read does, since a
+      hitter joining in round 3 is the damage the team is waiting for.
 
     Players are grouped into fights by what each one's duel lists: two of ours share a fight
     when both are participants of it. Neither zone nor duel circle can tell, since two realms
@@ -287,7 +287,7 @@ class FightWatch:
             round_num = int(await combat.client.duel.round_num())
         except Exception:
             return
-        waiting = self.round_hold.waiting_for(round_num)
+        waiting = self.round_hold.waiting_for(round_num, combat.client)
         if not waiting:
             return
         names = ", ".join(f"P{self._numbers[p]}" for p in waiting if p in self._numbers)
@@ -406,7 +406,7 @@ class FightWatch:
             and not any(vote.has_damage or vote.dot_on_enemies for vote in ballot.votes.values())
         )
         what = f"{self._players(ballot.expected)}: no castable damage card and no damage over time on the enemies"
-        waiting = self._still_waiting(key[0], ballot) if hopeless else None
+        waiting = self._still_waiting(key, ballot) if hopeless else None
         if not hopeless or waiting:
             if waiting:
                 self.log(f"{what} (round {key[0]}, not counted: {waiting})", logging.DEBUG)
@@ -420,15 +420,17 @@ class FightWatch:
             return
         self._flee_unless_by_hand(fight, f"{what}, and no card used, for {streak} rounds")
 
-    def _still_waiting(self, round_num: int, ballot: _Ballot) -> str | None:
+    def _still_waiting(self, key: tuple[int, frozenset[int]], ballot: _Ballot) -> str | None:
         """Why a planning phase with no damage in it does not count yet, or None if it does."""
+        round_num, fight = key
         numbered_through = max((vote.numbered_through for vote in ballot.votes.values()), default=0)
         if round_num <= numbered_through:
             return f"the strategies have numbered lines through round {numbered_through}"
         acted = frozenset(gid for gid, vote in ballot.votes.items() if vote.acted)
         if acted:
             return f"{self._players(acted)} used a card last turn"
-        if self.round_hold is not None and (late := self.round_hold.pending):
+        fighters = [client for client, gid in self._gids.items() if gid in fight]
+        if self.round_hold is not None and (late := self.round_hold.pending_for(fighters)):
             names = ", ".join(f"P{self._numbers[p]}" for p in late if p in self._numbers)
             return f"{names} still to join"
         return None

@@ -839,6 +839,40 @@ async def test_with_nobody_left_to_join_an_unwinnable_fight_flees_as_before():
     assert decisions == [[False, False]] * (_ROUNDS - 1) + [[True, True]]
 
 
+async def test_a_pending_join_in_another_fight_does_not_keep_this_one_from_fleeing():
+    """A late player walking into fight B is no damage fight A is waiting for (#353)."""
+    clients = [_client(11), _client(22)]
+    late = _client(33)
+    rounds = RoundHold(fight_of={clients[0]: "A", clients[1]: "A", late: "B"}.get)
+    rounds.expect(late, 5)
+    watch = FightWatch({clients[0]: 1, clients[1]: 2, late: 3}, _Log(), round_hold=rounds)
+    await watch.identify()
+    fight = {11, 22}
+    with _reports({(11, "*"): (fight, False, False), (22, "*"): (fight, False, False)}):
+        decisions = [await _round(watch, clients) for _ in range(_ROUNDS)]
+
+    assert decisions == [[False, False]] * (_ROUNDS - 1) + [[True, True]]
+
+
+async def test_a_cast_is_held_only_for_the_players_joining_its_own_fight():
+    client, theirs, ours = FakeClient(), FakeClient(), FakeClient()
+    client.duel.round_num = AsyncMock(return_value=1)
+    rounds = RoundHold(fight_of={client: "A", ours: "A", theirs: "B"}.get)
+    rounds.expect(theirs, 1)
+    rounds.wait = AsyncMock()
+    log = _Log()
+    watch = FightWatch({client: 1, theirs: 2, ours: 3}, log, round_hold=rounds)
+
+    await watch.hold_round(_combat(client))
+    rounds.wait.assert_not_awaited()
+
+    rounds.expect(ours, 1)
+    await watch.hold_round(_combat(client))
+
+    assert ("P1 holds its round-1 cast for P3", logging.DEBUG) in log.lines
+    rounds.wait.assert_awaited_once()
+
+
 async def test_the_round_hold_comes_before_the_flee_vote():
     """Held first, everyone votes once the joiner is in: one ballot, with it on the team."""
     from wizwalker.extensions.wizsprinter import SprintyCombat

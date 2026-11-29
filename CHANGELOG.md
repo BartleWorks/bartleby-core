@@ -8,6 +8,22 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **`RoundHold(fight_of=)`**, which fight each player is in or would join, as a key two players
+  in one fight share, or None when it can't be told. With it, a fighter's cast waits only for
+  the players joining its own fight (`waiting_for(round, fighter)`), each fight's rounds are
+  timed apart, and only a player still to join that fight keeps it from counting a round toward
+  fleeing (`pending_for(fighters)`). A player whose fight can't be told counts as in every
+  fight. Without it, every player is in one fight, exactly as before (BartleBot #353).
+- **`RoundHold.planning_began(round, at, fighter=None)`**: a round's planning timer in a
+  fighter's fight last started at *at*, for a caller that saw the round before any combat in
+  the fight asked, such as one holding the fighter's first cast with `FirstCastHold`. The hold
+  then counts from *at* rather than from the first ask, so the two holds together stay inside
+  the game's timer. A round already held in keeps its anchor.
+
 ## 0.17.1
 
 ### Added
