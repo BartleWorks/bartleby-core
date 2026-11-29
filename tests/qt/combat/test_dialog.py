@@ -1183,11 +1183,11 @@ def test_an_empty_section_keeps_its_heading_over_the_note_a_subclass_adds(qapp, 
 def test_a_duel_s_card_and_editor_warn_of_a_late_step_only_in_a_product_that_staggers(
     qtbot, tmp_path, monkeypatch, stagger
 ):
-    from bartleby.runtime.combat.dsl import dsl_check
+    from bartleby.runtime.combat.dsl import check_dsl_uncached, store_dsl_check
     from bartleby.shared.strategy_models import EntryStep, PlayerAssignment
 
     dsl = "{1} any<damage & aoe> @ aoe\nany<damage> @ boss"
-    dsl_check(dsl)
+    store_dsl_check(dsl, check_dsl_uncached(dsl))
     roots = library_roots(tmp_path)
     duel = DuelCombatStrategy(
         name="Late Hitter",

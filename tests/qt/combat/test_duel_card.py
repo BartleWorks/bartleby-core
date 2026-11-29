@@ -189,11 +189,11 @@ def test_new_art_redraws_the_strategy(make):
 
 
 def _late_hitter(roots) -> DuelCombatStrategy:
-    from bartleby.runtime.combat.dsl import dsl_check
+    from bartleby.runtime.combat.dsl import check_dsl_uncached, store_dsl_check
     from bartleby.shared.strategy_models import EntryStep, PlayerAssignment, one_at_a_time
 
     dsl = "{1} any<damage & aoe> @ aoe\nany<damage> @ boss"
-    dsl_check(dsl)
+    store_dsl_check(dsl, check_dsl_uncached(dsl))
     duel = DuelCombatStrategy(
         id="late",
         name="Late Hitter",

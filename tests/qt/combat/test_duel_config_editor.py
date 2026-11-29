@@ -758,6 +758,14 @@ def test_removing_the_support_takes_the_slot_warning_with_it(qapp):
 _HITTER = PlayerCombatStrategy(name="Hitter", dsl="{1} any<damage & aoe> @ aoe\nany<damage> @ boss")
 
 
+def _known(*dsls: str) -> None:
+    """Make each DSL's check known on disk, where the editor's known-only check reads it."""
+    from bartleby.runtime.combat.dsl import check_dsl_uncached, store_dsl_check
+
+    for dsl in dsls:
+        store_dsl_check(dsl, check_dsl_uncached(dsl))
+
+
 def _late_hitter_duel() -> DuelConfig:
     """Default Team Duel's shape with its hitter's step at round 2."""
     return DuelConfig(
@@ -771,9 +779,7 @@ def _late_hitter_duel() -> DuelConfig:
 
 
 def test_with_stagger_the_line_under_the_order_says_what_a_late_step_costs(qapp):
-    from bartleby.runtime.combat.dsl import dsl_check
-
-    dsl_check(_HITTER.dsl), dsl_check(_SUPPORT.dsl)
+    _known(_HITTER.dsl, _SUPPORT.dsl)
     editor = DuelConfigEditor(stagger=True)
     editor.load(_late_hitter_duel(), [_HITTER, _SUPPORT])
 
@@ -784,9 +790,7 @@ def test_with_stagger_the_line_under_the_order_says_what_a_late_step_costs(qapp)
 
 
 def test_without_stagger_the_line_says_nothing_of_a_late_step(qapp):
-    from bartleby.runtime.combat.dsl import dsl_check
-
-    dsl_check(_HITTER.dsl), dsl_check(_SUPPORT.dsl)
+    _known(_HITTER.dsl, _SUPPORT.dsl)
     editor = DuelConfigEditor()
     editor.load(_late_hitter_duel(), [_HITTER, _SUPPORT])
 
