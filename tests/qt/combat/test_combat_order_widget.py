@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 from PyQt6.QtCore import QByteArray, QEvent, QMimeData, QPoint, QPointF, Qt
-from PyQt6.QtGui import QContextMenuEvent, QDragEnterEvent, QDragLeaveEvent, QDropEvent, QKeyEvent
+from PyQt6.QtGui import QContextMenuEvent, QDragEnterEvent, QDragLeaveEvent, QDragMoveEvent, QDropEvent, QKeyEvent
 from PyQt6.QtWidgets import QApplication
 
 from bartleby.qt.art_signal import announce_art_changed
@@ -260,6 +260,57 @@ def test_a_drag_over_a_chip_s_middle_lights_its_whole_step(qapp):
     assert widget._chip_row.marker_x is None
     _leave(widget)
     assert not any(chip._drop_highlight for chip in widget.chips)
+
+
+def _move(widget, player: int, x: float, mime: QMimeData) -> bool:
+    """The drag of *player*'s chip moving on to *x*: whether a drop there would be taken."""
+    event = QDragMoveEvent(
+        QPoint(int(x), widget._chip_row.height() // 2),
+        Qt.DropAction.MoveAction,
+        mime,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    QApplication.sendEvent(widget._chip_row, event)
+    return event.isAccepted()
+
+
+def test_a_drag_that_begins_over_its_own_chip_is_taken_and_lands_where_it_is_dropped(qapp):
+    """A real drag enters the row where it began, over the chip it lifts. Ignored there, Qt
+    would send the row nothing more, and no drag could land anywhere."""
+    widget = _row(qapp, _steps([1], [2], ([3], 2)), stagger=True, max_players=3)
+    mime = _mime(1)
+
+    assert _enter(widget, 1, _middle_of(widget, 1), mime)
+    assert widget._chip_row.marker_x is None
+    assert not any(chip._drop_highlight for chip in widget.chips)
+    # Still over its own chip: a drop there would change nothing, so none is taken.
+    assert not _move(widget, 1, _middle_of(widget, 1), mime)
+
+    # P2's far edge, toward the late step: P1 walks in second.
+    far_edge = _left_edge_of(widget, 2)
+    assert _move(widget, 1, far_edge, mime)
+    assert widget._chip_row.marker_x is not None
+    event = QDropEvent(
+        QPointF(far_edge, widget._chip_row.height() / 2),
+        Qt.DropAction.MoveAction,
+        mime,
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+    )
+    QApplication.sendEvent(widget._chip_row, event)
+    qapp.processEvents()
+
+    assert event.isAccepted()
+    assert widget.get_value() == _steps([2], [1], ([3], 2))
+
+
+def test_a_drag_of_something_else_is_not_taken(qapp):
+    widget = _row(qapp, one_at_a_time([4, 3, 2, 1]))
+    mime = QMimeData()
+    mime.setText("not a chip")
+
+    assert not _enter(widget, 1, _middle_of(widget, 2), mime)
 
 
 def test_a_drag_over_a_gap_shows_the_marker(qapp):

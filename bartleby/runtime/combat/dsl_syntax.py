@@ -128,8 +128,8 @@ DSL_HELP = (
     'An enchant can name backups, first preferred: any<blade>[sharp | "Aegis"]\n'
     "Combine types with &, and rule one out with !: any<trap & !aoe>, or a card by name: any<trap & !feint>\n"
     'Targets: self, enemy, boss, ally, aoe, or a name — Nightshade, or "Lord Nightshade"\n'
-    "Pick one out with ally(0) or enemy(1). ally(last) is the last player on the team, you included,\n"
-    "so every client in the group can share the line.\n"
+    "Pick one out with ally(0) or enemy(1). ally(last) is whoever sits last on the team, you included,\n"
+    "a minion too, so every client in the group can share the line.\n"
     "Ctrl+Space suggests what can go at the cursor."
 )
 
