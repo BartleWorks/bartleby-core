@@ -37,7 +37,7 @@ can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
   one leaving no starter, is refused and marks nothing. Chips take focus: Alt+Left and
   Alt+Right move one, and a click, Space, Enter, the Menu key or a right-click opens its
   menu, which holds, with `stagger`, the step's round (With the team, Round 1 to Round 5, a
-  refused one greyed with the reason as its tooltip), then Walk in with, Walk in alone and
+  refused one grayed out with the reason as its tooltip), then Walk in with, Walk in alone and
   the two moves with their keys. No menu while read-only. Each chip's accessible name is
   its player, and its description how it walks in.
 - **With `stagger`, a late step's leftmost chip wears an hourglass and its round**

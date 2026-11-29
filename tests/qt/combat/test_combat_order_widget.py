@@ -383,7 +383,7 @@ def test_walk_in_with_joins_and_walk_in_alone_splits(qapp):
     assert widget.get_value() == one_at_a_time([1, 3, 2])
 
 
-def test_a_join_that_would_leave_no_starter_is_greyed_with_the_reason(qapp):
+def test_a_join_that_would_leave_no_starter_is_grayed_out_with_the_reason(qapp):
     widget = _row(qapp, _steps([1], ([2], 2)), stagger=True, max_players=2)
 
     join = _action(widget.menu_for(1), "Player 2")
@@ -392,7 +392,7 @@ def test_a_join_that_would_leave_no_starter_is_greyed_with_the_reason(qapp):
     assert join.toolTip() == "Nobody would start the fight with 1 or 2 players"
 
 
-def test_the_moves_show_their_keys_and_grey_out_at_the_ends(qapp):
+def test_the_moves_show_their_keys_and_gray_out_at_the_ends(qapp):
     widget = _row(qapp, one_at_a_time([1, 2]), max_players=2)
     menu = widget.menu_for(2)
 
