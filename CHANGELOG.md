@@ -8,6 +8,34 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **`strategy_summary.stagger_warnings(config, pcs_dsl, players=None, *, check=dsl_check)`**:
+  what a late step costs a duel's strategies, one line each. A player in a late step whose
+  strategy has a `{K}` line for an earlier round gets "P1 joins in round 2, so its {1} line
+  never runs." An assignment aiming at `ally(last)` or `ally(-N)` while a late step changes
+  who that is, over the rounds its own players are in, gets "P2–P4 target ally(last), which
+  is P2 until round 2, then P1." The lines are for *players* connected, `max_players` when
+  None, and a team nobody starts the fight for gets none (BartleBot #352).
+- **`HealthStatus.STAGGER`**, a warning like `SLOT_ORDER`, which `Health.is_warning` covers.
+  When both apply, the health is STAGGER and its reason holds the slot-order text, then the
+  stagger lines, one per line.
+- **`summarize_duel(..., check=dsl_check, stagger=False)`**: with *stagger*, the health says
+  the stagger lines, answered by *check*. Off by default, since a product that walks
+  everyone in with the team has none to say. `KindPage.stagger` and `DuelCard.stagger`,
+  class attributes, turn it on for a product's Combat Strategies window and duel cards, and
+  `DuelConfigEditor(stagger=)` adds the lines to the line under Combat Order.
+- **`DslCheck.rounds` and `DslCheck.ally_slots`**: the rounds a DSL's `{K}` lines name and
+  every `ally(N)` index its moves and conditions aim at, `ally(last)` as -1, from the parse
+  the check already made. Stored in the disk cache with the rest, whose fingerprint changes
+  with `dsl.py`, so the first open after this release checks every strategy again, in the
+  background.
+- **`DeferredDslChecks.checker(key)`**, the known-only `check` for a card: a DSL with no
+  answer yet names nothing, and a card drawn from one that turns out to name a `{K}` round
+  or an `ally(-N)` slot is redrawn.
+
 ## 0.17.0
 
 ### Breaking

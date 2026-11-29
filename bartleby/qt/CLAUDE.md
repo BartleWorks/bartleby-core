@@ -658,7 +658,8 @@ caches answers in memory and on disk, but a strategy just written or imported, o
 strategy after a wizsprinter bump, has none, and asking for it from a widget freezes the
 window -- once per card in a list, and once per *keystroke* in a DSL box, since every
 edit redraws the strategy's card. A surface drawing health passes
-`DeferredDslChecks.validator(key)` to `summarize_duel`/`summarize_player` and calls
+`DeferredDslChecks.validator(key)` to `summarize_duel`/`summarize_player`, and
+`checker(key)` as `summarize_duel`'s `check` for the stagger lines, and calls
 `request_unknown()` afterwards; an editor's debounce calls `checker().request(text)` and
 listens for `checked`. Both live in `bartleby/qt/combat/dsl_checks.py`, which also has
 why the checks run in a child process rather than a thread (the interpreter lock). The child
