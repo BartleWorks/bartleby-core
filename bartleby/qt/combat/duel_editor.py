@@ -59,7 +59,7 @@ from bartleby.qt.widgets.labels.rule_heading import RuleHeading
 from bartleby.qt.widgets.labels.themed_label import ThemedTextLabel
 from bartleby.qt.widgets.layout.discard import discard_widget
 from bartleby.qt.widgets.layout.drag_reorder import DragReorder
-from bartleby.runtime.combat.strategy_summary import slot_order_warning, stagger_warnings
+from bartleby.runtime.combat.strategy_summary import no_starter_warning, slot_order_warning, stagger_warnings
 from bartleby.shared.strategy_models import DuelConfig, PlayerAssignment, PlayerCombatStrategy, collapse_entry
 
 #: The two section headings, and what the Add card at the foot of the second one reads.
@@ -131,29 +131,32 @@ class DuelConfigEditor(QWidget):
         # ── Combat Order ────────────────────────────────────────────────
         outer.addWidget(RuleHeading(ORDER_HEADING, self))
 
-        # Simultaneous entry on the left, the player range on the right, one row: they are
-        # one question — how many players, and in what order they walk in. The spin boxes
-        # go *into* the order widget's own header row rather than into a row here, so the
-        # two stay aligned when the chip grid is hidden — which is the state the checkbox
-        # exists to produce. See ``CombatOrderWidget.add_header_widget``.
-        self._order_widget = CombatOrderWidget(empty_label="Simultaneous entry")
+        # The player range over the chips, one question: how many players, and in what
+        # order they walk in. The spin boxes go *into* the order widget's own header row.
+        # See ``CombatOrderWidget.add_header_widget``. With *stagger*, a chip's menu sets
+        # its step's round.
+        self._order_widget = CombatOrderWidget(stagger=stagger)
         self._order_widget.changed.connect(self._on_changed)
+        # Each spin box's own handler first, then ``_on_changed``: the order widget has to
+        # have its new range before the entry is read from it, or a lower Max players stores
+        # the previous size's steps.
         self._min_spin = QSpinBox()
         self._min_spin.setRange(1, 4)
         self._min_spin.valueChanged.connect(self._on_min_players_changed)
         self._min_spin.valueChanged.connect(self._on_changed)
         self._max_spin = QSpinBox()
         self._max_spin.setRange(1, 4)
-        self._max_spin.valueChanged.connect(self._on_changed)
         self._max_spin.valueChanged.connect(self._on_max_players_changed)
+        self._max_spin.valueChanged.connect(self._on_changed)
         for label, spin in (("Min players:", self._min_spin), ("Max players:", self._max_spin)):
             self._order_widget.add_header_widget(QLabel(label))
             self._order_widget.add_header_widget(spin)
         outer.addWidget(self._order_widget)
 
-        # Under the order it would fix: a strategy below aims at a slot that Simultaneous
-        # entry leaves to chance (#212), or, with stagger, what a late step costs the
-        # strategies below (BartleBot #337). Derived, like the requirements line.
+        # Under the order it would fix: a strategy below aims at a slot that everyone at
+        # once leaves to chance (#212), or, with stagger, a team size nobody starts the fight
+        # for and what a late step costs the strategies below (BartleBot #337). Derived,
+        # like the requirements line.
         self._slot_lbl = ThemedTextLabel(color="warning", parent=self)
         self._slot_lbl.setWordWrap(True)
         self._slot_lbl.hide()
@@ -198,6 +201,9 @@ class DuelConfigEditor(QWidget):
         self._suppress = True
         self._min_spin.setValue(config.min_players)
         self._max_spin.setValue(config.max_players)
+        # The range before the value, so a duel opened after a smaller one keeps its later
+        # players' places rather than having them cut and padded back at the end.
+        self._order_widget.set_player_range(config.min_players, config.max_players)
         self._order_widget.set_value(config.entry)
         self._rebuild_cards()
         self._suppress = False
@@ -420,6 +426,10 @@ class DuelConfigEditor(QWidget):
             warning = slot_order_warning(self._config, pcs_dsl)
             lines = [warning] if warning else []
             if self._checks is not None:
+                # Only a lower Min players or a hand-edited file gets here: the chips give
+                # no step a round that leaves a team size nobody starts the fight for.
+                if starts_nobody := no_starter_warning(self._config):
+                    lines.append(starts_nobody)
                 self._checks.reset()
                 lines += stagger_warnings(self._config, pcs_dsl, check=self._checks.checker())
                 self._checks.request_unknown()
@@ -433,6 +443,7 @@ class DuelConfigEditor(QWidget):
         would still be narrow at the next ``load()``, which silently clamps the stored
         value of whichever config is opened next.
         """
+        self._order_widget.set_min_players(value)
         if self._suppress:
             return
         if value > self._max_spin.value():

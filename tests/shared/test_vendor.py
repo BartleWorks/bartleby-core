@@ -74,6 +74,7 @@ def test_the_shared_layer_has_no_stray_files():
         "content_hash.py",
         "deck_names.py",
         "deck_sets.py",
+        "entry_edits.py",
         "file_types.py",
         "first_run.py",
         "game_dpi.py",

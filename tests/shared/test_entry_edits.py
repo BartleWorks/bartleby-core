@@ -19,9 +19,7 @@ from bartleby.shared.strategy_models import DuelConfig, EntryStep, one_at_a_time
 
 
 def _steps(*shape: tuple[list[int], int] | list[int]) -> list[EntryStep]:
-    return [
-        EntryStep(players=s[0], round=s[1]) if isinstance(s, tuple) else EntryStep(players=list(s)) for s in shape
-    ]
+    return [EntryStep(players=s[0], round=s[1]) if isinstance(s, tuple) else EntryStep(players=list(s)) for s in shape]
 
 
 # -- what the row draws ------------------------------------------------------------------
@@ -197,6 +195,4 @@ def test_how_a_player_walks_in_in_words():
     steps = _steps([4], [3, 2], ([1], 2))
     assert step_description(steps, 4) == "Walks in first"
     assert step_description(steps, 2) == "Walks in after Player 4, with Player 3, in whatever order they arrive"
-    assert step_description(steps, 1) == (
-        "Walks in after Player 3 and Player 2. Joins during round 2's planning phase"
-    )
+    assert step_description(steps, 1) == ("Walks in after Player 3 and Player 2. Joins during round 2's planning phase")

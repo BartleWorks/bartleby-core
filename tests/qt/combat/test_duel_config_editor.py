@@ -52,44 +52,44 @@ def test_editing_max_players_mutates_the_config_live(qapp):
 
 def test_editing_the_order_mutates_the_entry_live(qapp):
     """CombatOrderWidget.set_value() is for programmatic loading and is silent by
-    design (see load()'s own suppress pattern) — a real user reorders by dragging
-    chips, which goes through _swap_players() and does emit ``changed``.
-    """
-    # Order must start non-empty — an empty order means "simultaneous" (checkbox
-    # checked), and swapping chips while simultaneous is checked is a no-op.
+    design (see load()'s own suppress pattern). A user's drop goes through one of the
+    row's edits, which emits ``changed``."""
     config = DuelConfig(max_players=4, entry=one_at_a_time([1, 2, 3, 4]))
     editor = DuelConfigEditor()
     editor.load(config, [])
 
-    editor._order_widget._swap_players(1, 2)
+    editor._order_widget.move_player(1, 2)
 
     assert config.entry == one_at_a_time([2, 1, 3, 4])
 
 
-def test_checking_simultaneous_stores_no_entry(qapp):
-    """Checking the "simultaneous" checkbox is the real user path to everyone at once."""
-    config = DuelConfig(max_players=4, entry=one_at_a_time([1, 2, 3, 4]))
+def test_joining_every_chip_into_one_step_stores_no_entry(qapp):
+    """Everyone at once is one band of every chip, stored as the one form of it (Stage 1's rule)."""
+    config = DuelConfig(max_players=3, entry=one_at_a_time([1, 2, 3]))
     editor = DuelConfigEditor()
     editor.load(config, [])
 
-    editor._order_widget._checkbox.setChecked(True)
+    editor._order_widget.join(2, 1)
+    assert config.entry == [EntryStep(players=[1, 2]), EntryStep(players=[3])]
+    editor._order_widget.join(3, 1)
 
     assert config.entry == []
 
 
-def test_a_solo_order_is_stored_as_no_entry(qapp):
+def test_a_solo_duel_is_stored_as_no_entry(qapp):
     """One step holding everyone is everyone at once, and is stored as the one form of it."""
     config = DuelConfig(min_players=1, max_players=1)
     editor = DuelConfigEditor()
     editor.load(config, [])
 
-    editor._order_widget._checkbox.setChecked(False)
+    editor._min_spin.setValue(1)
+    editor._max_spin.setValue(2)
+    editor._max_spin.setValue(1)
 
     assert config.entry == []
 
 
-def test_an_entry_the_row_cannot_draw_is_kept_until_it_is_edited(qapp):
-    """Steps of several players, or with a round, come back unchanged from a load and an unrelated edit."""
+def test_a_round_survives_an_unrelated_edit(qapp):
     steps = [EntryStep(players=[1, 2, 3]), EntryStep(players=[4], round=2)]
     config = DuelConfig(max_players=4, entry=steps)
     editor = DuelConfigEditor()
@@ -99,6 +99,40 @@ def test_an_entry_the_row_cannot_draw_is_kept_until_it_is_edited(qapp):
 
     assert config.entry == steps
     assert editor._order_widget.get_value() == steps
+
+
+def test_a_duel_opened_after_a_smaller_one_keeps_its_order(qapp):
+    """The range has to reach the row before the value does. Before Stage 5, the 4-player
+    order came out [2, 1, 3, 4] here, and an unrelated edit stored it."""
+    editor = DuelConfigEditor()
+    editor.load(DuelConfig(max_players=2, entry=one_at_a_time([2, 1])), [])
+    config = DuelConfig(max_players=4, entry=one_at_a_time([4, 3, 2, 1]))
+
+    editor.load(config, [])
+    editor._min_spin.setValue(2)
+
+    assert config.entry == one_at_a_time([4, 3, 2, 1])
+
+
+def test_a_lower_max_players_stores_the_entry_for_the_new_size(qapp):
+    config = DuelConfig(max_players=4, entry=one_at_a_time([4, 3, 2, 1]))
+    editor = DuelConfigEditor()
+    editor.load(config, [])
+
+    editor._max_spin.setValue(2)
+
+    assert config.entry == one_at_a_time([2, 1])
+
+
+def test_everyone_at_once_stays_everyone_when_max_players_goes_up(qapp):
+    config = DuelConfig(max_players=3)
+    editor = DuelConfigEditor()
+    editor.load(config, [])
+
+    editor._max_spin.setValue(4)
+
+    assert config.entry == []
+    assert editor._order_widget.steps == [EntryStep(players=[1, 2, 3, 4])]
 
 
 def test_changed_fires_on_every_edit(qapp):
@@ -735,11 +769,12 @@ def test_an_ordered_duel_says_nothing_about_slots(qapp):
     assert editor.slot_warning == ""
 
 
-def test_choosing_simultaneous_entry_brings_the_slot_warning(qapp):
+def test_joining_everyone_into_one_step_brings_the_slot_warning(qapp):
     editor = DuelConfigEditor()
     editor.load(_support_duel(entry=one_at_a_time([4, 3, 2, 1])), [_SUPPORT])
 
-    editor._order_widget._checkbox.setChecked(True)
+    for player in (3, 2, 1):
+        editor._order_widget.join(player, 4)
 
     assert editor.slot_warning
 
@@ -767,8 +802,9 @@ def _known(*dsls: str) -> None:
 
 
 def _late_hitter_duel() -> DuelConfig:
-    """Default Team Duel's shape with its hitter's step at round 2."""
+    """Default Team Duel's shape with its hitter's step at round 2, for the team sizes it starts."""
     return DuelConfig(
+        min_players=2,
         max_players=4,
         entry=[*one_at_a_time([4, 3, 2]), EntryStep(players=[1], round=2)],
         player_assignments=[
@@ -807,3 +843,41 @@ def test_with_stagger_the_line_is_said_once_the_strategies_below_are_checked(qtb
     editor.load(config, [hitter, _SUPPORT])
 
     qtbot.waitUntil(lambda: "P1 joins in round 2" in editor.slot_warning, timeout=15_000)
+
+
+# A team size nobody starts the fight for (epic BartleWorks/BartleBot#337, Stage 5)
+
+
+def test_a_lower_min_players_says_which_team_size_nobody_starts(qapp):
+    config = _late_hitter_duel()
+    editor = DuelConfigEditor(stagger=True)
+    editor.load(config, [])
+    assert "starts nobody" not in editor.slot_warning
+
+    editor._min_spin.setValue(1)
+
+    assert editor.slot_warning.splitlines()[0] == "This duel starts nobody with the team with 1 player."
+    # The rounds are the user's, and stay as they were.
+    assert config.entry[-1] == EntryStep(players=[1], round=2)
+
+
+def test_without_stagger_a_team_size_nobody_starts_goes_unsaid(qapp):
+    config = _late_hitter_duel()
+    config.min_players = 1
+    editor = DuelConfigEditor()
+    editor.load(config, [])
+
+    assert "starts nobody" not in editor.slot_warning
+
+
+def test_the_editor_hands_stagger_to_its_order_row(qapp):
+    config = _late_hitter_duel()
+    editor = DuelConfigEditor(stagger=True)
+    editor.load(config, [])
+
+    # P2 is refused: with 2 players, nobody would start the fight. P3 isn't.
+    assert not editor._order_widget.set_round(2, 1)
+    assert editor._order_widget.set_round(3, 1)
+
+    assert config.entry == [*one_at_a_time([4, 2]), EntryStep(players=[3], round=1), EntryStep(players=[1], round=2)]
+    assert not DuelConfigEditor()._order_widget.set_round(1, 1)

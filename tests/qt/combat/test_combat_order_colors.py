@@ -54,12 +54,13 @@ def test_a_chip_and_its_pill_agree_about_the_slot_s_color(qapp):
 
 
 def test_colors_survive_a_reorder(qapp):
-    """The chips are rebuilt on every swap, so each rebuild has to arrive colored."""
+    """The chips are rebuilt on every edit, so each rebuild has to arrive colored."""
     widget = CombatOrderWidget()
     widget.set_value(one_at_a_time([1, 2, 3, 4]))
     widget.set_player_color_keys([2, 5, 7, 1])
 
-    widget._swap_players(1, 4)
+    assert widget.move_player(1, 4)
+    assert widget.join(4, 3)
 
     assert account_accent(2) in _chip_for(widget, 1).styleSheet()
     assert account_accent(1) in _chip_for(widget, 4).styleSheet()
@@ -100,11 +101,11 @@ def test_a_disabled_chip_drops_its_color_for_the_app_wide_off_look(qapp):
 
 
 # ---------------------------------------------------------------------------
-# add_header_widget — how the duel editor gets Min/Max onto the checkbox row
+# add_header_widget — how the duel editor gets Min/Max over the chips
 # ---------------------------------------------------------------------------
 
 
-def test_a_header_widget_lands_on_the_checkbox_row(qapp):
+def test_a_header_widget_lands_on_the_header_row(qapp):
     from PyQt6.QtWidgets import QLabel  # noqa: PLC0415
 
     widget = CombatOrderWidget()
@@ -123,4 +124,6 @@ def test_header_widgets_land_after_the_stretch_so_they_sit_at_the_right(qapp):
 
     widget.add_header_widget(label)
 
-    assert widget._header_layout.indexOf(label) > widget._header_layout.indexOf(widget._checkbox) + 1
+    # The stretch is the row's first item.
+    assert widget._header_layout.indexOf(label) > 0
+    assert widget._header_layout.itemAt(0).spacerItem() is not None
