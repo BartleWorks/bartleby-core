@@ -1109,7 +1109,8 @@ on the GUI's loop, and BartleBuddy's session, from its state reader on the runti
 
 A drag is not reachable from the keyboard, so every list `DragReorder` hosts also takes
 **Alt+Up / Alt+Down** and offers **Move up / Move down** first in a card's right-click menu
-(#155). Both go through `DragReorder.move`, the path a drop takes, so a host needs nothing
+(#155). The combat order, a row rather than a column, takes Alt+Left / Alt+Right in the same
+way (below). Both go through `DragReorder.move`, the path a drop takes, so a host needs nothing
 for it; `set_cards` hands each card the route (`CardFrame.set_reorder_route`). A new card
 list gets it by using `DragReorder` -- do not give one its own arrows.
 
@@ -1120,6 +1121,38 @@ list gets it by using `DragReorder` -- do not give one its own arrows.
 - **A Move entry's keys are text in its label** (`add_move_actions`), never the action's
   shortcut: the card already owns Alt+Up as a `QShortcut`, and two bindings for one key
   are ambiguous, so Qt fires neither.
+
+## The combat order row: chips joined into steps
+
+`CombatOrderWidget` draws a duel's entry steps (BartleBot #337, Stage 5): a step's players are
+chips on one band, filled rather than outlined, and a chip of its own has none, so a
+one-at-a-time order looks as it always did. Everyone at once is one band of every chip; there
+is no checkbox. The rules:
+
+- **Every gesture is an edit in `shared/entry_edits.py`**, which has no Qt, and the row keeps
+  only what `allowed` passes: in round order, with a starter for every team size from Min to
+  Max players, asked of the model (`DuelConfig.unstarted`). Never write a second rule for
+  either here: the plan's first one ("the first step, or one after only bigger players")
+  refused rounds that are fine.
+- **Where a drop lands is `drop_target`**: a chip's middle joins its step, its outer
+  `EDGE_SHARE`, a gap or past an end puts the player alone there, and inside a band every
+  drop joins. A refused drop marks nothing and changes nothing.
+- **A drop is applied after `QDrag.exec` returns**, and a chip's menu opens a turn after its
+  click (`request_menu`) and belongs to the row. Each edit rebuilds the chips, so either one
+  done inside a chip's own handler deletes the chip under the call.
+- **The keyboard has every gesture**: Alt+Left and Alt+Right move a chip a gap (left is
+  later, the row being mirrored), and its menu, from a click, Space, Enter, the Menu key or a
+  right-click, holds Walk in with, Walk in alone and the moves, their keys in the label.
+- **The round is `stagger`'s**: the menu's With the team and Round 1 to 5, and the hourglass
+  on a late step's leftmost chip. Off, as BartleBuddy has it, a round a shared duel carries is
+  kept and never shown.
+- **The header row and the chip row share `CHIP_SPACING` and `BAND_MARGIN`**, so each gem
+  stays over its chip.
+
+**A control whose meaning is drawn names itself for a screen reader.** A chip, a pill or a
+painted mark says nothing to one: set `setAccessibleName` to what it is ("Player 2") and
+`setAccessibleDescription` to what its drawing says ("Walks in after Player 4, with Player 3,
+in whatever order they arrive"), as the combat order's chips do.
 
 ## Measure a layout bug before theorising
 

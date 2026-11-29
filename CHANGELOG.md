@@ -8,6 +8,55 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Breaking
+
+- **`CombatOrderWidget` draws every entry, and its Simultaneous checkbox is gone**
+  (BartleBot #354). Its constructor is `CombatOrderWidget(max_players=4, parent=None, *,
+  stagger=False)`, without `empty_label`. A step's players are chips on one band, and
+  everyone at once is one band of every chip: `get_value()` is still [] for it, and
+  `set_value([])` draws it. The row over the gems holds only what `add_header_widget` puts
+  there. A drop on a chip joins its step, where it used to swap the two players, and the
+  private `_swap_players` and `_checkbox` are gone; `join`, `move_player`, `split`, `nudge`
+  and `set_round` are the edits, by player.
+
+### Added
+
+- **`shared/entry_edits.py`**: what the combat order row does to a duel's steps, without Qt.
+  `join`, `move`, `split`, `with_round` (the steps re-sorted by round) and `nudge` (the
+  keyboard's move, stepping past any gap refused) each return new steps or None, and
+  `allowed(steps, min_players, max_players)` is what the row may keep: in round order, with a
+  starter for every team size the duel takes. `full_steps` is an entry as the row draws it,
+  and `step_description`, `round_text` and `nobody_starts_text` its words.
+- **`DuelConfig.unstarted()`**: the team sizes from `min_players` to `max_players` that nobody
+  starts the fight for.
+- **The combat order row's gestures.** A drop on the middle of a chip joins its step, and so
+  its round; on its edge, in a gap or past an end it puts the player alone there, keeping
+  its round (`drop_target`). Inside a band every drop joins. A drop the rounds would undo, or
+  one leaving no starter, is refused and marks nothing. Chips take focus: Alt+Left and
+  Alt+Right move one, and a click, Space, Enter, the Menu key or a right-click opens its
+  menu, which holds, with `stagger`, the step's round (With the team, Round 1 to Round 5, a
+  refused one greyed with the reason as its tooltip), then Walk in with, Walk in alone and
+  the two moves with their keys. No menu while read-only. Each chip's accessible name is
+  its player, and its description how it walks in.
+- **With `stagger`, a late step's leftmost chip wears an hourglass and its round**
+  (`qt/icons/hourglass.svg`). Off, a step's round is kept as it is and never shown.
+- **`CombatOrderWidget.set_player_range(min, max)` and `set_min_players`**: the team sizes an
+  edit must leave a starter for. `DuelConfigEditor` passes its `stagger` to the row, hands it
+  Min players, and with `stagger` says under Combat Order which sizes nobody starts the fight
+  for (`strategy_summary.no_starter_warning`, "This duel starts nobody with the team with 1
+  player."), leaving the steps as they are.
+- **`combat_defaults.counts_text`**, public: team sizes in words, "2, 3 or 4".
+
+### Fixed
+
+- **A duel opened after a smaller one kept its order.** The row cut its players to the
+  previous duel's size and padded them back at the end, so `[4, 3, 2, 1]` showed as
+  `[2, 1, 3, 4]`, and the next edit stored it. The editor now hands the row the range first.
+- **A lower Max players stored the entry for the new size.** The entry was read before the
+  row was resized, so the previous size's steps were stored until the next edit.
+
 ## 0.17.2
 
 ### Added
