@@ -584,7 +584,7 @@ class CombatOrderWidget(QWidget):
         if not entry_edits.in_round_order(steps):
             return "A later round can't walk in first"
         sizes = entry_edits.unstarted(steps, self._min_players, self._max_players)
-        return entry_edits.nobody_starts_text(sizes) if sizes else ""
+        return entry_edits.nobody_starts_text(sizes, self._max_players) if sizes else ""
 
     def _apply(self, steps: list[EntryStep] | None, *, focus: int | None = None) -> bool:
         if not self._editable or steps is None or self.refusal(steps):

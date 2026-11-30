@@ -142,10 +142,17 @@ def round_text(joins: int) -> str:
     return f"Joins during round {joins}'s planning phase" if joins else "Walks in with the team"
 
 
-def nobody_starts_text(sizes: Sequence[int]) -> str:
-    """Why an edit is refused: ``Nobody would start the fight with 1 or 2 players``."""
+def nobody_starts_text(sizes: Sequence[int], max_players: int) -> str:
+    """Why an edit is refused: ``Nobody would start the fight with 1 or 2 players``.
+
+    When every refused size is below *max_players*, it also names the Min players that would
+    allow the edit, since the duel takes those sizes only because Min players lets it.
+    """
     noun = "player" if list(sizes) == [1] else "players"
-    return f"Nobody would start the fight with {counts_text(sizes)} {noun}"
+    text = f"Nobody would start the fight with {counts_text(sizes)} {noun}"
+    if max(sizes) < max_players:
+        text += f". Set Min players to {max(sizes) + 1} to allow this."
+    return text
 
 
 def step_description(steps: Sequence[EntryStep], player: int) -> str:
