@@ -8,12 +8,12 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
-## Unreleased
+## 0.18.2
 
 ### Added
 
 - **Walk maps for Ahmarra's Legion of the Deep**, the dungeon and its Challenge Mode copy,
-  which BartleBot's Sub-Aquaticer bot walks in.
+  which BartleBot's Legion of the Deep bot walks in.
 
 ## 0.18.1
 
