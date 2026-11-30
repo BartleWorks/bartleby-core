@@ -8,6 +8,16 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Changed
+
+- **A round or a join the combat order row refuses names Min players when raising it would
+  allow the change.** With Min players 2 and Player 1 joining late, Player 2's rounds read
+  only "Nobody would start the fight with 2 players", which read as a stagger bug. They now
+  add "Set Min players to 3 to allow this." `entry_edits.nobody_starts_text` takes the
+  duel's `max_players` for it. No product calls it.
+
 ## 0.18.2
 
 ### Added
