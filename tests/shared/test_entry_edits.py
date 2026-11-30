@@ -187,8 +187,17 @@ def test_a_round_in_words():
 
 
 def test_why_an_edit_is_refused_in_words():
-    assert nobody_starts_text([1]) == "Nobody would start the fight with 1 player"
-    assert nobody_starts_text([1, 2]) == "Nobody would start the fight with 1 or 2 players"
+    assert nobody_starts_text([1], 1) == "Nobody would start the fight with 1 player"
+    assert nobody_starts_text([1, 2], 2) == "Nobody would start the fight with 1 or 2 players"
+
+
+def test_a_refusal_names_the_min_players_that_would_allow_the_edit():
+    assert nobody_starts_text([2], 4) == (
+        "Nobody would start the fight with 2 players. Set Min players to 3 to allow this."
+    )
+    assert nobody_starts_text([1, 2], 3) == (
+        "Nobody would start the fight with 1 or 2 players. Set Min players to 3 to allow this."
+    )
 
 
 def test_how_a_player_walks_in_in_words():

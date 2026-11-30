@@ -366,8 +366,22 @@ def test_the_round_entries_are_disabled_on_a_step_that_would_leave_no_starter(qa
     menu = widget.menu_for(1)
 
     assert not _action(menu, "Round 1").isEnabled()
-    assert _action(menu, "Round 1").toolTip() == "Nobody would start the fight with 1 player"
+    assert _action(menu, "Round 1").toolTip() == (
+        "Nobody would start the fight with 1 player. Set Min players to 2 to allow this."
+    )
     assert _action(menu, WITH_THE_TEAM).isEnabled()
+
+
+def test_a_round_refused_only_for_a_team_below_max_players_names_min_players(qapp):
+    # The Sub-Aquaticer boss duel: P1 already late, and Min players 2 leaves P2 the only
+    # starter of a team of two, which P3 and P4 are never on.
+    widget = _row(qapp, _steps([4], [3], [2], ([1], 1)), stagger=True, min_players=2)
+
+    late_p2 = _action(widget.menu_for(2), "Round 1")
+    assert not late_p2.isEnabled()
+    assert late_p2.toolTip() == "Nobody would start the fight with 2 players. Set Min players to 3 to allow this."
+    assert _action(widget.menu_for(3), "Round 1").isEnabled()
+    assert _action(widget.menu_for(4), "Round 1").isEnabled()
 
 
 def test_the_first_step_can_join_late_when_another_starts_the_fight(qapp):
