@@ -97,6 +97,18 @@
    "wad": "0d913a54dc15c2f0605dd7dcf2808127c8ecdc60fceb01189f320c2957315969",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I07_SkallofJudgement_Hard.json"
   },
+  "Ahmarra/Interiors/AH_Z10I13_LegionOfTheDeep": {
+   "floor": "floors/c7e48654eb95af56.npz",
+   "objects": "7806018d225fa98807a0a008fe4e710a34ffcbd96cc7d0902934943bc1cc0701",
+   "wad": "5689d12ddfb50a72550b782bb963f5339298459225aa838362dbec0c537fd464",
+   "zone": "zones/Ahmarra-Interiors-AH_Z10I13_LegionOfTheDeep.json"
+  },
+  "Ahmarra/Interiors/AH_Z10I13_LegionOfTheDeep_Hard": {
+   "floor": "floors/c7e48654eb95af56.npz",
+   "objects": "a4a40e107e7f0ad75455278600ab0cbfc5ae0aa0092152a57b49d9da0964a689",
+   "wad": "eb71d0d931a257e1b2e6b456f2cf248492d152ed5c2409cfdb604434fe0ea539",
+   "zone": "zones/Ahmarra-Interiors-AH_Z10I13_LegionOfTheDeep_Hard.json"
+  },
   "Aquila/AQ_Z00_Hub": {
    "floor": "floors/440d980d03242b46.npz",
    "objects": "b59f5c569f30ffd3be5107bdfcb2dfbd02bc9733e0048e4623a7586d16653b47",
