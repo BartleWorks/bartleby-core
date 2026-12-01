@@ -15,6 +15,38 @@ can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 - **`timing.HOUSING_TAB_TIMEOUT`, 20 s,** the ceiling on clicking the housing page's Castles
   tab until its Equip button shows. BartleBot's castle unequip clicks the tab again every
   Safety Delay within it.
+- **`node_helpers.click_until_shown(client, path, is_shown, *, interval, timeout)` and
+  `press_until_shown(client, action, is_shown, *, interval, timeout, may_press=None)`,**
+  `click_until_gone`'s counterparts for a click or key whose effect is something appearing.
+  `is_shown` is read before every send, the first included, so an effect already showing
+  costs no input and a toggle is sent only while it reads off. A send that shows nothing in
+  `interval` (the Safety Delay, where a caller has one) is sent again, until `timeout`; a slow
+  one that did land is seen before another goes out. `may_press`, read before each re-press,
+  stops the presses once False. Each logs at DEBUG how long the effect took and after how
+  many sends, and on a timeout warns, a click's warning saying how many were sent.
+- **`timing.RESEND_INTERVAL`, 3 s,** the gap between those re-sends where no Safety Delay is
+  at hand: BartleBot's default Safety Delay.
+
+### Fixed
+
+- **The post-login cleanup no longer fails on the crowns shop.** Its wait for the settings
+  window the shop leaves behind to close passed `poll_until` a lambda negating a coroutine,
+  which read False, and awaiting it raised, logged as "post-login cleanup failed".
+- **Reading a wizard's name from the character page no longer leaves the page open.** C was
+  pressed to open it and again, unconditionally, to close it, so a dropped open press left the
+  close press opening it over the HUD. The open is pressed until the page shows, and the close
+  only while it shows; a spellbook open on another page is closed first.
+- **The group manager clicks again what the game dropped:** the Social button and the Group
+  tab (a survey's tab click, until the page loads), Leave Group, the HUD's group menu button,
+  and a roster line for the player menu. Each was clicked once, and a dropped click warned
+  and read on, failed a leave, or failed a port. The toggles are clicked only while they
+  read closed. A Group page already loaded is now read with no tab click, and the warning for
+  one that never loads is `click_until_shown`'s.
+- **`open_friends_list` confirms the list opened**, clicking the Friends button again while
+  it reads closed, and raises `ValueError` if it never shows. A dropped click returned a list
+  never opened, which its callers read as "No friends online".
+- **Turning Remember Realm on clicks the gameplay options tab again** until the option shows,
+  where one dropped click left the option as it was.
 
 ## 0.18.3
 

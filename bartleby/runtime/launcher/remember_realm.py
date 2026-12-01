@@ -27,6 +27,7 @@ import logging
 
 from bartleby.runtime.actions.node_helpers import (
     click_by_path,
+    click_until_shown,
     get_text_by_path,
     is_visible_by_path,
     poll_until,
@@ -39,7 +40,7 @@ from bartleby.runtime.paths import (
     SETTINGS_MORE_GAMEPLAY_TAB_PATH,
     SETTINGS_OK_BUTTON_PATH,
 )
-from bartleby.runtime.timing import POLL_INTERVAL, TRIGGER_TIMEOUT
+from bartleby.runtime.timing import POLL_INTERVAL, RESEND_INTERVAL, TRIGGER_TIMEOUT
 
 logger = logging.getLogger(__name__)
 
@@ -57,8 +58,9 @@ async def turn_on_remember_realm(client) -> bool | None:
 
     Third gameplay tab -> read the value -> flip it with the right arrow if it reads No
     -> OK. Returns True if the option is on (already, or now), False if the toggle did
-    not take, None if the page could not be read. Every wait is TRIGGER_TIMEOUT: this
-    runs outside any bot, so there is no Safety Delay to borrow.
+    not take, None if the page could not be read. Every wait is TRIGGER_TIMEOUT, and the tab is
+    clicked again every RESEND_INTERVAL until the option shows: this runs outside any bot,
+    so there is no Safety Delay to borrow.
 
     Whether OK closes the window is left to the caller, whose ESC loop closes it if
     not; on every early return the window is likewise left for the caller.
@@ -72,9 +74,23 @@ async def turn_on_remember_realm(client) -> bool | None:
             )
             return None
 
+        async def option_showing() -> bool:
+            return await is_visible_by_path(client, REMEMBER_REALM_VALUE_PATH)
+
+        # Clicked once whatever the option reads, since a control on a page not showing can
+        # still read visible (node_helpers.is_visible_by_path), then again until the option
+        # shows: a click sent while the window is still opening can be dropped, and the page
+        # isn't there until its tab has been clicked. Clicking the tab it is on changes nothing.
         await click_by_path(client, SETTINGS_MORE_GAMEPLAY_TAB_PATH)
-        if not await poll_until(
-            lambda: is_visible_by_path(client, REMEMBER_REALM_VALUE_PATH), TRIGGER_TIMEOUT, POLL_INTERVAL
+        if not (
+            await poll_until(option_showing, RESEND_INTERVAL, POLL_INTERVAL)
+            or await click_until_shown(
+                client,
+                SETTINGS_MORE_GAMEPLAY_TAB_PATH,
+                option_showing,
+                interval=RESEND_INTERVAL,
+                timeout=TRIGGER_TIMEOUT,
+            )
         ):
             logger.warning("Remember Realm: the option was not found on the page; leaving it as it is")
             return None

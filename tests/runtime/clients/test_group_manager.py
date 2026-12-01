@@ -168,6 +168,10 @@ class FakeUI:
         self.shop_closes = True
         self.invite_misclicks = 0
         self.esc_presses: list[FakeClient] = []
+        # Clicks the game drops, by path: the next `drop_clicks[path]` clicks on it are sent
+        # and do nothing, as one sent mid-animation does. They are recorded in `dropped`.
+        self.drop_clicks: dict[tuple[str, ...], int] = {}
+        self.dropped: list[tuple[FakeClient, tuple[str, ...]]] = []
 
     def _set_social_open(self, client, value: bool) -> None:
         if value != self.social_open.get(client, False):
@@ -356,6 +360,10 @@ class FakeUI:
     async def click_by_path(self, client, path) -> bool:
         if self.shop_open.get(client, False):
             return True
+        if self.drop_clicks.get(tuple(path), 0) > 0:
+            self.drop_clicks[tuple(path)] -= 1
+            self.dropped.append((client, tuple(path)))
+            return True
         if path == GROUP_HUD_BUTTON_PATH:
             self.menu_clicks.append(client)
             if self.menu_opens and self.grouped.get(client, False):
@@ -514,6 +522,10 @@ class FakeUI:
             patch.object(nh, "FRIEND_PROFILE_SETTLE_TIMEOUT", 0),
             patch.object(gm, "GROUP_JOIN_HINT_TIMEOUT", 0.05),
             patch.object(gm, "TRIGGER_TIMEOUT", 0.05),
+            # As long as the waits above, so a click that does nothing is sent once in them,
+            # as before click_until_shown; a test of the re-click shortens it.
+            patch.object(gm, "RESEND_INTERVAL", 0.05),
+            patch.object(nh, "POLL_INTERVAL", 0),
         )
 
 
@@ -659,8 +671,8 @@ async def test_is_in_group_selects_the_group_tab(ui):
     """Membership is read off the Group page, so the window must be switched to it.
 
     No assertion that the switch is SKIPPED when the window is already on that tab: the
-    game gives us no way to tell which tab is showing (see tools/probe_group_tab.py), so
-    the click is unconditional by necessity.
+    game gives us no way to tell which tab is showing (see tools/probe_group_tab.py). Only
+    a page already loaded, readable from any tab, goes without the click.
     """
     client = ui.make_client(grouped=True)
 
@@ -1884,11 +1896,14 @@ async def test_a_group_page_that_never_loads_is_read_anyway_with_a_warning(ui, c
     ui.tab_loads = False
     client = ui.make_client(grouped=True)
 
-    with caplog.at_level(logging.WARNING, logger=gm.__name__):
+    with caplog.at_level(logging.WARNING):
         state = await _run_with(ui, lambda: gm.read_group_state(client))
 
     assert state == gm.GroupState(grouped=True, roster=())
-    assert any("did not load" in r.getMessage() for r in caplog.records)
+    # click_until_shown's warning, naming the tab it clicked; the group manager repeats none of it.
+    warnings = [r.getMessage() for r in caplog.records if r.levelno == logging.WARNING]
+    assert sum("/".join(SOCIAL_GROUP_TAB_PATH) in w for w in warnings) == 1
+    assert not any("did not load" in w for w in warnings)
 
 
 async def test_a_read_from_a_window_already_on_the_loaded_page_does_not_wait(ui):
@@ -2190,6 +2205,84 @@ async def test_read_leads_cannot_tell_when_the_menu_will_not_open(ui):
 
     assert await _run_with(ui, lambda: gm.read_leads(leader)) is None
     assert ui.menu_clicks == [leader], "a menu that never opened is not clicked again to close it"
+
+
+# --- Clicks the game drops: sent again while their effect has not shown -------------------
+
+
+def _resending(ui_obj, coro_factory, **ceilings):
+    """_run_with, with the re-clicks RESEND_INTERVAL apart compressed and room for a second.
+
+    `ceilings` names the group manager's waits to widen, so a second click fits in them.
+    """
+
+    async def runner():
+        with ExitStack() as stack:
+            for p in ui_obj.patches():
+                stack.enter_context(p)
+            stack.enter_context(patch.object(gm, "RESEND_INTERVAL", 0.01))
+            for name, value in ceilings.items():
+                stack.enter_context(patch.object(gm, name, value))
+            return await coro_factory()
+
+    return runner()
+
+
+async def test_a_dropped_social_button_click_is_sent_again(ui):
+    a = ui.make_client("Alice Ashblade", grouped=True)
+    ui.make_client("Bob Battlecaster", grouped=True)
+    ui.drop_clicks[tuple(SOCIAL_BUTTON_PATH)] = 1
+
+    state = await _resending(ui, lambda: gm.read_group_state(a), TRIGGER_TIMEOUT=1.0)
+
+    assert ui.dropped == [(a, tuple(SOCIAL_BUTTON_PATH))]
+    assert ui.social_button_clicks == [a]
+    assert set(state.roster) == {"Alice Ashblade", "Bob Battlecaster"}
+
+
+async def test_a_dropped_group_tab_click_is_sent_again(ui):
+    a = ui.make_client("Alice Ashblade", grouped=True)
+    ui.make_client("Bob Battlecaster", grouped=True)
+    ui.drop_clicks[tuple(SOCIAL_GROUP_TAB_PATH)] = 1
+
+    state = await _resending(ui, lambda: gm.read_group_state(a), GROUP_UI_SETTLE=0.01, GROUP_TAB_LOAD_TIMEOUT=1.0)
+
+    assert ui.dropped == [(a, tuple(SOCIAL_GROUP_TAB_PATH))]
+    assert ui.group_tab_clicks == [a]
+    assert set(state.roster) == {"Alice Ashblade", "Bob Battlecaster"}
+
+
+async def test_a_group_page_already_loaded_is_read_with_no_tab_click(ui):
+    """A loaded page is readable from any tab, so a read that finds it so clicks nothing."""
+    client = ui.make_client(grouped=True)
+    ui.make_client(grouped=True)
+    _open_with_page_loaded(ui, client)
+
+    await _run_with(ui, lambda: gm.read_group_state(client))
+
+    assert ui.group_tab_clicks == []
+
+
+async def test_a_dropped_leave_group_click_is_sent_again(ui):
+    a = ui.make_client(grouped=True)
+    ui.make_client(grouped=True)
+    ui.drop_clicks[tuple(LEAVE_GROUP_BUTTON_PATH)] = 1
+
+    assert await _resending(ui, lambda: gm.leave_group(a), GROUP_VERIFY_TIMEOUT=1.0) is True
+    assert ui.dropped == [(a, tuple(LEAVE_GROUP_BUTTON_PATH))]
+    assert ui.leave_clicks == [a]
+    assert ui.grouped[a] is False
+
+
+async def test_a_dropped_group_menu_click_is_sent_again_and_the_menu_put_back(ui):
+    leader = ui.make_client(grouped=True)
+    ui.make_client(grouped=True)
+    ui.drop_clicks[tuple(GROUP_HUD_BUTTON_PATH)] = 1
+
+    assert await _resending(ui, lambda: gm.read_leads(leader), TRIGGER_TIMEOUT=1.0) is True
+    assert ui.dropped == [(leader, tuple(GROUP_HUD_BUTTON_PATH))]
+    assert ui.menu_clicks == [leader, leader], "one to open it, one to close it"
+    assert ui.menu_open[leader] is False
 
 
 async def test_read_leads_never_raises_and_puts_the_menu_back(ui):

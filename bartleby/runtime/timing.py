@@ -641,6 +641,14 @@ WINDOW_CLOSE_CONFIRM_INTERVAL = 0.1
 # group formation closes several windows per invite, so that was among the largest fixed
 # costs in a regroup.
 
+RESEND_INTERVAL = 3.0
+# Gap between re-sends of a click or key press whose effect has not shown yet
+# (node_helpers.click_until_shown, press_until_shown), for a caller with no Safety Delay to
+# pass: launching, the group manager, the friends list, the character page. BartleBot's
+# default Safety Delay. A click sent while a window is still animating open can be dropped,
+# so one is re-sent; but a slow click that did land must be seen before another goes out on
+# top of it, which on a toggle would shut what it just opened.
+
 GROUP_UI_SETTLE = 1.0
 # Pause after clicking the social window's Group tab, in the one case its arrival cannot be
 # observed: the window was already open with the Group page loaded from earlier, and the

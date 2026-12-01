@@ -33,17 +33,28 @@ def ui():
     return FakeUI()
 
 
-def _patches(ui: FakeUI, clicks: list, *, menu_opens: bool = True):
-    """FakeUI's window layer, plus a roster line that opens the player menu when clicked."""
+_ROSTER_LINES = [group_member_name_path(line) for line in range(1, 5)]
+
+
+def _patches(ui: FakeUI, clicks: list, *, menu_opens: bool = True, dropped: int = 0):
+    """FakeUI's window layer, plus a roster line that opens the player menu when clicked.
+
+    The first `dropped` clicks on a roster line are lost, as one sent mid-animation is.
+    """
     menu_open: dict = {}
+    lost = dropped
 
     async def find_windows_by_path(parent, path):
         # The "window" is its own path, so the click below can record which line it was.
         return [tuple(path)]
 
     async def click_window(client, window):
+        nonlocal lost
         clicks.append((client, list(window)))
-        menu_open[client] = menu_opens
+        if lost:
+            lost -= 1
+        else:
+            menu_open[client] = menu_opens
         return True
 
     async def is_visible_by_path(client, path):
@@ -55,6 +66,8 @@ def _patches(ui: FakeUI, clicks: list, *, menu_opens: bool = True):
         if path == FRIENDLY_PLAYER_GO_TO_BUTTON_PATH:
             clicks.append((client, "go to player"))
             return menu_open.get(client, False)
+        if path in _ROSTER_LINES:
+            return await click_window(client, tuple(path))
         return await ui.click_by_path(client, path)
 
     return (
@@ -106,8 +119,45 @@ async def test_a_player_menu_that_never_opens_raises_and_leaves_the_window_close
             lambda: gm.teleport_to_group_member(mover, ui.name_of[target]),
         )
 
-    assert clicks == [(mover, group_member_name_path(2))]
+    assert clicks and all(click == (mover, group_member_name_path(2)) for click in clicks)
     assert ui.social_open[mover] is False
+
+
+async def test_a_dropped_roster_click_is_sent_again(ui):
+    """The game drops a click now and then; one dropped here used to fail the port outright."""
+    mover, target = ui.make_client(), ui.make_client()
+    ui.put_in_group(mover, target)
+    clicks: list = []
+
+    await _with(
+        (
+            *_patches(ui, clicks, dropped=1),
+            patch.object(gm, "RESEND_INTERVAL", 0.01),
+            patch.object(gm, "TRIGGER_TIMEOUT", 1.0),
+        ),
+        lambda: gm.teleport_to_group_member(mover, ui.name_of[target]),
+    )
+
+    line = group_member_name_path(2)
+    assert clicks == [(mover, line), (mover, line), (mover, "go to player")]
+
+
+async def test_a_player_menu_already_open_still_gets_the_roster_click(ui):
+    """One left open by an earlier port may be another member's, so the first click always goes out."""
+    mover, target = ui.make_client(), ui.make_client()
+    ui.put_in_group(mover, target)
+    clicks: list = []
+    patches = _patches(ui, clicks)
+
+    async def go():
+        # Open the menu as an earlier click would have, then port.
+        await nh.click_window(mover, tuple(group_member_name_path(3)))
+        clicks.clear()
+        return await gm.teleport_to_group_member(mover, ui.name_of[target])
+
+    await _with(patches, go)
+
+    assert clicks == [(mover, group_member_name_path(2)), (mover, "go to player")]
 
 
 async def test_port_to_group_member_closes_the_social_window_after_the_port(ui):
@@ -147,6 +197,8 @@ class _GroupMenu:
         self.open: dict = ui.menu_open
         self.clicks: list = []
         self.opens = True
+        # Menu button clicks the game drops before one lands.
+        self.drops = 0
         self.teleport_clickable = True
         self.jumps_on_teleport: set = set()
 
@@ -162,7 +214,9 @@ class _GroupMenu:
     async def click_by_path(self, client, path):
         if path == GROUP_HUD_BUTTON_PATH:
             self.clicks.append((client, "menu"))
-            if self.opens:
+            if self.drops:
+                self.drops -= 1
+            elif self.opens:
                 self.open[client] = not self.open.get(client, False)
             return True
         if path == GROUP_TELEPORT_BUTTON_PATH:
@@ -202,6 +256,19 @@ async def test_a_member_with_the_menu_closed_opens_it_then_clicks_teleport(ui, m
 
     assert menu.clicked(member) == ["menu", "teleport"]
     assert menu.open[member] is True, "the menu is left open for port_to_leader to close"
+
+
+async def test_a_dropped_menu_click_is_sent_again_while_the_menu_reads_closed(ui, menu):
+    _, member = _group(ui)
+    menu.drops = 1
+
+    await _with(
+        (*menu.patches(), patch.object(gm, "RESEND_INTERVAL", 0.01), patch.object(gm, "TRIGGER_TIMEOUT", 1.0)),
+        lambda: gm.teleport_to_leader(member),
+    )
+
+    assert menu.clicked(member) == ["menu", "menu", "teleport"]
+    assert menu.open[member] is True
 
 
 async def test_a_menu_already_open_is_not_toggled(ui, menu):

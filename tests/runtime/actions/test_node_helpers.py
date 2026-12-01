@@ -16,6 +16,7 @@ from bartleby.runtime.actions.node_helpers import (
     window_text_matches,
 )
 from bartleby.runtime.game import dialog_captions
+from bartleby.runtime.game.key_bindings import GameAction
 from bartleby.runtime.paths import (
     CHARACTER_PROFILE_CLOSE_PATH,
     CHARACTER_PROFILE_PATH,
@@ -554,6 +555,184 @@ async def test_click_until_gone_reads_its_default_timeout_when_called(monkeypatc
     assert loop.time() - started < 1.0
 
 
+# ---------------------------------------------------------------------------
+# click_until_shown and press_until_shown — a click whose effect is something appearing
+#
+# The game drops a click sent while a window is still animating open, and some of its UI
+# takes seconds to answer a click that landed. So the input is sent again, but only after the
+# interval has passed with nothing showing, and never while the effect already shows.
+# ---------------------------------------------------------------------------
+
+
+class _Effect:
+    """What a click or press brings up. The first `dropped` sends are lost, and a landed one
+    shows its effect `lag` seconds later. `sends` holds the loop time of each send."""
+
+    def __init__(self, *, dropped: int = 0, lag: float = 0.0, shown: bool = False, sent: bool = True):
+        self.dropped, self.lag, self.sent = dropped, lag, sent
+        self.sends: list[float] = []
+        self.shows_at = 0.0 if shown else None
+
+    async def is_shown(self) -> bool:
+        return self.shows_at is not None and asyncio.get_running_loop().time() >= self.shows_at
+
+    async def click(self, _client, _path) -> bool:
+        self._send()
+        return self.sent
+
+    async def send_key(self, _key, _seconds=0) -> None:
+        self._send()
+
+    def _send(self) -> None:
+        now = asyncio.get_running_loop().time()
+        self.sends.append(now)
+        if self.dropped:
+            self.dropped -= 1
+        elif self.shows_at is None:
+            self.shows_at = now + self.lag
+
+
+@pytest.fixture
+def effect(monkeypatch):
+    """Put an _Effect behind click_by_path, with the poll compressed."""
+    monkeypatch.setattr(nh, "POLL_INTERVAL", 0.005)
+
+    def put(**kwargs) -> _Effect:
+        fx = _Effect(**kwargs)
+        monkeypatch.setattr(nh, "click_by_path", fx.click)
+        return fx
+
+    return put
+
+
+def _key_client(fx: _Effect) -> FakeClient:
+    client = FakeClient()
+    client.send_key = AsyncMock(side_effect=fx.send_key)
+    return client
+
+
+async def test_click_until_shown_sends_nothing_when_the_effect_already_shows(effect):
+    """The read before the first click is what makes it safe on a toggle: an open menu stays open."""
+    fx = effect(shown=True)
+
+    assert await nh.click_until_shown(FakeClient(), ["Some", "Tab"], fx.is_shown, interval=0.05, timeout=1)
+    assert fx.sends == []
+
+
+async def test_click_until_shown_sends_a_dropped_click_again_after_the_interval(effect, caplog):
+    fx = effect(dropped=1)
+
+    with caplog.at_level(logging.DEBUG, logger=nh.__name__):
+        assert await nh.click_until_shown(FakeClient(), ["Some", "Tab"], fx.is_shown, interval=0.05, timeout=2)
+
+    assert len(fx.sends) == 2
+    # Less a tick's slack, since the loop's clock and the poll's sleep round differently.
+    assert fx.sends[1] - fx.sends[0] >= 0.04, "the second click went out before the interval"
+    assert "after 2 send(s)" in caplog.text
+
+
+async def test_click_until_shown_waits_for_a_slow_effect_without_clicking_again(effect):
+    """A click that landed but takes a while to answer must not get a second click on top."""
+    fx = effect(lag=0.15)
+
+    assert await nh.click_until_shown(FakeClient(), ["Some", "Tab"], fx.is_shown, interval=0.5, timeout=2)
+    assert len(fx.sends) == 1
+
+
+async def test_click_until_shown_never_clicks_once_the_effect_shows(effect):
+    """Each click after the first follows a fresh read, so an effect that shows late is never clicked past."""
+    fx = effect(lag=0.08)
+
+    assert await nh.click_until_shown(FakeClient(), ["Some", "Tab"], fx.is_shown, interval=0.02, timeout=2)
+    assert all(t < fx.shows_at for t in fx.sends)
+
+
+@pytest.mark.parametrize("sent", [True, False], ids=["clicks-sent", "button-grayed"])
+async def test_click_until_shown_gives_up_at_the_timeout_and_says_so(effect, caplog, sent):
+    fx = effect(dropped=10**6, sent=sent)
+
+    with caplog.at_level(logging.WARNING, logger=nh.__name__):
+        shown = await nh.click_until_shown(FakeClient(), ["Some", "Tab"], fx.is_shown, interval=0.02, timeout=0.1)
+
+    assert shown is False
+    assert len(fx.sends) > 1
+    assert "Some/Tab" in caplog.text
+    assert f"({len(fx.sends) if sent else 0} of {len(fx.sends)} clicks sent" in caplog.text
+
+
+async def test_press_until_shown_presses_nothing_when_the_effect_already_shows(effect):
+    fx = effect(shown=True)
+    client = _key_client(fx)
+
+    assert await nh.press_until_shown(client, GameAction.CHARACTER_SHEET, fx.is_shown, interval=0.05, timeout=1)
+    client.send_key.assert_not_awaited()
+
+
+async def test_press_until_shown_presses_a_dropped_key_again(effect):
+    fx = effect(dropped=1)
+    client = _key_client(fx)
+
+    assert await nh.press_until_shown(client, GameAction.CHARACTER_SHEET, fx.is_shown, interval=0.02, timeout=2)
+    assert len(fx.sends) == 2
+
+
+async def test_press_until_shown_presses_a_keycode_as_itself(effect):
+    fx = effect()
+    client = _key_client(fx)
+
+    assert await nh.press_until_shown(client, Keycode.ESC, fx.is_shown, interval=0.02, timeout=2)
+    client.send_key.assert_awaited_once_with(Keycode.ESC, 0.1)
+
+
+async def test_press_until_shown_gives_up_at_the_timeout_and_says_so(effect, caplog):
+    fx = effect(dropped=10**6)
+    client = _key_client(fx)
+
+    with caplog.at_level(logging.WARNING, logger=nh.__name__):
+        shown = await nh.press_until_shown(client, GameAction.INTERACT, fx.is_shown, interval=0.02, timeout=0.1)
+
+    assert shown is False
+    assert f"pressing Interact showed nothing in 0 s ({len(fx.sends)} press(es))" in caplog.text
+
+
+async def test_press_until_shown_stops_pressing_once_may_press_reads_false(effect, caplog):
+    """Interact re-pressed only while its prompt shows: with the prompt gone, a press does something else."""
+    fx = effect(dropped=10**6)
+    client = _key_client(fx)
+    asked = 0
+
+    async def prompt_showing() -> bool:
+        nonlocal asked
+        asked += 1
+        return False
+
+    with caplog.at_level(logging.DEBUG, logger=nh.__name__):
+        shown = await nh.press_until_shown(
+            client, GameAction.INTERACT, fx.is_shown, interval=0.01, timeout=0.1, may_press=prompt_showing
+        )
+
+    assert shown is False
+    assert len(fx.sends) == 1, "pressed again after may_press read False"
+    assert asked == 1, "may_press is read before a re-press, not before the first, and not again once False"
+    assert "no longer wanted" in caplog.text
+
+
+async def test_press_until_shown_still_sees_the_effect_once_it_stops_pressing(effect):
+    """A press that landed slowly still counts after the presses have stopped."""
+    fx = effect(lag=0.05)
+    client = _key_client(fx)
+
+    async def never() -> bool:
+        return False
+
+    shown = await nh.press_until_shown(
+        client, GameAction.INTERACT, fx.is_shown, interval=0.01, timeout=1, may_press=never
+    )
+
+    assert shown is True
+    assert len(fx.sends) == 1
+
+
 class _DialogStack:
     """Message boxes, top first, read by caption; the first `dropped` clicks are lost."""
 
@@ -687,8 +866,12 @@ def _hud(visible_names: set[str], *, compact_exists: bool = True):
     return root, hud
 
 
-async def _open_friends_list_with(visible_names: set[str], *, compact_exists: bool = True):
-    """Run open_friends_list against a fake tree; the actions it took, and the window it returned."""
+async def _open_friends_list_with(visible_names: set[str], *, compact_exists: bool = True, dropped: int = 0):
+    """Run open_friends_list against a fake tree; the actions it took, and the window it returned.
+
+    A click on btnFriends shows the compact list, making it if it was never opened, except
+    the first `dropped`, which the game loses.
+    """
     from unittest.mock import MagicMock, patch
 
     import bartleby.runtime.actions.node_helpers as nh_mod
@@ -696,6 +879,7 @@ async def _open_friends_list_with(visible_names: set[str], *, compact_exists: bo
     actions: list[str] = []
     client = MagicMock()
     client.root_window, hud = _hud(visible_names, compact_exists=compact_exists)
+    lost = dropped
 
     async def closer(_client):
         actions.append("close")
@@ -704,11 +888,18 @@ async def _open_friends_list_with(visible_names: set[str], *, compact_exists: bo
         return True
 
     async def click_window(btn):
+        nonlocal lost
         # The button under the HUD, not the decoy at the root
         assert btn in hud._children[0]._children
         actions.append(f"click {btn._name}")
-        if not compact_exists:
+        if lost:
+            lost -= 1
+            return
+        compact = next((w for w in hud._children if w._name == "NewFriendsListWindow"), None)
+        if compact is None:
             hud._children.append(_HudWindow("NewFriendsListWindow"))
+        else:
+            compact.visible = True
 
     client.mouse_handler.click_window = AsyncMock(side_effect=click_window)
 
@@ -743,6 +934,26 @@ async def test_open_friends_list_finds_a_list_that_exists_only_once_opened():
     actions, window = await _open_friends_list_with(set(), compact_exists=False)
     assert actions == ["click btnFriends"]
     assert window._name == "NewFriendsListWindow"
+
+
+async def test_open_friends_list_clicks_again_when_the_first_click_is_dropped(monkeypatch):
+    """Unchecked, a dropped click left the list closed, and its callers reading "No friends online"."""
+    monkeypatch.setattr(nh, "RESEND_INTERVAL", 0.01)
+    monkeypatch.setattr(nh, "POLL_INTERVAL", 0.01)
+
+    actions, window = await _open_friends_list_with(set(), dropped=1)
+
+    assert actions == ["click btnFriends"] * 2
+    assert window._name == "NewFriendsListWindow" and window.visible
+
+
+async def test_open_friends_list_raises_when_the_list_never_opens(monkeypatch):
+    monkeypatch.setattr(nh, "RESEND_INTERVAL", 0.01)
+    monkeypatch.setattr(nh, "POLL_INTERVAL", 0.01)
+    monkeypatch.setattr(nh, "TRIGGER_TIMEOUT", 0.1)
+
+    with pytest.raises(ValueError, match="did not open"):
+        await _open_friends_list_with(set(), dropped=10**6)
 
 
 @pytest.mark.parametrize(
