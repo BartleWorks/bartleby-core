@@ -8,6 +8,14 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **`timing.HOUSING_TAB_TIMEOUT`, 20 s,** the ceiling on clicking the housing page's Castles
+  tab until its Equip button shows. BartleBot's castle unequip clicks the tab again every
+  Safety Delay within it.
+
 ## 0.18.3
 
 ### Changed

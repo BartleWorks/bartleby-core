@@ -671,6 +671,13 @@ HOUSING_EQUIP_TIMEOUT = 5.0
 # polled rather than slept through. Generous because the only cost of a high ceiling is the
 # time taken by a click that was never going to land.
 
+HOUSING_TAB_TIMEOUT = 20.0
+# Ceiling on clicking the housing page's Castles tab until Equip_Item shows. The click is
+# repeated every Safety Delay, since one sent while the page is still opening can be
+# dropped, and the tab has been seen to take 6 to 8 s to show its button after a click that
+# landed. TRIGGER_TIMEOUT's 10 s, with one click, ran out four times on 2026-11-29 and
+# 2026-12-01, each costing a HOME into the castle and its cooldown.
+
 HOUSING_OPEN_RETRIES = 3
 # Attempts at pressing U to open the housing page. The key is swallowed when another
 # spellbook page owns the window, which one ESC clears — so a second attempt almost always
