@@ -13,6 +13,7 @@ import threading
 import time
 from pathlib import Path
 
+import numba
 import pytest
 
 from bartleby.runtime.movement import route, search
@@ -184,3 +185,16 @@ def test_the_kernel_is_cached_under_the_vendor_folder_unless_numba_is_told_anoth
         cwd=Path(__file__).resolve().parents[3],
     ).stdout.strip()
     assert Path(shown) == tmp_path / "Bartleby" / "cache" / "numba"
+
+
+def test_a_packaged_app_caches_the_kernel_in_numba_s_cache_dir_though_it_has_no_source(monkeypatch, tmp_path):
+    def planned():
+        pass
+
+    monkeypatch.setattr(numba.config, "CACHE_DIR", str(tmp_path / "numba"))
+    source = "bartleby/runtime/movement/search.py"  # a build's code names a path relative to nothing
+    assert search.FrozenCacheLocator.from_function(planned, source) is None  # a checkout uses numba's own
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    found = search.FrozenCacheLocator.from_function(planned, source)
+    assert Path(found.get_cache_path()).parent == tmp_path / "numba"
+    assert (tmp_path / "numba").is_dir()

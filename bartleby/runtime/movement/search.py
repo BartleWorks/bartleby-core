@@ -27,11 +27,14 @@ nothing at startup.
 from __future__ import annotations
 
 import math
+import os
+import sys
 from collections.abc import Callable, Mapping, Sequence, Set
 from pathlib import Path
 
 import numba
 import numpy as np
+from numba.core.caching import UserWideCacheLocator
 
 from bartleby.runtime.movement.zone_grid import STEP_TOL, Grid, Node
 from bartleby.shared.vendor import local_vendor_dir
@@ -43,11 +46,34 @@ def cache_dir() -> Path:
     return local_vendor_dir() / "cache" / "numba"
 
 
+class FrozenCacheLocator(UserWideCacheLocator):
+    """Where a packaged app keeps the kernel: numba's own locator for a frozen app, which keys
+    the cache to the exe since there is no source file to read, saving into
+    ``numba.config.CACHE_DIR`` rather than numba's folder in %LocalAppData%. numba's locator
+    for ``CACHE_DIR`` needs the source file, which a build leaves out, so without this a
+    packaged app wrote outside the vendor's folder. Not used from a checkout."""
+
+    def __init__(self, py_func, py_file) -> None:
+        super().__init__(py_func, py_file)
+        self._cache_path = os.path.join(numba.config.CACHE_DIR, self.get_suitable_cache_subpath(py_file))
+
+    @classmethod
+    def from_function(cls, py_func, py_file):
+        if not getattr(sys, "frozen", False):
+            return None
+        return super().from_function(py_func, py_file)
+
+
 # Where numba saves the compiled kernel, read when this module is imported: the decorators below
 # find their cache through it. NUMBA_CACHE_DIR, when set, wins: the suites point it beside
-# pytest's own cache, which outlives a run, where each test has its own %LocalAppData%.
+# pytest's own cache, which outlives a run, where each test has its own %LocalAppData%. The
+# locators are numba's, in its order, with the frozen app's first.
 if not numba.config.CACHE_DIR:
     numba.config.CACHE_DIR = str(cache_dir())
+if not numba.config.CACHE_LOCATOR_CLASSES:
+    numba.config.CACHE_LOCATOR_CLASSES = (
+        f"{__name__}.FrozenCacheLocator,UserProvidedCacheLocator,InTreeCacheLocator,UserWideCacheLocator"
+    )
 
 #: What the kernel returns: the search is over, its chunk of nodes is spent, or its heap is
 #: full and must grow before it goes on.
