@@ -97,7 +97,9 @@ def client_key(client) -> int:
 
 #: The leases the running code holds, by client key: each lease adds itself for the code inside
 #: its ``async with``, and a task started there copies the context it was started in.
-_HELD: contextvars.ContextVar[Mapping[int, Lease]] = contextvars.ContextVar("arbiter_held", default=MappingProxyType({}))
+_HELD: contextvars.ContextVar[Mapping[int, Lease]] = contextvars.ContextVar(
+    "arbiter_held", default=MappingProxyType({})
+)
 
 
 def held_here(client) -> Lease | None:

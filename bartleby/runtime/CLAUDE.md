@@ -14,8 +14,21 @@ waits). A path written as BartleBot's names a module still in BartleBot.
 `bartleby.runtime.arbiter` gives each client one owner at a time. No feature presses a key,
 clicks or writes memory on a client without owning it at that moment. A Player client is
 never pressed except on the user's command. BartleBot has one arbiter for the app, which its
-run and its authoring tools share; its walks, hops and authoring tools take leases on it, and
-the rest of a run's presses come onto it in the later stages of BartleBot's epic #301.
+run and its authoring tools share; its walks, hops, fights, dialogue watcher, relog and
+authoring tools take leases on it, and its nodes' own click steps come onto it in Stage 5 of
+BartleBot's epic #301.
+
+**The run trace names each input's lease** (`run_trace.py`): every key, hotkey and click
+record carries the `owner` and `detail` of the lease its *sender* held on that client, from
+`arbiter.held_here`, or `owner` null. Who held the client then is not asked
+(`Arbiter.holder`): a watcher's press during another task's walk is unleased, and must read
+so. A lease covers the code inside its `async with` and the tasks started there, never a task
+started before it. The keys posted to a window by `auto_select._press` (the launch's drive,
+the relog's Esc and Play) are traced too, as `posted` key records, since they never reach
+wizwalker's `send_key`.
+
+`run_fight(hold=)` and `CombatRun(hold=)` make each round, its casts or its flee, under the
+caller's hold, so between rounds the client is free; both products pass an `Owner.COMBAT` lease.
 
 A launch's drive (`launcher/auto_select.py`) presses through the loading screens and character
 select with no lease: launching is the user's command, and until it is hooked the client is on

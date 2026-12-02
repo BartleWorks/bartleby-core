@@ -14,6 +14,8 @@ from wizwalker.memory.memory_reader import MemoryReader
 from wizwalker.mouse_handler import MouseHandler
 
 from bartleby.runtime import run_trace
+from bartleby.runtime.arbiter import Arbiter, Owner
+from bartleby.runtime.launcher import auto_select
 
 
 @pytest.fixture
@@ -105,6 +107,7 @@ def _hooked() -> tuple:
         Client.send_key,
         MouseHandler.click,
         Window.get_windows_with_name,
+        auto_select._press,
     )
 
 
@@ -265,6 +268,91 @@ async def test_a_click_on_a_window_is_one_click_named_by_the_window(dev, tmp_pat
 
 async def _resolved(value):
     return value
+
+
+def _game_client(hwnd: int) -> Client:
+    client = object.__new__(Client)
+    client.window_handle = hwnd
+    return client
+
+
+async def test_an_input_names_the_lease_its_sender_holds(dev, tmp_path, stopped, monkeypatch):
+    async def timed_send_key(hwnd, key, seconds):
+        pass
+
+    async def click(self, x, y, **kwargs):
+        pass
+
+    monkeypatch.setattr("wizwalker.client.utils.timed_send_key", timed_send_key)
+    monkeypatch.setattr(MouseHandler, "click", click)
+    client = _game_client(1)
+    handler = object.__new__(MouseHandler)
+    handler.client = client
+    arbiter = Arbiter()
+
+    path = run_trace.start(lambda c: 1, tmp_path)
+    async with arbiter.acquire(client, Owner.COMBAT, detail="casting"):
+        await client.send_key(SimpleNamespace(name="A"))
+        await handler.click(1, 2)
+    await client.send_key(SimpleNamespace(name="B"))
+    run_trace.stop()
+
+    inputs = [r for r in _records(path) if r["kind"] in ("key", "click")]
+    assert [(r.get("key"), r["owner"], r.get("detail")) for r in inputs] == [
+        ("A", "COMBAT", "casting"),
+        (None, "COMBAT", "casting"),
+        ("B", None, None),
+    ]
+
+
+async def test_an_input_sent_while_another_task_holds_the_client_is_unleased(dev, tmp_path, stopped, monkeypatch):
+    """A press from a watcher during someone else's walk is the case the holder is there to catch."""
+
+    async def timed_send_key(hwnd, key, seconds):
+        pass
+
+    monkeypatch.setattr("wizwalker.client.utils.timed_send_key", timed_send_key)
+    client = _game_client(1)
+    arbiter = Arbiter()
+    holding, done = asyncio.Event(), asyncio.Event()
+
+    async def walk():
+        async with arbiter.acquire(client, Owner.MOVEMENT, detail="walking"):
+            holding.set()
+            await done.wait()
+
+    path = run_trace.start(lambda c: 1, tmp_path)
+    task = asyncio.create_task(walk())
+    await holding.wait()
+    await client.send_key(SimpleNamespace(name="SPACEBAR"))
+    done.set()
+    await task
+    run_trace.stop()
+
+    (press,) = [r for r in _records(path) if r["kind"] == "key"]
+    assert press["owner"] is None
+
+
+async def test_a_key_posted_to_a_window_is_traced_with_its_player_and_holder(dev, tmp_path, stopped, monkeypatch):
+    posted = []
+    monkeypatch.setattr(auto_select, "_press", lambda hwnd, vk: _resolved(posted.append((hwnd, vk))))
+    client = _game_client(7)
+    arbiter = Arbiter()
+
+    async def timed_send_key(hwnd, key, seconds):
+        pass
+
+    monkeypatch.setattr("wizwalker.client.utils.timed_send_key", timed_send_key)
+    path = run_trace.start(lambda c: 2 if c is client else None, tmp_path)
+    await client.send_key(SimpleNamespace(name="P"))  # how the trace learns window 7 is P2
+    async with arbiter.acquire(client, Owner.RECOVERY, detail="relog"):
+        await auto_select.press_escape(client.window_handle)
+    await auto_select.press_escape(99)
+    run_trace.stop()
+
+    posts = [r for r in _records(path) if r.get("posted")]
+    assert posted == [(7, 0x1B), (99, 0x1B)]
+    assert [(r["key"], r["slot"], r["owner"]) for r in posts] == [("vk0x1b", 2, "RECOVERY"), ("vk0x1b", None, None)]
 
 
 class _FakeWindow(Window):

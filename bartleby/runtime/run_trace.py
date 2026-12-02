@@ -26,7 +26,13 @@ summarize. These kinds of record:
 - **key**, **hotkey** and **click** -- every input sent to a client, with the BartleBot
   function that sent it (``caller``) and, when it went through a wizwalker extension such
   as ``DeckBuilder`` or wizsprinter, the extension function (``via``). A window opened,
-  closed and opened again is two presses of one key from two callers.
+  closed and opened again is two presses of one key from two callers. Each names the lease
+  the code that sent it held on that client (``owner``, the
+  :class:`~bartleby.runtime.arbiter.Owner`'s name, and its ``detail``), or ``owner`` null for
+  an input sent under none (:func:`~bartleby.runtime.arbiter.held_here`): who else held the
+  client then does not count. The keys the launcher and the relog post straight to a window
+  (``launcher/auto_select._press``) are **key** records too, ``posted``, named by virtual-key
+  code.
 - **walk** -- a search of a client's whole UI tree (``get_windows_with_name`` and its
   siblings), the costliest read there is: thousands of ``ReadProcessMemory`` calls, all
   synchronous on the event loop.
@@ -112,18 +118,28 @@ class RunTrace:
         self._loose_reads = 0
         self._loose_read_s = 0.0
         self._heartbeat: asyncio.Task | None = None
+        # Each client's slot by its window, learned from its other records: a key posted to a
+        # window names only the window.
+        self._slot_by_hwnd: dict[int, int] = {}
 
     def now(self) -> float:
         """Seconds since the trace started."""
         return time.perf_counter() - self._t0
 
     def slot(self, client) -> int | None:
+        """*client*'s player number, for a client or the window handle of one."""
         if client is None:
             return None
+        if isinstance(client, int):
+            return self._slot_by_hwnd.get(client)
         try:
-            return self._slot_of(client)
+            slot = self._slot_of(client)
         except Exception:
             return None
+        hwnd = getattr(client, "window_handle", None)
+        if slot is not None and isinstance(hwnd, int):
+            self._slot_by_hwnd[hwnd] = slot
+        return slot
 
     def write(self, record: dict) -> None:
         line = json.dumps(record, separators=(",", ":"), default=str)
@@ -414,6 +430,8 @@ def _install_hooks() -> None:
     from wizwalker.memory.memory_reader import MemoryReader  # noqa: PLC0415
     from wizwalker.mouse_handler import MouseHandler  # noqa: PLC0415
 
+    from bartleby.runtime.launcher import auto_select  # noqa: PLC0415 - it imports the actions, which trace
+
     _patch(MemoryReader, "read_bytes", _hook_read)
     _patch(MemoryReader, "run_in_executor", _hook_executor)
     _patch(HookHandler, "_wait_for_value", _hook_wait_for_value)
@@ -425,6 +443,7 @@ def _install_hooks() -> None:
     _patch(MouseHandler, "click_window", _hook_click_window)
     _patch(MouseHandler, "click", _hook_click)
     _patch(CombatCard, "cast", _hook_cast)
+    _patch(auto_select, "_press", _hook_post_press)
 
 
 def _hook_read(original):
@@ -523,17 +542,34 @@ def _key_name(key) -> str:
     return getattr(key, "name", None) or str(key)
 
 
+def _holder(client) -> dict[str, Any]:
+    """The lease the sending code holds on *client*, a client or its window: ``owner`` and ``detail``.
+
+    ``owner`` None for an input sent under no lease of its sender's own.
+    """
+    from bartleby.runtime.arbiter import held_here  # noqa: PLC0415 - the arbiter's imports lead back here
+
+    try:
+        lease = held_here(client)
+    except AttributeError:  # no window to key it by, so nothing can lease it
+        lease = None
+    if lease is None:
+        return {"owner": None}
+    return {"owner": lease.owner.name, "detail": lease.detail}
+
+
 def _hook_send_key(original):
     async def send_key(self, key, seconds: float = 0):
         trace = _trace
         start = time.perf_counter()
+        holder = _holder(self) if trace is not None else {}
         try:
             return await original(self, key, seconds)
         finally:
             if trace is not None and _trace is trace:
                 where, via = caller()
                 extra = {"hold": seconds} if seconds else {}
-                trace.event("key", start, self, key=_key_name(key), caller=where, via=via, **extra)
+                trace.event("key", start, self, key=_key_name(key), caller=where, via=via, **holder, **extra)
 
     return send_key
 
@@ -542,13 +578,14 @@ def _hook_send_hotkey(original):
     async def send_hotkey(self, modifiers, key):
         trace = _trace
         start = time.perf_counter()
+        holder = _holder(self) if trace is not None else {}
         try:
             return await original(self, modifiers, key)
         finally:
             if trace is not None and _trace is trace:
                 where, via = caller()
                 keys = "+".join([*(_key_name(m) for m in modifiers), _key_name(key)])
-                trace.event("hotkey", start, self, keys=keys, caller=where, via=via)
+                trace.event("hotkey", start, self, keys=keys, caller=where, via=via, **holder)
 
     return send_hotkey
 
@@ -560,6 +597,7 @@ def _hook_click_window(original):
             return await original(self, window, **kwargs)
         token = _IN_CLICK.set(True)
         start = time.perf_counter()
+        holder = _holder(self.client)
         try:
             return await original(self, window, **kwargs)
         finally:
@@ -571,7 +609,7 @@ def _hook_click_window(original):
                 except Exception:
                     name = None
                 where, via = caller()
-                trace.event("click", start, self.client, window=name, caller=where, via=via)
+                trace.event("click", start, self.client, window=name, caller=where, via=via, **holder)
 
     return click_window
 
@@ -580,14 +618,30 @@ def _hook_click(original):
     async def click(self, x: int, y: int, **kwargs):
         trace = _trace
         start = time.perf_counter()
+        holder = _holder(self.client) if trace is not None else {}
         try:
             return await original(self, x, y, **kwargs)
         finally:
             if trace is not None and _trace is trace and not _IN_CLICK.get():
                 where, via = caller()
-                trace.event("click", start, self.client, at=[x, y], caller=where, via=via)
+                trace.event("click", start, self.client, at=[x, y], caller=where, via=via, **holder)
 
     return click
+
+
+def _hook_post_press(original):
+    async def _press(hwnd: int, vk: int) -> None:
+        trace = _trace
+        start = time.perf_counter()
+        holder = _holder(hwnd) if trace is not None else {}
+        try:
+            return await original(hwnd, vk)
+        finally:
+            if trace is not None and _trace is trace:
+                where, via = caller()
+                trace.event("key", start, hwnd, key=f"vk{vk:#04x}", caller=where, via=via, posted=True, **holder)
+
+    return _press
 
 
 def _hook_cast(original):
