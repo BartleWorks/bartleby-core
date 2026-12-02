@@ -8,6 +8,21 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **`GameView.set_layout(..., grow=True)`.** With `grow=False`, an equal grid by rung keeps each
+  game at or below its launch size: it shrinks to the largest rung below it that its tile
+  holds, and comes back up as room comes, never past it (`tile_targets`' `_at_most_launch`).
+  BartleBot's layout. The default is what the view did before, so BartleBuddy changes nothing.
+
+### Fixed
+
+- **`CopyValue.set_value` with the value it already shows does nothing.** It redrew the glyph
+  and restyled the row on every call, and the idle client refresh calls it ten times a second
+  for every row: 13% of BartleBot's event loop with four clients hooked and no bot running.
+
 ## 0.18.4
 
 ### Added

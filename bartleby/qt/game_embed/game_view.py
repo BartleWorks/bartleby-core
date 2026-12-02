@@ -649,6 +649,8 @@ class GameView(ThemedMixin, QWidget):
         self._by_rung = False
         # See set_layout: the most pixels an equal grid by rung may grow a game to, or None.
         self._cap: tuple[int, int] | None = None
+        # See set_layout: whether an equal grid by rung grows a game past its launch size.
+        self._grow = True
         # The placement order of the strip, by slot, and the slot that last had the Main tile:
         # a new Main trades places with the old one (tile_layouts.trade_places).
         self._placement: list[int] = []
@@ -1124,6 +1126,7 @@ class GameView(ThemedMixin, QWidget):
         played_slots: Collection[int] = (),
         by_rung: bool = False,
         cap: tuple[int, int] | None = None,
+        grow: bool = True,
         at_once: bool = False,
     ) -> None:
         """Place the tiles by *layout*, or as the equal grid for None.
@@ -1151,6 +1154,12 @@ class GameView(ThemedMixin, QWidget):
         with no resize behind it only costs the user room, so it stays off until one can
         follow.
 
+        *grow* False keeps an equal grid by rung at or below each game's launch size: a game
+        shrinks to the largest rung below it that its tile holds, and grows back as room
+        comes, never past it (``tile_targets``' *grow*). BartleBot's, where the size a game
+        launched at is the most it is ever asked to render. BartleBuddy grows. It changes
+        nothing with a Side tile, whose targets never depend on it.
+
         *at_once* asks for the targets now instead of after ``RESIZE_SETTLE``: for a change
         the player made in one press, a swap or a change of view, where the settle only adds
         half a second. A drag still waits, since its targets change all the way through. A
@@ -1165,6 +1174,7 @@ class GameView(ThemedMixin, QWidget):
         self._played_slots = frozenset(played_slots)
         self._by_rung = by_rung
         self._cap = None if cap is None else tuple(cap)
+        self._grow = grow
         if not by_rung:
             self._asked.clear()
         if not at_once:
@@ -1497,7 +1507,7 @@ class GameView(ThemedMixin, QWidget):
             areas,
             self._tile_sizes(slots),
             self.devicePixelRatio() or 1.0,
-            grow=True,
+            grow=self._grow,
             cap=self._cap,
         )
 

@@ -14,7 +14,7 @@ from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, Qt
-from PyQt6.QtGui import QMouseEvent
+from PyQt6.QtGui import QMouseEvent, QPixmap
 from PyQt6.QtTest import QTest
 
 from bartleby.qt.sidebar import player_card
@@ -94,6 +94,36 @@ def test_the_confirmation_goes_away_on_its_own(qapp):
     QTest.qWait(player_card.COPY_CONFIRM_MS + 200)
 
     assert not row.confirming
+
+
+def test_the_same_value_again_draws_nothing(qapp, monkeypatch):
+    """The idle refresh sets every row ten times a second; redrawing each held 13% of the loop."""
+    row = CopyValue("Click to copy")
+    row.set_value("X=1.0  Y=2.0  Z=3.0", '{"x": 1.0}')
+    drawn = []
+    monkeypatch.setattr(player_card, "svg_pixmap", lambda *args, **kwargs: drawn.append(args) or QPixmap())
+
+    row.set_value("X=1.0  Y=2.0  Z=3.0", '{"x": 1.0}')
+
+    assert drawn == []
+
+
+def test_a_new_copy_form_alone_is_still_taken(qapp, clipboard):
+    row = CopyValue("Click to copy")
+    row.set_value("X=1.0  Y=2.0  Z=3.0", '{"x": 1.0}')
+
+    row.set_value("X=1.0  Y=2.0  Z=3.0", '{"x": 1.04}')
+    row.copy()
+
+    assert clipboard == ['{"x": 1.04}']
+
+
+def test_a_value_from_the_placeholder_becomes_copyable(qapp):
+    row = CopyValue("Click to copy")
+
+    row.set_value("Colossus Boulevard")
+
+    assert row.copyable
 
 
 def test_a_placeholder_row_copies_nothing_and_confirms_nothing(qapp, clipboard):
