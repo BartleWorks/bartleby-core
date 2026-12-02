@@ -310,8 +310,10 @@ placement in agreement.
 
 **Tiles by rung** are for a product whose clients can be resized, and turn that budget round,
 because a client's size then follows its tile. `GameView.set_layout(..., by_rung=True)` asks
-for them, as BartleBuddy does while its row is on. BartleBot does not, since a smaller Main with
-no resize behind it only costs room. BartleBuddy hands it one of two layouts (#14): `ONE_LARGE`,
+for them, as BartleBuddy does while its row is on. BartleBot asks for the equal grid by rung
+without growing, and only while its own row is on and no bot runs (*BartleBot's answers*, under
+*Resizing a running client*); it never has a Main and Side, since a smaller Main with no resize
+behind it only costs room. BartleBuddy hands it one of two layouts (#14): `ONE_LARGE`,
 one Main tile for the Active wizard and the rest Side, and `ALL_EQUAL`, the equal grid. A player
 sees them as One large and All equal, and the large and small tiles. Main and Side stay this
 module's words.
@@ -347,8 +349,9 @@ module's words.
   passes by rung: with no Side tile, each client takes the largest rung of its family that fits
   its tile, with no more pixels than the cap, BartleBuddy's All equal size cap. By pixels, so one
   cap serves 16:9 and 4:3: a 1280x720 cap gives a 4:3 client 1024x768. The cap never touches a
-  Main tile. Without `grow`, as BartleBot calls it, each target is the launch size, so a session
-  that never has a Side tile never asks for a resize. With a Side tile, it answers the largest of
+  Main tile. Without `grow`, as BartleBot calls it (`set_layout(..., grow=False)`), each target is
+  the launch size wherever the tile holds it, so a session whose tiles all hold their games never
+  asks for a resize. With a Side tile, it answers the largest of
   the client's family that fits (`fitting_rung`), and for a Side tile always a rung below every
   Main tile's.
 - **A game too large for its tile follows it down, beside another**, grown or not. The launch fit
@@ -791,8 +794,8 @@ whose RESULTS have every offset and how each question was answered. wizwalker's
 `client.video_manager` holds the apply, and `bartleby/runtime/clients/client_resizer.py` the
 rest of the runtime's half: when a client may be resized, its lease, its config nodes and giving
 it back. `GameView` and `ClientTile` hold the window's half. BartleBuddy uses it, to swap which
-client gets the large tile when the user changes who they play. It is in the shared library so
-BartleBot can follow.
+client gets the large tile when the user changes who they play, and BartleBot to let games follow
+a splitter while no bot runs (*BartleBot's answers*, below).
 
 The two parts of Deimos' resize were each rejected for a reason, and the reasons are about
 those parts, not about resizing at runtime:
@@ -941,6 +944,37 @@ after a success it finds the device at its target, writes nothing and reports, s
 With auto-select off nothing presses Play, and the blind drive can't tell when it is taken, so
 both leave it to the join. Not yet traced in game: in the next traced launch the large tile's
 `resize.worker` should begin about when Play is taken, well before `client.published`.
+
+**BartleBot's answers** (Stage 3 of BartleBot #301; its `controller/resizing.py`). Only with
+Settings › Game's *Resize running games* on, which ships off, and only while no bot runs:
+
+- **Never above the launch size.** The equal grid by rung without growing (`set_layout(ALL_EQUAL,
+  by_rung=True, grow=False)`): a game shrinks to the largest rung below its launch size that its
+  tile holds, and grows back as room comes, never past it. The launch resolution is both the size
+  a game launches at and the most it is ever asked to render, since launching small is how users
+  keep four clients' load down over a run of hours. A lone client keeps its launch size, by
+  `tile_targets`' rule, so a user running one account gets nothing from it.
+- **The floor drops only in the game view.** By rung, the view's floor is `_rung_floor`, the grid
+  at the family's smallest rung, so a sidebar or the canvas can take room the games give up. The
+  window's floor (`SettingsManager.minimum_window_size`) and setup's fitted layout
+  (`window_panes.fitted_layout`) stay as they were: the first is measured for one client, which
+  never resizes, and the second fits the panes around the launch-size grid, which every run uses.
+- **A run or a launch batch holds it.** While either is under way the tiles are placed as with the
+  row off (`set_layout(None)`), so the view's floor is the launch-size grid again and every game
+  shows whole, and nothing is asked. A run's first pre-run step gives every game its launch size
+  back, since the bot library has only run at the sizes users launch at; a launch waits for any
+  apply under way before it writes the game's files, since an apply writes its size into the
+  shared `preferences.xml` the launch reads. Once the last hold ends, the tiles are placed by rung
+  again and the latest targets are asked for. A splitter dragged during a run is therefore
+  answered as the run ends.
+- **Every game leaves at its own size.** Unhook, unhook all, quit and a detach give sizes back
+  first, and turning the row off gives every game back and asks nothing more. A client that goes
+  is forgotten by the resizer before the arbiter (`clients/gone_clients.py`). The restricted-zone
+  stop gives nothing back: it runs during a run, when every game is at its launch size already.
+- **What clicks outside a run holds its client.** Deck import and apply from the Combat tab, and
+  the friend name field's read of a friends list, hold `Owner.HOTKEY` for their clicks, as the
+  authoring tools do, so a resize waits for them. A go-to walk by hand holds only
+  `Owner.MOVEMENT`, which a resize preempts, so a drag during one ends it.
 
 The window's half is the product's two crossings around that:
 
