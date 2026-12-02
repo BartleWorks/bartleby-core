@@ -21,7 +21,6 @@ zone's wad.
 from __future__ import annotations
 
 import dataclasses
-import heapq
 import itertools
 import math
 import threading
@@ -76,8 +75,9 @@ EXIT_MARGIN = CLEARANCE
 #: trigger met the wizard who started it, so the mob walked to, or the ones in the circle, are
 #: well inside this (:meth:`ZonePlanner.fight_cost`).
 FIGHT_REACH = 120.0
-#: How many nodes A* expands between looks at its stop event: about 10 ms of searching.
-STOP_EVERY = 4096
+#: How many nodes A* expands between looks at its stop event: about 10 ms of searching. The
+#: compiled search (``search.py``) holds the GIL only between them.
+STOP_EVERY = 32768
 #: Extra cost per unit walked on floor with under ROOM_STEPS[1] of room from walls and drops
 #: (:meth:`~bartleby.runtime.movement.zone_grid.Grid.wall_room`), and a quarter of it on floor
 #: with under ROOM_STEPS[-1]: a route keeps the most room there is, and squeezes down to
@@ -139,77 +139,22 @@ def _search(
 ) -> tuple[dict[int, int], dict[int, bool], set[int]]:
     """The search :func:`astar` and :meth:`ZonePlanner.seconds_to` share, out from *start* until
     every one of *goals* is settled or nothing is left to reach: the node each settled node was
-    best reached from, whether by a link's step, and the flat index of every goal settled. With
-    *aim*, it heads for the first goal by straight-line distance (A*); without, it spreads
-    evenly by cost (Dijkstra), so every goal it settles has its cheapest way there."""
-    layers, ny, nx = grid.levels.shape
-    plane = ny * nx
-    ok = passable.ravel().tolist()
-    z = np.nan_to_num(grid.levels).ravel().tolist()
-    mult = np.broadcast_to(cost, grid.levels.shape).ravel().tolist()
-    s = start[0] * plane + start[1] * nx + start[2]
-    remaining = {g[0] * plane + g[1] * nx + g[2] for g in goals}
-    reached: set[int] = set()
-    _, gj, gi = goals[0]
-    c = grid.cell if aim else 0.0  # what a cell of straight line to the first goal adds to a node's priority
-    steps = [(dj, di, math.hypot(dj, di) * grid.cell) for dj in (-1, 0, 1) for di in (-1, 0, 1) if dj or di]
+    best reached from (-1 for none), and whether by a link's step, each an array by flat index,
+    and the flat index of every goal settled. With *aim*, it heads for the first goal by
+    straight-line distance (A*); without, it spreads evenly by cost (Dijkstra), so every goal it
+    settles has its cheapest way there.
 
-    def standing(j: int, i: int, height: float, tol: float) -> bool:
-        return any(ok[n] and abs(z[n] - height) <= tol for n in range(j * nx + i, layers * plane, plane))
+    The loop is compiled and runs without the GIL (``search.py``, which has why), imported here
+    on the first plan so that numba costs nothing at startup. It looks at *stop* every
+    :data:`STOP_EVERY` nodes."""
+    from bartleby.runtime.movement import search  # noqa: PLC0415 - numba loads on the first plan
 
-    best = {s: 0.0}
-    came = {s: -1}
-    by_link = {s: False}  # whether the best way yet onto a node is a link's step
-    heap = [(0.0, 0.0, s)]
-    done = set()
-    while heap:
-        _, g_cost, cur = heapq.heappop(heap)
-        if cur in done:
-            continue
-        if len(done) % STOP_EVERY == 0:
-            _check(stop)
-        if cur in remaining:
-            remaining.discard(cur)
-            reached.add(cur)
-            if not remaining:
-                break
-        done.add(cur)
-        rest = cur % plane
-        cj, ci = divmod(rest, nx)
-        height = z[cur]
-        walks_on = not (taken_only and cur in taken_only and cur != s)
-        for dj, di, length in steps if walks_on else ():
-            nj, ni = cj + dj, ci + di
-            if not (0 <= nj < ny and 0 <= ni < nx):
-                continue
-            tol = max_rise * length + STEP_TOL
-            if dj and di and not (standing(cj, ni, height, tol) and standing(nj, ci, height, tol)):
-                continue  # no cutting a wall's corner
-            for nb in range(nj * nx + ni, layers * plane, plane):
-                if nb in done or not ok[nb] or abs(z[nb] - height) > tol:
-                    continue
-                ng = g_cost + length * (mult[cur] + mult[nb]) / 2
-                if ng < best.get(nb, math.inf):
-                    best[nb] = ng
-                    came[nb] = cur
-                    by_link[nb] = False
-                    heapq.heappush(heap, (ng + math.hypot(nj - gj, ni - gi) * c, ng, nb))
-        for nb, extra in portals.get(cur, ()) if portals else ():
-            if nb in done:
-                continue
-            ng = g_cost + extra
-            if ng < best.get(nb, math.inf):
-                best[nb] = ng
-                came[nb] = cur
-                by_link[nb] = True
-                nj, ni = divmod(nb % plane, nx)
-                heapq.heappush(heap, (ng + math.hypot(nj - gj, ni - gi) * c, ng, nb))
-    return came, by_link, reached
+    return search.search(
+        grid, passable, cost, start, goals, max_rise, portals, taken_only, aim, lambda: _check(stop), STOP_EVERY
+    )
 
 
-def _path(
-    came: Mapping[int, int], by_link: Mapping[int, bool], g: int, plane: int, nx: int
-) -> tuple[list[Node], frozenset[int]]:
+def _path(came: np.ndarray, by_link: np.ndarray, g: int, plane: int, nx: int) -> tuple[list[Node], frozenset[int]]:
     """The route :func:`_search` found to the node at flat index *g*, start first, and each k
     whose step from node k to node k + 1 is a link."""
     path, linked = [], []
@@ -217,8 +162,8 @@ def _path(
     while cur != -1:
         layer, rest = divmod(cur, plane)
         path.append((layer, *divmod(rest, nx)))
-        linked.append(by_link[cur])
-        cur = came[cur]
+        linked.append(bool(by_link[cur]))
+        cur = int(came[cur])
     # Gathered goal first: the k-th node gathered is reached from node len - k - 2 of the route.
     return path[::-1], frozenset(len(path) - k - 2 for k, step in enumerate(linked) if step)
 
@@ -426,7 +371,9 @@ class ZonePlanner:
     _took: dict[Gate, np.ndarray] = field(default_factory=dict, repr=False)
     # Each gate's floor (gate_floor), shared by every copy of a planner, since the grid is.
     _gate_floors: dict[tuple, tuple[int, int, np.ndarray]] = field(default_factory=dict, repr=False)
-    _exit_floors: dict[int, np.ndarray] = field(default_factory=dict, init=False, repr=False)
+    # Each exit's floor (exit_floor), shared by every copy of a planner as the gates' are: built
+    # once a zone, not again for every walk's first route.
+    _exit_floors: dict[int, np.ndarray] = field(default_factory=dict, repr=False)
     # The step costs of a walk into a fight, by the patrols it spares (fight_cost).
     _fight_costs: dict[frozenset[int], np.ndarray] = field(default_factory=dict, init=False, repr=False)
     _wall_cost: np.ndarray | None = field(default=None, init=False, repr=False)  # wall_cost(wall_room)
@@ -465,9 +412,22 @@ class ZonePlanner:
         return self._exit_floors[id(exit)]
 
     def exits_at(self, x: float, y: float, z: float | None = None) -> list[Volume]:
-        """The exits whose floor holds the spot a point snaps to."""
+        """The exits whose floor holds the spot a point snaps to: :meth:`exit_floor`'s test, made at
+        that one spot, so a check before a walk, made on the event loop, builds no mask of the
+        whole zone (74 ms an exit in Dark Water Trench, on every walk's own copy)."""
         spot = self.node(x, y, z)
-        return [] if spot is None else [e for e in self.exits if self.exit_floor(e)[spot]]
+        if spot is None:
+            return []
+        layer, j, i = spot
+        # The same arithmetic as exit_floor's, in the same order, so a spot on an edge agrees.
+        px, py = self.grid.x0 + (i + 0.5) * self.grid.cell, self.grid.y0 + (j + 0.5) * self.grid.cell
+        level = self.grid.levels[layer, j, i]
+        return [
+            e
+            for e in self.exits
+            if np.hypot(px - e.center[0], py - e.center[1]) <= e.reach + EXIT_MARGIN
+            and np.abs(level - e.center[2]) <= e.rise + EXIT_MARGIN
+        ]
 
     def outside_exits(self, x: float, y: float, z: float | None = None) -> tuple[float, float, float] | None:
         """The point itself when no exit's no-go area (:meth:`exit_floor`) holds the spot it snaps

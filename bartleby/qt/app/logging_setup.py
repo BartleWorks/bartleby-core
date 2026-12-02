@@ -57,6 +57,8 @@ CLIENT_SLOT = "client_slot"
 _NOISY_LIBRARIES = (
     "asyncio",
     "keyring",
+    # numba dumps every bytecode step of the route search's compile: 13,000 lines on a first start.
+    "numba",
     # Pillow logs every image plugin it imports and every TIFF tag it reads, on each art extraction.
     "PIL",
     "qasync",

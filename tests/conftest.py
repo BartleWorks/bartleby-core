@@ -470,6 +470,27 @@ def _fine_grained_timers():
 
 
 # ---------------------------------------------------------------------------
+# The route search's kernel
+# ---------------------------------------------------------------------------
+
+#: numba's cache for the route search's kernel (``runtime/movement/search.py``): beside pytest's
+#: own, so it outlives a run, where each test's %LocalAppData% is its own and gone after.
+os.environ.setdefault(
+    "NUMBA_CACHE_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), ".pytest_cache", "numba")
+)
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _warm_route_search():
+    """Compile the route search's kernel, or load it from the cache, before any test runs.
+    Compiling takes about 3 s holding the GIL, which would otherwise land in whichever walk
+    test plans first in a worker and upset its timing."""
+    from bartleby.runtime.movement import search  # noqa: PLC0415
+
+    search.warm()
+
+
+# ---------------------------------------------------------------------------
 
 
 # ---------------------------------------------------------------------------

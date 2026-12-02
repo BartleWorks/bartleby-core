@@ -159,6 +159,41 @@ def test_a_route_from_inside_an_exit_walks_out_of_it():
     assert planner.exits_at(2100, 1000) == planner.exits
 
 
+def test_exits_at_answers_as_the_exits_floors_do_and_builds_none_of_them():
+    """It runs on the event loop before every walk (BartleBot's walk_clients), where building a
+    floor for each exit of a big zone held the loop 74 ms an exit, so it tests the one spot."""
+    planner = _hall_with_an_exit()
+    grid = planner.grid
+    px, py, _ = grid.world(*planner.node(1000, 500))
+    planner.exits += [
+        Volume("TeleportVol_Edge", (px - (120 + EXIT_MARGIN), py, 0), radius=120),  # that spot on its edge
+        Volume("TeleportVol_Over", (2300, 1100, 0), radius=150),  # overlapping the first
+        Volume("TeleportVol_High", (3000, 1500, 400), radius=200),  # a storey above the floor
+    ]
+    layers, js, is_ = np.nonzero(planner.passable)
+    xs, ys = grid.x0 + (is_ + 0.5) * grid.cell, grid.y0 + (js + 0.5) * grid.cell
+    near_an_edge = np.zeros(len(js), bool)
+    for e in planner.exits:  # the spots a rounding could put on the wrong side, and a sample of the rest
+        near_an_edge |= np.abs(np.hypot(xs - e.center[0], ys - e.center[1]) - (e.reach + EXIT_MARGIN)) <= grid.cell
+    near_an_edge[::97] = True
+    spots = [(int(k), int(j), int(i)) for k, j, i in zip(layers[near_an_edge], js[near_an_edge], is_[near_an_edge])]
+
+    found = [planner.exits_at(*grid.world(*spot)) for spot in spots]
+
+    assert planner._exit_floors == {}
+    assert found == [[e for e in planner.exits if planner.exit_floor(e)[spot]] for spot in spots]
+    assert any(found) and not all(found)
+
+
+def test_every_copy_of_a_planner_shares_its_exits_floors():
+    """A walk's planner is a copy (ZoneMaps.planner), and its first route builds the exits'
+    floors (floor_for): once a zone, not once a walk."""
+    planner = _hall_with_an_exit()
+    built = planner.exit_floor(planner.exits[0])
+    copy = dataclasses.replace(planner, passable=planner.passable.copy(), closed=[], blocks=[], _took={})
+    assert copy.exit_floor(copy.exits[0]) is built
+
+
 def test_an_exit_closing_the_only_way_through_leaves_no_route():
     gate = Volume("Gate", (2000, 500, 0), radius=600)
     planner = _planner(mesh(floor(0, 0, 4000, 1000, 0)), volumes=[gate], teleports=frozenset({"Gate"}))
