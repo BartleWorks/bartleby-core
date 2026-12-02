@@ -248,9 +248,17 @@ class CopyValue(ThemedMixin, QWidget):
     # -- state ---------------------------------------------------------
 
     def set_value(self, display: str, copy_text: str | None = None) -> None:
-        """Show *display*, and copy *copy_text* -- which defaults to the same string."""
+        """Show *display*, and copy *copy_text* -- which defaults to the same string.
+
+        The same value again changes nothing: the client refresh sets every row ten times a
+        second while the app is idle, and rendering the glyph and restyling the row each time
+        held 13% of the event loop (Stage 1 of BartleBot #301).
+        """
+        copy_text = display if copy_text is None else copy_text
+        if display == self._value.full_text() and copy_text == self._copy_text:
+            return
         self._value.setText(display)
-        self._copy_text = display if copy_text is None else copy_text
+        self._copy_text = copy_text
         self._apply_affordance()
 
     def set_tooltip(self, tooltip: str) -> None:
