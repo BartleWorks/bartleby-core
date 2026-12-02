@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import asyncio
 import ctypes
+import dataclasses
 import os
 import subprocess
 import sys
@@ -80,6 +81,19 @@ def test_seconds_to_on_shipped_maps_is_the_python_search_s(maps, monkeypatch, zo
         compiled = planner.seconds_to(start, goals, avoid)
         assert compiled == _by_python(monkeypatch, lambda: planner.seconds_to(start, goals, avoid))  # noqa: B023
         assert any(s is not None for s in compiled)
+
+
+def test_warm_compiles_the_one_signature_every_plan_uses(maps):
+    search.warm()
+    planner = maps.planner(TRITON)  # two storeys: a cost per cell is broadcast to each
+    start, goal = _pairs(planner, 1)[0]
+    planner.route(start, goal, avoid=True)
+    planner.route(start, goal, avoid=False)
+    planner.seconds_to(start, [goal])
+    # With no room priced, the cost is per cell, and spread to each storey it is a copy, not a
+    # read-only view: the one way the arrays used to differ.
+    dataclasses.replace(planner, wall_room=None).route(start, goal)
+    assert len(search._kernel.signatures) == 1  # anything else would compile again on a walk
 
 
 def test_a_heap_that_fills_grows_and_the_route_is_unchanged(maps, monkeypatch):

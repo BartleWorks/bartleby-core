@@ -235,9 +235,11 @@ def search(
     layers, ny, nx = grid.levels.shape
     plane = ny * nx
     total = layers * plane
-    ok = np.ascontiguousarray(passable, dtype=np.bool_).ravel()
-    z = np.nan_to_num(grid.levels).astype(np.float64, copy=False).ravel()
-    mult = np.ascontiguousarray(np.broadcast_to(cost, grid.levels.shape), dtype=np.float64).ravel()
+    # Writable and in C order, always: numba compiles the kernel again for a read-only array, as
+    # a broadcast cost is, and :func:`warm` compiles only the one signature.
+    ok = np.require(passable, np.bool_, ["C", "W"]).ravel()
+    z = np.require(np.nan_to_num(grid.levels), np.float64, ["C", "W"]).ravel()
+    mult = np.require(np.broadcast_to(cost, grid.levels.shape), np.float64, ["C", "W"]).ravel()
     s = start[0] * plane + start[1] * nx + start[2]
     goal = np.zeros(total, np.uint8)
     flat_goals = {g[0] * plane + g[1] * nx + g[2] for g in goals}
