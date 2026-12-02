@@ -20,6 +20,12 @@ is free again (:meth:`Arbiter.wait_free`). A claim equal or lower waits its turn
 ``wait=False`` it raises :class:`Busy` instead. Whatever ends a lease lets go of every key it
 held. :meth:`Arbiter.revoke_all` is Stop all: every lease ends at once, with :class:`Revoked`.
 
+**Which code holds a lease** is known as well as who: inside its ``async with``, and in every
+task started there, :func:`held_here` answers the lease. :attr:`Arbiter.holder` says who holds a
+client; ``held_here`` says whether the code asking is that holder. The run trace marks each key
+and click with it (:mod:`bartleby.runtime.run_trace`): a press made while some other task holds
+the client is unleased all the same.
+
 Memory reads take no lease.
 """
 
@@ -27,11 +33,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import contextvars
 import itertools
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from enum import IntEnum
+from types import MappingProxyType
 
 from bartleby.runtime.input import ClientInput
 
@@ -85,6 +93,24 @@ class Busy(LeaseLost):
 
 def client_key(client) -> int:
     return client.window_handle
+
+
+#: The leases the running code holds, by client key: each lease adds itself for the code inside
+#: its ``async with``, and a task started there copies the context it was started in.
+_HELD: contextvars.ContextVar[Mapping[int, Lease]] = contextvars.ContextVar("arbiter_held", default=MappingProxyType({}))
+
+
+def held_here(client) -> Lease | None:
+    """The live lease the running code holds on *client*, a client or its window handle, or None.
+
+    None as well once that lease has been lost or let go: a task kept running past its lease,
+    or one the arbiter has taken the client from and that has yet to unwind, holds nothing.
+    """
+    key = client if isinstance(client, int) else client_key(client)
+    lease = _HELD.get().get(key)
+    if lease is None or not lease.active or lease.lost is not None:
+        return None
+    return lease
 
 
 @dataclass(eq=False)
@@ -239,14 +265,22 @@ class _Acquire:
     def __init__(self, arbiter: Arbiter, client, owner: Owner, wait: bool, detail: str) -> None:
         self._arbiter, self._client, self._owner, self._wait, self._detail = arbiter, client, owner, wait, detail
         self._lease: Lease | None = None
+        self._token: contextvars.Token | None = None
 
     async def __aenter__(self) -> Lease:
         self._lease = await self._arbiter._take(self._client, self._owner, self._wait, self._detail)
+        self._token = _HELD.set(MappingProxyType({**_HELD.get(), client_key(self._client): self._lease}))
         return self._lease
 
     async def __aexit__(self, exc_type, exc, tb) -> bool:
         lease = self._lease
         assert lease is not None
+        if self._token is not None:
+            # A lease let go from another context than it was taken in (an exit stack closed by
+            # some other task) leaves that context alone: its own copy ends with its task.
+            with contextlib.suppress(ValueError):
+                _HELD.reset(self._token)
+            self._token = None
         lost = lease.lost
         convert = False
         task = asyncio.current_task()

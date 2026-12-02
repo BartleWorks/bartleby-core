@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 
-from bartleby.runtime.arbiter import Arbiter, Busy, Owner, Preempted, Revoked
+from bartleby.runtime.arbiter import Arbiter, Busy, Owner, Preempted, Revoked, held_here
 from bartleby.runtime.game.key_bindings import GameAction
 from bartleby.runtime.input import InputClosed
 from bartleby.runtime.testing.sim_client import SimClient
@@ -242,3 +242,64 @@ async def test_the_same_task_cannot_take_a_client_twice(arbiter, client):
         with pytest.raises(RuntimeError):
             async with arbiter.acquire(client, Owner.HOTKEY):
                 pass
+
+
+async def test_the_code_inside_a_lease_and_the_tasks_it_starts_hold_it(arbiter, client):
+    other = SimClient()
+    assert held_here(client) is None
+    async with arbiter.acquire(client, Owner.COMBAT) as lease:
+        assert held_here(client) is lease
+        assert held_here(client.window_handle) is lease, "a window handle answers too"
+        assert held_here(other) is None, "a lease covers its own client only"
+        assert await asyncio.create_task(_held(client)) is lease
+    assert held_here(client) is None
+
+
+async def _held(client):
+    return held_here(client)
+
+
+async def test_another_task_does_not_hold_a_client_it_did_not_lease(arbiter, client):
+    """Who holds a client, and whether this code holds it, are different questions."""
+    holding, done = asyncio.Event(), asyncio.Event()
+
+    async def hold():
+        async with arbiter.acquire(client, Owner.MOVEMENT):
+            holding.set()
+            await done.wait()
+
+    task = asyncio.create_task(hold())
+    await holding.wait()
+    assert arbiter.holder(client) is not None
+    assert held_here(client) is None
+    done.set()
+    await task
+
+
+async def test_leases_on_several_clients_are_each_held_and_let_go(arbiter, client):
+    other = SimClient()
+    async with arbiter.acquire(client, Owner.HOTKEY) as first:
+        async with arbiter.acquire(other, Owner.HOTKEY) as second:
+            assert (held_here(client), held_here(other)) == (first, second)
+        assert (held_here(client), held_here(other)) == (first, None)
+
+
+async def test_a_lease_taken_away_is_no_longer_held_inside_it(arbiter, client):
+    seen = []
+    holding = asyncio.Event()
+
+    async def mover():
+        async with arbiter.acquire(client, Owner.MOVEMENT):
+            holding.set()
+            try:
+                await asyncio.sleep(10)
+            except asyncio.CancelledError:
+                seen.append(held_here(client))
+                raise
+
+    task = asyncio.create_task(mover())
+    await holding.wait()
+    async with arbiter.acquire(client, Owner.COMBAT):
+        with pytest.raises(Preempted):
+            await task
+    assert seen == [None]
