@@ -15,8 +15,20 @@ waits). A path written as BartleBot's names a module still in BartleBot.
 clicks or writes memory on a client without owning it at that moment. A Player client is
 never pressed except on the user's command. BartleBot has one arbiter for the app, which its
 run and its authoring tools share; its walks, hops, fights, dialogue watcher, relog and
-authoring tools take leases on it, and its nodes' own click steps come onto it in Stage 5 of
-BartleBot's epic #301.
+authoring tools take leases on it, and so does every press its run makes.
+
+**A press the running code makes holding no lease takes one for itself** when a product has
+installed a hold for that code (`press_leases.py`): BartleBot's run installs `Owner.HOTKEY` for
+its whole task. Core's helpers press, wait for the game and press again inside one call
+(`press_until_shown`, `click_until_gone`, `port_clients`' re-issues, a dialogue page at a time),
+so a lease around the call would be held through its waits; the lease is taken at the press
+instead, in `node_helpers.click_window`, `game_keys.press`, a `Keycode` press and
+`advance_dialog_once`. A new place that sends input on a client takes `press_lease(client)`
+around the send. A step that must read and click under one lease holds it around the step, and
+the presses inside take nothing more (`held_here`). **A dialogue page takes the press's lease
+before its lock**, the order the watcher takes them in: the other way round, a node's page and the
+watcher each hold what the other waits for. With no hold installed a press takes no lease, as in
+BartleBuddy, which presses through its leases' own `input`.
 
 **The run trace names each input's lease** (`run_trace.py`): every key, hotkey and click
 record carries the `owner` and `detail` of the lease its *sender* held on that client, from

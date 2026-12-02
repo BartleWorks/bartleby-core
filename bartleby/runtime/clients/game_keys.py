@@ -44,6 +44,7 @@ from wizwalker.memory.memory_object import DynamicMemoryObject, PropertyClass
 
 from bartleby.runtime.clients import heap_scan, static_routes
 from bartleby.runtime.game.key_bindings import ENCODING, Binding, GameAction, KeyMap, action_label
+from bartleby.runtime.press_leases import press_lease
 
 logger = logging.getLogger(__name__)
 
@@ -393,4 +394,5 @@ async def press(client, action: GameAction, seconds: float = 0) -> None:
     choice = (await key_map(client)).choose(action)
     if choice.code is None:
         raise KeyNotPressable(f"{action_label(action)} {choice.problem}")
-    await client.send_key(keycode(choice.code), seconds)
+    async with press_lease(client):
+        await client.send_key(keycode(choice.code), seconds)

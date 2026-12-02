@@ -42,6 +42,7 @@ from bartleby.runtime.paths import (
     MESSAGE_BOX_CENTER,
     MESSAGE_BOX_RIGHT,
 )
+from bartleby.runtime.press_leases import press_lease
 from bartleby.runtime.timing import (
     DIALOG_FAST_POLL_INTERVAL,
     DIALOG_PAGE_SETTLE,
@@ -92,7 +93,9 @@ async def advance_dialog_once(client, *, decline: bool = True) -> bool:
     Returns True while dialogue is open -- pressed, or a DECLINE that could not be clicked,
     which the next call tries again rather than falling back to SPACEBAR.
     """
-    async with _dialog_lock(client):
+    # The press's lease before the page's lock: the dialogue watcher takes its lease and then
+    # the lock, so a node's page taken the other way round would wait on it forever.
+    async with press_lease(client), _dialog_lock(client):
         if not await is_visible_by_path(client, ADVANCE_DIALOG_PATH):
             return False
         if decline and await is_visible_by_path(client, DECLINE_QUEST_PATH):
@@ -642,7 +645,8 @@ async def _press_action(client, action: GameAction | Keycode) -> None:
     if isinstance(action, GameAction):
         await game_keys.press(client, action, 0.1)
     else:
-        await client.send_key(action, 0.1)
+        async with press_lease(client):
+            await client.send_key(action, 0.1)
 
 
 async def click_window(client, window) -> bool:
@@ -654,10 +658,11 @@ async def click_window(client, window) -> bool:
     """
     if window is None:
         return False
-    if await window.is_control_grayed():
-        return False
-    async with client.mouse_handler:
-        await client.mouse_handler.click_window(window)
+    async with press_lease(client):
+        if await window.is_control_grayed():
+            return False
+        async with client.mouse_handler:
+            await client.mouse_handler.click_window(window)
     return True
 
 

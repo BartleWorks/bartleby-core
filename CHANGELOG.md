@@ -8,6 +8,17 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## 0.19.2
+
+### Added
+
+- **A lease for each press** (`bartleby.runtime.press_leases`): a product installs a hold with
+  `leasing_presses(hold)`, and every press made under it while the code holds no lease on that
+  client takes `hold(client)` for that press alone: `node_helpers.click_window` (so
+  `click_by_path` and every helper clicking a path), `game_keys.press`, a `Keycode` press and
+  `advance_dialog_once`. `press_lease(client)` is the same for a send of a product's own. With no
+  hold installed nothing changes. A press can now raise the hold's `LeaseLost`.
+
 ## 0.19.1
 
 ### Added
