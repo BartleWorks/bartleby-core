@@ -479,7 +479,16 @@ one GIL with the loop:
   numba wrote to `%LocalAppData%\numba\Cache`, and a start from another folder compiled again.
   BartleBot's `--self-check` fails a build whose copy lands elsewhere. `search.warm()` compiles it from
   a product's own thread at startup, before any run. numba is imported only with `search.py`,
-  on the first plan or `warm()`, so it adds nothing to an app's start.
+  on the first plan or `warm()`, so it adds nothing to an app's start. numba is one of the
+  noisy libraries `logging_setup` keeps at WARNING: at DEBUG, a first start's compile wrote
+  13,730 lines of bytecode into BartleBot's log.
+- **What a walk asks on the loop.** Before it plans, BartleBot's `walk_clients` asks
+  `exits_at` whether the goal is in an exit, on the event loop. That built every exit's floor, a
+  mask of the whole zone, again on each walk's copy of the planner: 74 ms in Dark Water Trench,
+  four walks in a row, so with the search compiled the in-game rerun still saw stalls of 0.36 to
+  0.48 s each time a bot set out for a dungeon's door. `exits_at` now makes `exit_floor`'s test
+  at the one spot, about 12 ms, nearly all of it snapping the point, and the exits' floors are
+  shared by every copy of a planner, as the gates' are, so a zone builds them once.
 
 **Checked against the probe it came from** (2026-11-24, on r814353): BartleBot's shelved
 `probe_walk_route.py` and core's planner, with exits left out, built the same grid, floor and

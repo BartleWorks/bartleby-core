@@ -371,7 +371,9 @@ class ZonePlanner:
     _took: dict[Gate, np.ndarray] = field(default_factory=dict, repr=False)
     # Each gate's floor (gate_floor), shared by every copy of a planner, since the grid is.
     _gate_floors: dict[tuple, tuple[int, int, np.ndarray]] = field(default_factory=dict, repr=False)
-    _exit_floors: dict[int, np.ndarray] = field(default_factory=dict, init=False, repr=False)
+    # Each exit's floor (exit_floor), shared by every copy of a planner as the gates' are: built
+    # once a zone, not again for every walk's first route.
+    _exit_floors: dict[int, np.ndarray] = field(default_factory=dict, repr=False)
     # The step costs of a walk into a fight, by the patrols it spares (fight_cost).
     _fight_costs: dict[frozenset[int], np.ndarray] = field(default_factory=dict, init=False, repr=False)
     _wall_cost: np.ndarray | None = field(default=None, init=False, repr=False)  # wall_cost(wall_room)
@@ -410,9 +412,22 @@ class ZonePlanner:
         return self._exit_floors[id(exit)]
 
     def exits_at(self, x: float, y: float, z: float | None = None) -> list[Volume]:
-        """The exits whose floor holds the spot a point snaps to."""
+        """The exits whose floor holds the spot a point snaps to: :meth:`exit_floor`'s test, made at
+        that one spot, so a check before a walk, made on the event loop, builds no mask of the
+        whole zone (74 ms an exit in Dark Water Trench, on every walk's own copy)."""
         spot = self.node(x, y, z)
-        return [] if spot is None else [e for e in self.exits if self.exit_floor(e)[spot]]
+        if spot is None:
+            return []
+        layer, j, i = spot
+        # The same arithmetic as exit_floor's, in the same order, so a spot on an edge agrees.
+        px, py = self.grid.x0 + (i + 0.5) * self.grid.cell, self.grid.y0 + (j + 0.5) * self.grid.cell
+        level = self.grid.levels[layer, j, i]
+        return [
+            e
+            for e in self.exits
+            if np.hypot(px - e.center[0], py - e.center[1]) <= e.reach + EXIT_MARGIN
+            and np.abs(level - e.center[2]) <= e.rise + EXIT_MARGIN
+        ]
 
     def outside_exits(self, x: float, y: float, z: float | None = None) -> tuple[float, float, float] | None:
         """The point itself when no exit's no-go area (:meth:`exit_floor`) holds the spot it snaps
