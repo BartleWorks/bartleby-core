@@ -8,6 +8,20 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **`arbiter.held_here(client)`**: the lease the running code holds on a client, by the client
+  or its window handle, or None. Each lease answers for the code inside its `async with` and
+  the tasks started there; `Arbiter.holder` still says who holds the client, whoever asks.
+- **`run_fight(hold=)`**, handed to `CombatRun`: each round, its casts or its flee, is made
+  under the caller's hold, as `CombatRun(hold=)` already did.
+- **The run trace names each input's lease.** Every `key`, `hotkey` and `click` record has
+  `owner` (the `Owner`'s name, or null for an input sent under no lease of its sender's) and
+  `detail`. Keys posted straight to a window by `launcher/auto_select._press` are now `key`
+  records too, marked `posted`. A product's trace report may count the unleased ones.
+
 ## 0.19.0
 
 ### Breaking
