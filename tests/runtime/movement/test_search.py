@@ -198,3 +198,5 @@ def test_a_packaged_app_caches_the_kernel_in_numba_s_cache_dir_though_it_has_no_
     found = search.FrozenCacheLocator.from_function(planned, source)
     assert Path(found.get_cache_path()).parent == tmp_path / "numba"
     assert (tmp_path / "numba").is_dir()
+    monkeypatch.chdir(tmp_path)  # started from another folder: the same cache
+    assert search.FrozenCacheLocator.from_function(planned, source).get_cache_path() == found.get_cache_path()

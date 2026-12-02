@@ -51,11 +51,16 @@ class FrozenCacheLocator(UserWideCacheLocator):
     the cache to the exe since there is no source file to read, saving into
     ``numba.config.CACHE_DIR`` rather than numba's folder in %LocalAppData%. numba's locator
     for ``CACHE_DIR`` needs the source file, which a build leaves out, so without this a
-    packaged app wrote outside the vendor's folder. Not used from a checkout."""
+    packaged app wrote outside the vendor's folder. Not used from a checkout.
+
+    A build's code names its file by a path relative to nothing, which numba makes absolute
+    against the working folder, so a start from another folder (a shortcut, a file opened from
+    Explorer) found no cache and compiled again. The folder is the exe's instead."""
 
     def __init__(self, py_func, py_file) -> None:
         super().__init__(py_func, py_file)
-        self._cache_path = os.path.join(numba.config.CACHE_DIR, self.get_suitable_cache_subpath(py_file))
+        beside_exe = os.path.join(os.path.dirname(sys.executable), py_file)
+        self._cache_path = os.path.join(numba.config.CACHE_DIR, self.get_suitable_cache_subpath(beside_exe))
 
     @classmethod
     def from_function(cls, py_func, py_file):
