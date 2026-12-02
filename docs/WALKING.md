@@ -332,7 +332,8 @@ checked.
   gate without trying them one by one (Dragonspyre's Arena, eight stones listed closed: half a
   minute became one plan).
 - **A plan can be stopped.** `astar`, `route()` and `no_route()` take a `stop` event, looked at
-  every `STOP_EVERY` nodes, and raise `PlanStopped` once it is set. The walker plans through
+  every `STOP_EVERY` nodes, between the compiled search's chunks, and raise `PlanStopped` once
+  it is set. The walker plans through
   `walk.plan_in_thread`, which sets it when the walk is cancelled: a thread cannot be, and a
   run stopped mid-plan once left its search holding the GIL, and the event loop with it, for
   half a minute after.
@@ -432,6 +433,49 @@ its own route only, so it is planned alone, with `route`. `astar` and `seconds_t
 search loop (`_search`), so they cannot drift apart; a straightened route's length agrees with
 `seconds_to`'s within a cell. Like a route with none, a goal that has no route makes the search
 reach every cell it can, which takes seconds in a big zone.
+
+### Where planning runs
+
+Every plan runs in a worker thread (*Planning never runs on the event loop*, under *Walking a
+route*). That alone did not keep the loop free. **The search runs compiled, without the GIL**
+(`search.py`, since 0.19.0, for BartleBot's #366), because a worker thread in Python shares the
+one GIL with the loop:
+
+- **Why a planning thread held the loop.** The search was a Python loop, holding the GIL for
+  all but the 5 ms switches. The loop gives the GIL up for every memory read, a ctypes call,
+  and waits for it back after each: about 2,100 reads a second with four clients. So each read
+  waited out a worker's turn. BartleBot's Stage 1 of epic #301 measured a four-client run
+  stalling the loop 74 times in ten minutes, 22 s in all, the longest 1.06 s, every one while
+  walks or Collect Wisps were planning. With the same heartbeat, four plans at once in the
+  Outback stalled it for 1.41 s.
+- **What runs compiled.** `_search`, A* and Dijkstra both, which was 96% of a long route's
+  time: a numba kernel with `nogil=True`. It takes the floor, heights, costs and links as flat
+  arrays (the links as compressed rows), so nothing is turned into Python lists, and runs in
+  chunks of `STOP_EVERY` (32,768) nodes, about 10 ms each, so a plan looks at its stop event as
+  often as before. Its heap starts at a 64th of the floor spots and doubles when full; the longest
+  plan in the Outback held under a 200th.
+- **The same routes.** Each heap entry compares as the old `(priority, cost, node)` tuple did,
+  with the same steps and costs in the same float arithmetic, so the pops come out in the same
+  order. The one change is the straight line to the goal: the square root of a whole number of
+  cells squared, where the loop called `math.hypot`. `tests/runtime/movement/python_search.py`
+  keeps the old loop, and the routes on Triton Avenue and Olde Town are node for node the same:
+  avoiding, shortest, into a fight, through a link, and `seconds_to`.
+- **What stays in Python.** Snapping points to the floor, the exits' and links' floor, and
+  straightening. All of it is whole-array numpy, which gives up the GIL, or short. Loading a
+  saved copy and building a zone's (`zone_maps`) are the same: four saved copies loaded at
+  once held the loop at most 23 ms, and building the Outback's, 19.8 s, at most 35 ms.
+- **The numbers** (2026-12-02, on the shipped maps, with the loop making 20 GIL-releasing calls
+  each 10 ms beat, as its reads do). Four plans at once in the Outback: the longest stall went
+  from 1,413 ms to 26 ms. A long route: the Outback 4.8 s to 0.4 to 0.6 s, Triton Avenue 1.5 s
+  to 0.4 s, Olde Town 0.2 s to 0.04 s. `seconds_to` to six goals in the Outback: 18 s to 1.6
+  s. Most of what a Triton Avenue route still takes is the links' floor, worked out again for
+  each plan. `test_four_walks_planned_at_once_never_stall_the_event_loop_over_100_ms` holds it,
+  and it failed at 806 ms on the old loop.
+- **Compiling.** numba compiles the kernel on its first call, about 3 s with the GIL held, and
+  saves it under `%LocalAppData%/Bartleby/cache/numba` (or `NUMBA_CACHE_DIR`, which the suites
+  point beside `.pytest_cache`), where the next start loads it. `search.warm()` compiles it from
+  a product's own thread at startup, before any run. numba is imported only with `search.py`,
+  on the first plan or `warm()`, so it adds nothing to an app's start.
 
 **Checked against the probe it came from** (2026-11-24, on r814353): BartleBot's shelved
 `probe_walk_route.py` and core's planner, with exits left out, built the same grid, floor and
@@ -549,10 +593,11 @@ walks on it, on a planner built from the wad.
   through `walk.own_speed(client)` (since 0.15.7, for a caller costing a route before a walk),
   and never writes it, nor a position; a guard test reads the module for either. On the +40%
   mount: 840 expected, 838 measured.
-- **Planning never runs on the event loop.** A long route takes about 5 s to plan in the Outback,
-  1 to 1.5 s in Triton Avenue and 0.2 s in Olde Town (on the shipped maps, 2026-11-25), so every
-  plan, replan and detour runs in a worker thread, with forward and backward let go meanwhile: a
-  wizard backing off from a mob would otherwise back on for the seconds a detour takes to plan.
+- **Planning never runs on the event loop.** A long route took about 5 s to plan in the Outback,
+  1 to 1.5 s in Triton Avenue and 0.2 s in Olde Town (on the shipped maps, 2026-11-25), and
+  still takes 0.4 to 0.6 s, 0.4 s and 0.04 s compiled (*Where planning runs*), so every plan,
+  replan and detour runs in a worker thread, with forward and backward let go meanwhile: a
+  wizard backing off from a mob would otherwise back on for the time a detour takes to plan.
 - **Following** a leg: hold forward, re-aim at the next waypoint each 50 ms tick, pass a
   waypoint within 80 units or once past it along its leg, stop within 50 of the goal.
 - **Resets and jumps.** A move faster than 1,600 units a second (or twice the speed expected)

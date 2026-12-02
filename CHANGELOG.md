@@ -8,6 +8,27 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Breaking
+
+- **numba is a dependency of the `runtime` extra** (numba and llvmlite, about 140 MB
+  installed). A packaged product bundles both, and its self-check should run
+  `bartleby.runtime.movement.search.warm()`, which compiles the route search, or loads it from
+  numba's cache, so a build missing either fails there rather than on a user's first walk.
+  numba saves the compiled search under `%LocalAppData%/Bartleby/cache/numba`, or wherever
+  `NUMBA_CACHE_DIR` points.
+
+### Changed
+
+- **The route search runs compiled, without the GIL** (`runtime/movement/search.py`). A plan in
+  a worker thread held the GIL for seconds, and the event loop waited for it after every memory
+  read: four walks planning at once stalled BartleBot's loop for up to a second. Now the longest
+  stall measured is 26 ms, and a long route plans about ten times faster. The routes are node for
+  node the same. A product should call `search.warm()` from a thread of its own at startup,
+  since compiling takes about 3 s with the GIL held, once per machine. `docs/WALKING.md`, *Where
+  planning runs*.
+
 ## 0.18.5
 
 ### Added
