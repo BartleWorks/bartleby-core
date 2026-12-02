@@ -28,6 +28,11 @@ can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
   node the same. A product should call `search.warm()` from a thread of its own at startup,
   since compiling takes about 3 s with the GIL held, once per machine. `docs/WALKING.md`, *Where
   planning runs*.
+- **`ZonePlanner.exits_at` tests the one spot** instead of building every exit's floor, which
+  took 74 ms an exit in Dark Water Trench on each walk's copy of the planner, on the event loop
+  in BartleBot's walks. The answer is the same. The exits' floors are shared by every copy of a
+  planner, as the gates' are.
+- **numba's logging is kept at WARNING** by `configure_logging`, with the other noisy libraries.
 
 ## 0.18.5
 

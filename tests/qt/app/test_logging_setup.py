@@ -429,7 +429,7 @@ class _Settings:
 def configured(tmp_path, sample_product):
     """Run configure_logging for the sample product into *tmp_path*, and take its handlers back off after."""
     root = logging.getLogger()
-    quieted = [logging.getLogger(name) for name in ("wizwalker", "PIL")]
+    quieted = [logging.getLogger(name) for name in ("wizwalker", "PIL", "numba")]
     saved = (list(root.handlers), root.level, [logger.level for logger in quieted])
 
     def configure(settings=None, **kwargs):
@@ -475,6 +475,15 @@ def test_the_session_header_names_the_product_its_version_and_build_and_pillow_s
     for lib in logging_setup.HEADER_LIBRARIES:
         assert f"{lib}=={importlib.metadata.version(lib)}" in text
     assert "DdsImagePlugin" not in text
+
+
+def test_numba_compiling_the_route_search_adds_nothing_to_the_log(tmp_path, configured):
+    """A first start compiles core's route search, and numba logs its every bytecode step at DEBUG:
+    13,730 lines in one BartleBot session's file."""
+    configured()
+    logging.getLogger("numba.core.byteflow").debug("bytecode dump:")
+
+    assert "bytecode dump" not in _session_text(tmp_path)
 
 
 def test_settings_given_as_a_function_are_read_once_the_session_file_is_open(tmp_path, configured):
