@@ -21,6 +21,8 @@ runtime = [
     "pymem>=1.13",
     # A zone's grid, its patrol costs and straightening a route are array work (runtime/movement/route.py).
     "numpy>=2.0",
+    # The route search's inner loop, compiled to run without the GIL (runtime/movement/search.py).
+    "numba>=0.68",
 ]
 # Theming and the widgets the products share.
 qt = [
