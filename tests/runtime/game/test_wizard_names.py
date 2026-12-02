@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from wizwalker.errors import HookNotReady, MemoryInvalidated, MemoryReadError
 
+import bartleby.runtime.actions.node_helpers as nh
 import bartleby.runtime.game.wizard_names as wn
 from tests.conftest import FakeClient
 
@@ -17,6 +18,17 @@ def _clear_cache():
     wn.clear_cache()
     yield
     wn.clear_cache()
+
+
+@pytest.fixture(autouse=True)
+def _character_page(monkeypatch):
+    """The character page, a page of the spellbook: C toggles it, so it shows after an odd number of presses."""
+
+    async def page_open(client) -> bool:
+        return client.send_key.await_count % 2 == 1
+
+    monkeypatch.setattr(nh, "is_spellbook_open", page_open)
+    monkeypatch.setattr(nh, "POLL_INTERVAL", 0.005)
 
 
 def _title_window(text: str | None) -> MagicMock:
@@ -91,7 +103,7 @@ async def test_detect_closes_the_page_even_when_reading_fails():
     """Leaving the character page open would obscure the HUD for every later node."""
     client = _client_without_page()
 
-    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0):
+    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0.01):
         assert await wn.detect_wizard_name(client) is None
 
     assert client.send_key.await_count == 2
@@ -100,14 +112,14 @@ async def test_detect_closes_the_page_even_when_reading_fails():
 async def test_detect_returns_none_when_the_page_never_appears():
     client = _client_without_page()
 
-    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0):
+    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0.01):
         assert await wn.detect_wizard_name(client) is None
 
 
 async def test_detect_returns_none_on_empty_title():
     client = _client_with_title("")
 
-    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0):
+    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0.01):
         assert await wn.detect_wizard_name(client) is None
 
 
@@ -116,6 +128,73 @@ async def test_detect_never_raises_on_a_broken_client():
     client.send_key = AsyncMock(side_effect=RuntimeError("client is gone"))
 
     assert await wn.detect_wizard_name(client) is None
+
+
+class _DroppingPage:
+    """The character page behind C, losing the first `dropped` presses; `open_` is where it starts."""
+
+    def __init__(self, *, dropped: int = 0, open_: bool = False):
+        self.dropped, self.open = dropped, open_
+        self.presses = 0
+
+    async def send_key(self, _key, _seconds=0) -> None:
+        self.presses += 1
+        if self.dropped:
+            self.dropped -= 1
+        else:
+            self.open = not self.open
+
+    async def page_open(self, _client) -> bool:
+        return self.open
+
+
+def _client_on(page: _DroppingPage, monkeypatch, title: str | None = "Wolf Deathblade") -> FakeClient:
+    client = _client_with_title(title)
+    client.send_key = AsyncMock(side_effect=page.send_key)
+    monkeypatch.setattr(nh, "is_spellbook_open", page.page_open)
+    monkeypatch.setattr(wn, "CHARACTER_PAGE_SETTLE", 0)
+    monkeypatch.setattr(wn, "RESEND_INTERVAL", 0.02)
+    return client
+
+
+async def test_detect_presses_a_dropped_open_again(monkeypatch):
+    page = _DroppingPage(dropped=1)
+    client = _client_on(page, monkeypatch)
+
+    assert await wn.detect_wizard_name(client) == "Wolf Deathblade"
+    assert page.presses == 3, "the dropped open, the open, the close"
+    assert page.open is False
+
+
+async def test_a_page_that_never_opened_is_not_pressed_open_by_the_close(monkeypatch):
+    """C is a toggle: the unconditional close press once opened a page whose open was dropped, over the HUD."""
+    page = _DroppingPage(dropped=1)
+    client = _client_on(page, monkeypatch)
+    # One open press in the whole wait, and it is dropped.
+    monkeypatch.setattr(wn, "TRIGGER_TIMEOUT", 0.01)
+
+    assert await wn.detect_wizard_name(client) is None
+    assert page.presses == 1
+    assert page.open is False
+
+
+async def test_a_spellbook_open_on_another_page_is_closed_first(monkeypatch):
+    """What C does on another spellbook page was never established, so the book is shut first."""
+    page = _DroppingPage(open_=True)
+    client = _client_on(page, monkeypatch)
+    closed: list = []
+
+    async def close_spellbook(c) -> bool:
+        closed.append(c)
+        page.open = False
+        return True
+
+    monkeypatch.setattr(nh, "close_spellbook", close_spellbook)
+
+    assert await wn.detect_wizard_name(client) == "Wolf Deathblade"
+    assert closed == [client]
+    assert page.presses == 2
+    assert page.open is False
 
 
 # ---------------------------------------------------------------------------
@@ -140,7 +219,7 @@ async def test_resolve_names_keeps_positional_alignment_with_unknowns():
     known = _client_with_title("Wolf Deathblade")
     unknown = _client_without_page()
 
-    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0):
+    with patch.object(wn, "CHARACTER_PAGE_SETTLE", 0), patch.object(wn, "TRIGGER_TIMEOUT", 0.01):
         names = await wn.resolve_names([known, unknown])
 
     assert names == ["Wolf Deathblade", None]

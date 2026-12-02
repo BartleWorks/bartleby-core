@@ -118,6 +118,7 @@ from bartleby.runtime.timing import (
     GROUP_UI_SETTLE,
     GROUP_VERIFY_TIMEOUT,
     POLL_INTERVAL,
+    RESEND_INTERVAL,
     TRIGGER_TIMEOUT,
     jitter,
 )
@@ -240,24 +241,27 @@ async def _open_social_window(client, ready=None, ready_timeout: float = 0.0, fo
     """Open the social window on the Group tab. Returns True if it is showing.
 
     The HUD button toggles the window, so it is only clicked when the window is not
-    already visible — clicking unconditionally would close one that was already open.
+    already visible — clicking unconditionally would close one that was already open. It is
+    clicked again, RESEND_INTERVAL apart, while the window still reads closed, since the game
+    drops a click now and then (node_helpers.click_until_shown).
 
     The button is used in preference to the Ctrl+A shortcut because WizWalker's
     send_hotkey does not reliably deliver the modifier: the game receives a bare "A" and
     the character strafes instead.
 
-    The tab is clicked unconditionally, because which tab is showing cannot be read:
-    GroupPageNumber reads visible=True on every tab, and tools/probe_group_tab.py then swept
-    all of them without finding any property that separates Group from the rest (see
-    paths.py). Do not skip the click on the strength of some indicator without a fresh
-    probe run.
+    Which tab is showing cannot be read: GroupPageNumber reads visible=True on every tab,
+    and tools/probe_group_tab.py then swept all of them without finding any property that
+    separates Group from the rest (see paths.py). Do not skip the click on the strength of
+    some indicator without a fresh probe run.
 
     What CAN be read is whether the Group page has loaded, and that is what the click is
     followed by (_group_tab_loaded). The page is blank each time the window opens and fills
     in only once the Group tab has been selected; the game clears it again when the window
     closes. So on a window this function opened, "loaded" is proof the tab click landed,
     grouped or not — which is what replaced the fixed GROUP_UI_SETTLE that used to follow
-    every click.
+    every click. A survey clicks the tab until the page loads, GROUP_UI_SETTLE apart, since
+    the game drops a click now and then and the tab changes nothing when clicked again; a
+    page already loaded is read from whichever tab shows, with no click.
 
     The one case that proof does not cover is a window that was already open with the page
     loaded from earlier: the page then reads loaded before the click is processed, and stays
@@ -283,34 +287,35 @@ async def _open_social_window(client, ready=None, ready_timeout: float = 0.0, fo
             logger.debug("Friends list is covering the social button; closing it first")
             await node_helpers.close_friends_list(client)
 
-        await node_helpers.click_by_path(client, SOCIAL_BUTTON_PATH)
-        opened = await node_helpers.poll_until(
+        # No Safety Delay is at hand here, so the clicks are RESEND_INTERVAL apart.
+        if not await node_helpers.click_until_shown(
+            client,
+            SOCIAL_BUTTON_PATH,
             lambda: node_helpers.is_visible_by_path(client, SOCIAL_WINDOW_PATH),
+            interval=RESEND_INTERVAL,
             timeout=TRIGGER_TIMEOUT,
-            poll_interval=POLL_INTERVAL,
-        )
-        if not opened:
+        ):
             return False
 
     loaded_before_click = await _group_tab_loaded(client)
-    await node_helpers.click_by_path(client, SOCIAL_GROUP_TAB_PATH)
     if ready is not None:
+        await node_helpers.click_by_path(client, SOCIAL_GROUP_TAB_PATH)
         await node_helpers.poll_until(ready, timeout=ready_timeout, poll_interval=POLL_INTERVAL)
     elif for_input and loaded_before_click:
+        await node_helpers.click_by_path(client, SOCIAL_GROUP_TAB_PATH)
         await asyncio.sleep(jitter(GROUP_UI_SETTLE))
-    elif not await node_helpers.poll_until(
+    elif not await node_helpers.click_until_shown(
+        client,
+        SOCIAL_GROUP_TAB_PATH,
         lambda: _group_tab_loaded(client),
+        interval=GROUP_UI_SETTLE,
         timeout=GROUP_TAB_LOAD_TIMEOUT,
-        poll_interval=POLL_INTERVAL,
     ):
         # Carry on and read anyway, as the fixed settle did: the HUD and the Leave Group
-        # button may still answer, and an empty roster already reads as "cannot tell". But
-        # say so, because a page that never loads is most likely a game update having moved
-        # the roster path.
-        logger.warning(
-            "Group tab did not load within %.0fs — reading it anyway (see tools/probe_group_roster.py)",
-            GROUP_TAB_LOAD_TIMEOUT,
-        )
+        # button may still answer, and an empty roster already reads as "cannot tell". The
+        # helper has warned; a page that never loads is most likely a game update having
+        # moved the roster path.
+        logger.debug("Group tab did not load; reading it anyway (see tools/probe_group_roster.py)")
     return True
 
 
@@ -523,15 +528,9 @@ async def read_leads(client) -> bool | None:
         logger.debug("Could not read the group menu", exc_info=True)
         return None
     try:
-        if opened:
-            # The menu button is a toggle, so it is clicked only while the menu reads closed.
-            if not await node_helpers.click_by_path(client, GROUP_HUD_BUTTON_PATH):
-                return None
-            if not await node_helpers.poll_until(
-                lambda: _group_menu_open(client), timeout=TRIGGER_TIMEOUT, poll_interval=POLL_INTERVAL
-            ):
-                logger.debug("The group menu did not open to read who leads")
-                return None
+        if opened and not await _open_group_menu(client):
+            logger.debug("The group menu did not open to read who leads")
+            return None
         return (await _read_hud(client, leader=True)).leads
     except Exception:
         logger.debug("Could not read the group menu", exc_info=True)
@@ -1139,6 +1138,7 @@ async def leave_group(client) -> bool:
 
     The leave is confirmed by the HUD's group button hiding (_left_the_group), not by the
     Leave Group button, which is inside the social window and is read only while it shows.
+    Leave Group is clicked again until it hides, since the game drops a click now and then.
 
     The client leaves the group record first, whether or not the leave works: a leader takes
     the record with it, since the game hands the lead to someone else.
@@ -1153,18 +1153,16 @@ async def leave_group(client) -> bool:
         if not await node_helpers.is_visible_by_path(client, LEAVE_GROUP_BUTTON_PATH):
             return True
 
-        clicked = await node_helpers.click_by_path(client, LEAVE_GROUP_BUTTON_PATH)
-        # Leaving is a server round-trip, so membership does not change on the click.
-        left = await node_helpers.poll_until(
+        # Leaving is a server round-trip, so membership does not change on the click. It is
+        # clicked again while the client still reads grouped, RESEND_INTERVAL apart since no
+        # Safety Delay is at hand, so a slow leave is seen before another click goes out.
+        return await node_helpers.click_until_shown(
+            client,
+            LEAVE_GROUP_BUTTON_PATH,
             lambda: _left_the_group(client),
+            interval=RESEND_INTERVAL,
             timeout=GROUP_VERIFY_TIMEOUT,
-            poll_interval=POLL_INTERVAL,
         )
-        if not left:
-            logger.debug(
-                "Still grouped %.0fs after the Leave Group click (click sent: %s)", GROUP_VERIFY_TIMEOUT, clicked
-            )
-        return left
     except Exception:
         logger.warning("Failed to leave the group", exc_info=True)
         return False
@@ -1953,10 +1951,19 @@ async def teleport_to_group_member(client, name: str) -> None:
     if not rows or not await node_helpers.click_window(client, rows[0]):
         await close_social_window(client)
         raise ValueError(f"group roster line {line} could not be clicked")
-    if not await node_helpers.poll_until(
-        lambda: node_helpers.is_visible_by_path(client, FRIENDLY_PLAYER_MENU_PATH),
-        timeout=TRIGGER_TIMEOUT,
-        poll_interval=POLL_INTERVAL,
+
+    async def menu_open() -> bool:
+        return await node_helpers.is_visible_by_path(client, FRIENDLY_PLAYER_MENU_PATH)
+
+    # The first click goes out whatever the menu reads, since one left open by an earlier port
+    # may be another member's. Then the line is clicked again while the menu still reads
+    # closed, since the game drops a click now and then: RESEND_INTERVAL apart, no Safety
+    # Delay being at hand, so a slow menu is seen before another click goes out.
+    if not (
+        await node_helpers.poll_until(menu_open, timeout=RESEND_INTERVAL, poll_interval=POLL_INTERVAL)
+        or await node_helpers.click_until_shown(
+            client, group_member_name_path(line), menu_open, interval=RESEND_INTERVAL, timeout=TRIGGER_TIMEOUT
+        )
     ):
         await close_social_window(client)
         raise ValueError("the player menu did not open")
@@ -1984,6 +1991,23 @@ async def port_to_group_member(clients_to_move: list, name: str, **kwargs) -> no
 async def _group_menu_open(client) -> bool:
     """Whether the HUD's group menu is open on this client, by its teleport button's own flag."""
     return await node_helpers.is_visible_by_path(client, GROUP_TELEPORT_BUTTON_PATH)
+
+
+async def _open_group_menu(client) -> bool:
+    """Click the HUD's group menu button until the menu shows. True once it does.
+
+    The button is a toggle, so it is clicked only while the menu reads closed, and again while
+    it still does, RESEND_INTERVAL apart since no Safety Delay is at hand
+    (node_helpers.click_until_shown). Neither click summons anyone: only the teleport button
+    inside the menu does that, on a leader.
+    """
+    return await node_helpers.click_until_shown(
+        client,
+        GROUP_HUD_BUTTON_PATH,
+        lambda: _group_menu_open(client),
+        interval=RESEND_INTERVAL,
+        timeout=TRIGGER_TIMEOUT,
+    )
 
 
 async def _require_member(client) -> None:
@@ -2038,14 +2062,8 @@ async def teleport_to_leader(client) -> None:
         raise ValueError("the HUD does not show this client in a group")
     opened = not await _group_menu_open(client)
     try:
-        if opened:
-            # The menu button is a toggle, so it is clicked only while the menu reads closed.
-            if not await node_helpers.click_by_path(client, GROUP_HUD_BUTTON_PATH):
-                raise ValueError("the group menu button could not be clicked")
-            if not await node_helpers.poll_until(
-                lambda: _group_menu_open(client), timeout=TRIGGER_TIMEOUT, poll_interval=POLL_INTERVAL
-            ):
-                raise ValueError("the group menu did not open")
+        if opened and not await _open_group_menu(client):
+            raise ValueError("the group menu did not open")
         await _require_member(client)
     except BaseException:
         if opened:

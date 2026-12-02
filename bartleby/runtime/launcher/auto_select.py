@@ -553,16 +553,12 @@ async def clean_up_after_auto_select(client, *, remember_realm: bool = False) ->
             if not await is_enabled_by_path(client, CROWNS_SHOP_PATH):
                 break
             await _esc()
-            if not await poll_until(
-                lambda: is_enabled_by_path(client, BACKPACK_CLOSE_BUTTON_PATH),
-                timeout=TRIGGER_TIMEOUT,
-            ):
+            if not await poll_until(_settings_open, timeout=TRIGGER_TIMEOUT):
                 continue
             await click_by_path(client, BACKPACK_CLOSE_BUTTON_PATH)
-            await poll_until(
-                lambda: not is_enabled_by_path(client, BACKPACK_CLOSE_BUTTON_PATH),
-                timeout=TRIGGER_TIMEOUT,
-            )
+            # An async predicate: a lambda negating the coroutine read as False, and awaiting
+            # False raised, failing the whole cleanup.
+            await poll_until(_settings_closed, timeout=TRIGGER_TIMEOUT)
     except Exception:
         logger.warning("Auto-select: post-login cleanup failed", exc_info=True)
 

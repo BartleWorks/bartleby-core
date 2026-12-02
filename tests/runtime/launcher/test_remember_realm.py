@@ -9,26 +9,36 @@ with the window up.
 import contextlib
 from unittest.mock import AsyncMock, MagicMock, patch
 
+import bartleby.runtime.actions.node_helpers as nh
 from bartleby.runtime.launcher import auto_select, remember_realm
 from bartleby.runtime.paths import (
     BACKPACK_CLOSE_BUTTON_PATH,
     REMEMBER_REALM_TOGGLE_PATH,
     REMEMBER_REALM_VALUE_PATH,
+    SETTINGS_MORE_GAMEPLAY_TAB_PATH,
     SETTINGS_OK_BUTTON_PATH,
 )
 
 
 class _OptionsPage:
-    """The Remember Realm option as the page shows it, in some locale."""
+    """The Remember Realm option as the page shows it, in some locale.
 
-    def __init__(self, value: str, *, toggles_to: str = "Yes"):
+    The option shows once a click on its tab lands; the first `tab_drops` are lost.
+    """
+
+    def __init__(self, value: str, *, toggles_to: str = "Yes", tab_drops: int = 0):
         self.value = value
         self.toggles_to = toggles_to
+        self.tab_drops = tab_drops
+        self.on_tab = False
         self.spellbook_open = True
         self.clicked: list[list[str]] = []
 
     async def text(self, _client, path):
         return self.value if path == REMEMBER_REALM_VALUE_PATH else ""
+
+    async def visible(self, _client, path):
+        return self.on_tab if path == REMEMBER_REALM_VALUE_PATH else True
 
     async def enabled(self, _client, path):
         if path == BACKPACK_CLOSE_BUTTON_PATH:
@@ -37,7 +47,12 @@ class _OptionsPage:
 
     async def click(self, _client, path):
         self.clicked.append(path)
-        if path == REMEMBER_REALM_TOGGLE_PATH:
+        if path == SETTINGS_MORE_GAMEPLAY_TAB_PATH:
+            if self.tab_drops:
+                self.tab_drops -= 1
+            else:
+                self.on_tab = True
+        elif path == REMEMBER_REALM_TOGGLE_PATH:
             self.value = self.toggles_to
         elif path in (SETTINGS_OK_BUTTON_PATH, BACKPACK_CLOSE_BUTTON_PATH):
             self.spellbook_open = False
@@ -51,9 +66,13 @@ def _faked(page: _OptionsPage):
         for p in (
             patch.object(remember_realm, "POLL_INTERVAL", 0),
             patch.object(remember_realm, "TRIGGER_TIMEOUT", 0.05),
-            patch.object(remember_realm, "is_visible_by_path", AsyncMock(return_value=True)),
+            patch.object(remember_realm, "RESEND_INTERVAL", 0.01),
+            patch.object(nh, "POLL_INTERVAL", 0.005),
+            patch.object(remember_realm, "is_visible_by_path", AsyncMock(side_effect=page.visible)),
             patch.object(remember_realm, "get_text_by_path", AsyncMock(side_effect=page.text)),
+            # Its own, and the one click_until_shown sends through.
             patch.object(remember_realm, "click_by_path", AsyncMock(side_effect=page.click)),
+            patch.object(nh, "click_by_path", AsyncMock(side_effect=page.click)),
         ):
             stack.enter_context(p)
         yield
@@ -108,6 +127,37 @@ async def test_a_toggle_that_does_not_take_reports_false():
 
     assert result is False
     assert SETTINGS_OK_BUTTON_PATH not in page.clicked
+
+
+async def test_the_tab_is_clicked_once_even_when_the_option_reads_visible():
+    """A control on a page not showing can still read visible, so the tab is not skipped on its say-so."""
+    page = _OptionsPage("Yes")
+    page.on_tab = True
+    with _faked(page):
+        result = await remember_realm.turn_on_remember_realm(MagicMock())
+
+    assert result is True
+    assert page.clicked.count(SETTINGS_MORE_GAMEPLAY_TAB_PATH) == 1
+
+
+async def test_a_dropped_tab_click_is_sent_again():
+    """A click sent while the settings window is still opening can be dropped."""
+    page = _OptionsPage("No", tab_drops=1)
+    with _faked(page), patch.object(remember_realm, "TRIGGER_TIMEOUT", 1.0):
+        result = await remember_realm.turn_on_remember_realm(MagicMock())
+
+    assert result is True
+    assert page.clicked.count(SETTINGS_MORE_GAMEPLAY_TAB_PATH) == 2
+    assert REMEMBER_REALM_TOGGLE_PATH in page.clicked
+
+
+async def test_a_tab_that_never_shows_the_option_leaves_it_alone():
+    page = _OptionsPage("No", tab_drops=10**6)
+    with _faked(page):
+        result = await remember_realm.turn_on_remember_realm(MagicMock())
+
+    assert result is None
+    assert REMEMBER_REALM_TOGGLE_PATH not in page.clicked
 
 
 async def test_never_raises():

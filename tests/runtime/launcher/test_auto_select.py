@@ -9,6 +9,7 @@ again once Play is taken.
 """
 
 import asyncio
+import logging
 import time
 from contextlib import asynccontextmanager, contextmanager
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -30,7 +31,7 @@ from bartleby.runtime.launcher.auto_select import (
 )
 from bartleby.runtime.launcher.launch_profile import launch_account
 from bartleby.runtime.launcher.login_gate import gate
-from bartleby.runtime.paths import CHAR_SELECT_PATH
+from bartleby.runtime.paths import BACKPACK_CLOSE_BUTTON_PATH, CHAR_SELECT_PATH, CROWNS_SHOP_PATH
 
 TITLE = "[Alpha] Wizard101"
 
@@ -601,6 +602,46 @@ async def test_cleanup_dismisses_the_crowns_shop(keys, fast):
     ):
         await auto_select.clean_up_after_auto_select(client)
     click.assert_awaited()
+
+
+async def test_cleanup_waits_for_the_settings_window_the_crowns_shop_leaves_to_close(keys, fast, caplog):
+    """The waits run for real here: the close wait once negated a coroutine, and awaiting the
+    False it made raised, failing the whole cleanup as "post-login cleanup failed"."""
+    client = MagicMock(window_handle=999)
+    screen = {"settings": False, "shop": True}
+    escs: list[int] = []
+
+    def on_key(vk: int) -> None:
+        if vk != auto_select._VK_ESCAPE:
+            return
+        escs.append(vk)
+        # The first two open and close settings; with those done, ESC on the shop shuts it
+        # and leaves settings up behind it.
+        if screen["settings"]:
+            screen["settings"] = False
+        elif screen["shop"] and len(escs) > 2:
+            screen["shop"], screen["settings"] = False, True
+        else:
+            screen["settings"] = True
+
+    async def enabled(_client, path) -> bool:
+        return screen["shop"] if path == CROWNS_SHOP_PATH else screen["settings"]
+
+    async def click(_client, path) -> bool:
+        if path == BACKPACK_CLOSE_BUTTON_PATH:
+            screen["settings"] = False
+        return True
+
+    keys.on_key = on_key
+    with (
+        patch.object(auto_select, "is_enabled_by_path", enabled),
+        patch.object(auto_select, "click_by_path", AsyncMock(side_effect=click)),
+        caplog.at_level(logging.WARNING, logger=auto_select.__name__),
+    ):
+        await auto_select.clean_up_after_auto_select(client)
+
+    assert "cleanup failed" not in caplog.text
+    assert screen == {"settings": False, "shop": False}
 
 
 async def test_cleanup_never_raises(keys, fast):

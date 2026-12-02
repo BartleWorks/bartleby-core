@@ -51,6 +51,7 @@ from bartleby.runtime.timing import (
     FRIEND_TELEPORT_CONFIRM_TIMEOUT,
     POLL_INTERVAL,
     PORT_QUIET_GRACE,
+    RESEND_INTERVAL,
     TRIGGER_TIMEOUT,
     WINDOW_CLOSE_CONFIRM_INTERVAL,
     WINDOW_CLOSE_RETRY_INTERVAL,
@@ -522,6 +523,128 @@ async def click_until_gone(
     return not still_open
 
 
+async def _send_until_shown(client, send, what: str, is_shown, *, interval: float, timeout: float, may_send=None):
+    """Call `send` until `is_shown()` reads True: click_until_shown's and press_until_shown's loop.
+
+    `send` returns whether the input went out. Returns (shown, sends, sent, stopped): whether
+    the effect showed, how many sends were tried and went out, and whether `may_send` stopped
+    them. The success is logged here; the failure is the caller's to word.
+    """
+    loop = asyncio.get_running_loop()
+    start = loop.time()
+    deadline = start + timeout
+    sends = sent = 0
+    stopped = False
+    shown = await is_shown()
+    while not shown and loop.time() < deadline:
+        if sends and not stopped and may_send is not None and not await may_send():
+            stopped = True
+            logger.debug("hwnd %s: %s no longer wanted; watching without resending", _hwnd(client), what)
+        if not stopped:
+            sends += 1
+            if await send():
+                sent += 1
+        wait = min(max(interval, POLL_INTERVAL), max(deadline - loop.time(), 0.0))
+        # Read once more after the wait, so the effect is read just before every send.
+        shown = await poll_until(is_shown, wait, POLL_INTERVAL) or await is_shown()
+    if shown and sends:
+        logger.debug(
+            "hwnd %s: %s took effect %.1f s after the first, after %d send(s)",
+            _hwnd(client),
+            what,
+            loop.time() - start,
+            sends,
+        )
+    return shown, sends, sent, stopped
+
+
+def _hwnd(client) -> object:
+    """How a log line names a client: its window handle, which names no wizard and no account."""
+    return getattr(client, "window_handle", None)
+
+
+async def click_until_shown(client, path: list[str], is_shown, *, interval: float, timeout: float) -> bool:
+    """Click the window at `path` until `is_shown()` reads True. False if it never does in `timeout`.
+
+    The counterpart of click_until_gone for a click whose effect is something appearing: a
+    page, a tab's contents, a menu. The game drops a click sent while a window is still
+    animating open, and some of its UI takes seconds to answer one that landed, so a single
+    click and a long wait fails on the first and a quick re-click doubles up on the second.
+
+    `is_shown` is an async predicate for the click's effect. It is read before every click,
+    the first included, so an effect already showing costs one read and no click. That read is
+    what makes this safe on a toggle whose state can be read: it is clicked only while it
+    reads off. After each click the effect is polled for `interval` (at least POLL_INTERVAL),
+    clipped to the time left, before the next. Callers pass the Safety Delay, and the spacing
+    is deliberate: a slow click that did land is seen before another goes out on top of it.
+
+    Logs at DEBUG how long the effect took and after how many clicks. On a timeout, logs a
+    WARNING naming the path and saying how many clicks went out: the rest found the window
+    missing or grayed, which separates a button not there from a click the game ignored.
+    """
+    what = f"click on {'/'.join(path)}"
+    shown, sends, sent, _ = await _send_until_shown(
+        client, lambda: click_by_path(client, path), what, is_shown, interval=interval, timeout=timeout
+    )
+    if not shown:
+        logger.warning(
+            "hwnd %s: clicking %s showed nothing in %.0f s (%d of %d clicks sent; the rest found it missing or grayed)",
+            _hwnd(client),
+            "/".join(path),
+            timeout,
+            sent,
+            sends,
+        )
+    return shown
+
+
+async def press_until_shown(
+    client, action: GameAction | Keycode, is_shown, *, interval: float, timeout: float, may_press=None
+) -> bool:
+    """Press `action`'s key until `is_shown()` reads True. False if it never does in `timeout`.
+
+    click_until_shown for a key, pressed as press_key_until_gone presses it: a GameAction by
+    the key the player's account has it on, a Keycode as itself. `is_shown` is read before
+    every press, the first included, and the presses are `interval` apart, for the reasons
+    click_until_shown gives.
+
+    `may_press`, when given, is read before every press after the first. Once it reads False
+    no more go out, and `is_shown` is watched alone until the timeout: re-pressing Interact
+    only while the interact prompt still shows, say, since a press with the prompt gone does
+    something else or nothing.
+
+    Logs at DEBUG how long the effect took and after how many presses, and on a timeout a
+    WARNING naming the key, the timeout and how many presses went out.
+    """
+    label = action_label(action) if isinstance(action, GameAction) else action.name
+
+    async def press() -> bool:
+        await _press_action(client, action)
+        return True
+
+    shown, sends, _, stopped = await _send_until_shown(
+        client, press, f"pressing {label}", is_shown, interval=interval, timeout=timeout, may_send=may_press
+    )
+    if not shown:
+        logger.warning(
+            "hwnd %s: pressing %s showed nothing in %.0f s (%d press(es)%s)",
+            _hwnd(client),
+            label,
+            timeout,
+            sends,
+            ", then no longer wanted" if stopped else "",
+        )
+    return shown
+
+
+async def _press_action(client, action: GameAction | Keycode) -> None:
+    """Press a GameAction by the key the account has it on, or a Keycode as itself."""
+    if isinstance(action, GameAction):
+        await game_keys.press(client, action, 0.1)
+    else:
+        await client.send_key(action, 0.1)
+
+
 async def click_window(client, window) -> bool:
     """Click an already-resolved UI window if it is enabled (not grayed out).
 
@@ -552,9 +675,13 @@ async def open_friends_list(client):
     is a separate window reached from this one — see paths.FRIENDS_LIST_PATHS. The
     name/profile code reads the compact list, so this deliberately opens only that one.
 
-    Raises ValueError if the window cannot be found even after clicking the button.
+    The button is a toggle, and the game drops a click now and then, so it is clicked until
+    the list shows, and only while the list reads closed (click_until_shown), RESEND_INTERVAL
+    apart since no Safety Delay is at hand. A click dropped and never checked left callers
+    reading an empty list as "No friends online".
+
+    Raises ValueError if the list is not showing even after clicking the button.
     """
-    from wizwalker.extensions.scripting.utils import _maybe_get_window_at_path  # noqa: PLC0415
 
     # The large list has to be cleared, not clicked past. Visibility is judged below from
     # NewFriendsListWindow alone, so from the large list this reads "closed" and clicks
@@ -566,15 +693,17 @@ async def open_friends_list(client):
         logger.debug("Large friends list is open; closing it before opening the compact one")
         await close_friends_list(client)
 
-    friends_window = await _get_window_from_path(client.root_window, FRIENDS_LIST_PATH)
-    if friends_window is not None and await friends_window.is_visible():
-        return friends_window
-    btn = await _maybe_get_window_at_path(client.root_window, FRIENDS_LIST_BUTTON_PATH)
-    await client.mouse_handler.click_window(btn)
-    if friends_window is not None:
-        return friends_window
-    # The window does not exist at all until the list has been opened once.
-    return await _maybe_get_window_at_path(client.root_window, FRIENDS_LIST_PATH)
+    async def showing() -> bool:
+        # Read afresh each time: the window does not exist at all until the list has been
+        # opened once.
+        window = await _get_window_from_path(client.root_window, FRIENDS_LIST_PATH)
+        return window is not None and await window.is_visible()
+
+    if not await click_until_shown(
+        client, FRIENDS_LIST_BUTTON_PATH, showing, interval=RESEND_INTERVAL, timeout=TRIGGER_TIMEOUT
+    ):
+        raise ValueError("The friends list did not open")
+    return await _get_window_from_path(client.root_window, FRIENDS_LIST_PATH)
 
 
 async def press_key_until_gone(
@@ -615,10 +744,7 @@ async def press_key_until_gone(
     while True:
         if await _gone():
             return True
-        if isinstance(action, GameAction):
-            await game_keys.press(client, action, 0.1)
-        else:
-            await client.send_key(action, 0.1)
+        await _press_action(client, action)
         if loop.time() >= deadline:
             break
         if await poll_until(_gone, timeout=poll_interval, poll_interval=WINDOW_CLOSE_CONFIRM_INTERVAL):

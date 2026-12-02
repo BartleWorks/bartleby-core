@@ -10,7 +10,7 @@ into WizPlayerNameBehavior.m_nameKeys — see bartleby.runtime.game.name_tables,
 that in as the primary route is still to come; today the two UI routes below do the work:
 
   detect_wizard_name()   opens the character page and reads its title. Works any time,
-                         but costs two keypresses and a UI read.
+                         but costs two keypresses (more if one is dropped) and a UI read.
   capture_from_combat()  reads the local player's combat nameplate. Free — no input at
                          all — but only valid during a duel.
 
@@ -27,11 +27,11 @@ from wizwalker.combat import CombatHandler
 from wizwalker.errors import WizWalkerError
 from wizwalker.memory.memory_object import Primitive
 
-from bartleby.runtime.clients import game_keys
+from bartleby.runtime.actions import node_helpers
 from bartleby.runtime.game.key_bindings import GameAction
 from bartleby.runtime.game.name_tables import decode_name_keys
 from bartleby.runtime.paths import CHARACTER_PAGE_TITLE_WINDOW
-from bartleby.runtime.timing import CHARACTER_PAGE_SETTLE, TRIGGER_TIMEOUT, jitter
+from bartleby.runtime.timing import CHARACTER_PAGE_SETTLE, RESEND_INTERVAL, TRIGGER_TIMEOUT, jitter
 
 logger = logging.getLogger(__name__)
 
@@ -62,12 +62,28 @@ async def detect_wizard_name(client) -> str | None:
     its parent chain is not recorded in any reference repo, and a guessed path would fail
     silently on every client.
 
+    The page is one of the spellbook's, so whether it shows is the spellbook's own window
+    (node_helpers.is_spellbook_open), and C is a toggle: it is pressed until the page shows
+    and only while it reads closed, then again to close it only while it reads open. With one
+    press each way, a dropped open left the "close" press opening the page over the HUD. A spellbook
+    already open on another page is closed first, since what C does there was never
+    established. The presses are RESEND_INTERVAL apart, as no Safety Delay is at hand.
+
     Never raises — every failure mode (page did not open, window missing, text empty)
     returns None, because callers treat a missing name as "skip this client" rather than
     as an error worth aborting a bot run for.
     """
+
+    async def page_open() -> bool:
+        return await node_helpers.is_spellbook_open(client)
+
     try:
-        await game_keys.press(client, GameAction.CHARACTER_SHEET, 0.1)
+        if await page_open():
+            await node_helpers.close_spellbook(client)
+        if not await node_helpers.press_until_shown(
+            client, GameAction.CHARACTER_SHEET, page_open, interval=RESEND_INTERVAL, timeout=TRIGGER_TIMEOUT
+        ):
+            return None
         await asyncio.sleep(jitter(CHARACTER_PAGE_SETTLE))
 
         name = await _read_title_scroll(client)
@@ -82,9 +98,10 @@ async def detect_wizard_name(client) -> str | None:
         return None
     finally:
         # Always attempt to close the page, including on failure — leaving it open would
-        # obscure the HUD for every node that runs afterwards.
+        # obscure the HUD for every node that runs afterwards. Only while it shows, since
+        # C on a closed page opens it.
         try:
-            await game_keys.press(client, GameAction.CHARACTER_SHEET, 0.1)
+            await node_helpers.press_key_until_gone(client, GameAction.CHARACTER_SHEET, is_open=page_open)
         except Exception:
             logger.debug("Could not close the character page", exc_info=True)
 

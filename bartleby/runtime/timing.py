@@ -641,6 +641,14 @@ WINDOW_CLOSE_CONFIRM_INTERVAL = 0.1
 # group formation closes several windows per invite, so that was among the largest fixed
 # costs in a regroup.
 
+RESEND_INTERVAL = 3.0
+# Gap between re-sends of a click or key press whose effect has not shown yet
+# (node_helpers.click_until_shown, press_until_shown), for a caller with no Safety Delay to
+# pass: launching, the group manager, the friends list, the character page. BartleBot's
+# default Safety Delay. A click sent while a window is still animating open can be dropped,
+# so one is re-sent; but a slow click that did land must be seen before another goes out on
+# top of it, which on a toggle would shut what it just opened.
+
 GROUP_UI_SETTLE = 1.0
 # Pause after clicking the social window's Group tab, in the one case its arrival cannot be
 # observed: the window was already open with the Group page loaded from earlier, and the
@@ -670,6 +678,13 @@ HOUSING_EQUIP_TIMEOUT = 5.0
 # Equipping is a server round-trip, but the icon is the game's own confirmation, so this is
 # polled rather than slept through. Generous because the only cost of a high ceiling is the
 # time taken by a click that was never going to land.
+
+HOUSING_TAB_TIMEOUT = 20.0
+# Ceiling on clicking the housing page's Castles tab until Equip_Item shows. The click is
+# repeated every Safety Delay, since one sent while the page is still opening can be
+# dropped, and the tab has been seen to take 6 to 8 s to show its button after a click that
+# landed. TRIGGER_TIMEOUT's 10 s, with one click, ran out four times on 2026-11-29 and
+# 2026-12-01, each costing a HOME into the castle and its cooldown.
 
 HOUSING_OPEN_RETRIES = 3
 # Attempts at pressing U to open the housing page. The key is swallowed when another
