@@ -6,6 +6,7 @@ itself is covered separately against fake combat members.
 """
 
 import asyncio
+import contextlib
 import logging
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -801,6 +802,25 @@ async def test_run_fight_hands_its_order_to_the_watch(monkeypatch):
     await run_fight([_client(11), _client(22)], ["a", "b"], [1, 2], time_limit=None, log=_Log(), order=[2, 1])
 
     assert orders == [[22, 11], [22, 11]]
+
+
+async def test_run_fight_makes_each_round_under_its_hold(monkeypatch):
+    held = []
+    clients = [_client(11), _client(22)]
+
+    @contextlib.asynccontextmanager
+    async def hold(client):
+        held.append(client)
+        yield
+
+    async def fight(client, _dsl, watch, number=None):
+        async with watch.hold_for(client):
+            pass
+
+    monkeypatch.setattr(combat_runner, "_run_combat", fight)
+    await run_fight(clients, ["a", "b"], [1, 2], time_limit=None, log=_Log(), hold=hold)
+
+    assert sorted(held, key=clients.index) == clients
 
 
 # --- Players who join late (BartleBot #351) --------------------------------------------

@@ -778,6 +778,7 @@ async def run_fight(
     order: Sequence[int] | None = None,
     joins: Mapping[object, Awaitable[bool]] | None = None,
     round_hold: RoundHold | None = None,
+    hold: Hold | None = None,
 ) -> FightResult:
     """Fight to the end with every one of *clients*, fleeing any fight that cannot be won.
 
@@ -796,12 +797,16 @@ async def run_fight(
     onto a circle a fight has left, or one being fled, would start a fight of its own. The
     time limit and the flee cover every player started.
 
+    *hold* is what each player's round, its casts or its flee, is made under, as
+    :class:`CombatRun`'s: a product passes an arbiter lease, so a round never shares its client
+    with another owner's press, and between rounds the client is free.
+
     One player's combat raising does not stop the others; it is reported in the result.
     """
     if not clients:
         return FightResult(FightEnd.FINISHED, [])
     await dsl.parse_strategies(dsls)
-    run = CombatRun(dict(zip(clients, numbers)), log, time_limit, order=order, round_hold=round_hold)
+    run = CombatRun(dict(zip(clients, numbers)), log, time_limit, hold=hold, order=order, round_hold=round_hold)
     await run.identify()
     dsl_of = dict(zip(clients, dsls))
     joins = dict(joins or {})
