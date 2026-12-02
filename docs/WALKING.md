@@ -473,7 +473,11 @@ one GIL with the loop:
   and it failed at 806 ms on the old loop.
 - **Compiling.** numba compiles the kernel on its first call, about 3 s with the GIL held, and
   saves it under `%LocalAppData%/Bartleby/cache/numba` (or `NUMBA_CACHE_DIR`, which the suites
-  point beside `.pytest_cache`), where the next start loads it. `search.warm()` compiles it from
+  point beside `.pytest_cache`), where the next start loads it. A packaged app has no source
+  file, which numba's own locator for that folder needs, so `FrozenCacheLocator` keeps its copy
+  there too, keyed to the exe and named from the exe's folder, never the working one: without it
+  numba wrote to `%LocalAppData%\numba\Cache`, and a start from another folder compiled again.
+  BartleBot's `--self-check` fails a build whose copy lands elsewhere. `search.warm()` compiles it from
   a product's own thread at startup, before any run. numba is imported only with `search.py`,
   on the first plan or `warm()`, so it adds nothing to an app's start.
 
