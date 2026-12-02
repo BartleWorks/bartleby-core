@@ -28,6 +28,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Callable, Mapping, Sequence, Set
+from pathlib import Path
 
 import numba
 import numpy as np
@@ -35,11 +36,18 @@ import numpy as np
 from bartleby.runtime.movement.zone_grid import STEP_TOL, Grid, Node
 from bartleby.shared.vendor import local_vendor_dir
 
+
+def cache_dir() -> Path:
+    """``%LocalAppData%/Bartleby/cache/numba``: the compiled kernel, this machine's, shared by
+    every product, and compiled again whenever it is gone."""
+    return local_vendor_dir() / "cache" / "numba"
+
+
 # Where numba saves the compiled kernel, read when this module is imported: the decorators below
 # find their cache through it. NUMBA_CACHE_DIR, when set, wins: the suites point it beside
 # pytest's own cache, which outlives a run, where each test has its own %LocalAppData%.
 if not numba.config.CACHE_DIR:
-    numba.config.CACHE_DIR = str(local_vendor_dir() / "cache" / "numba")
+    numba.config.CACHE_DIR = str(cache_dir())
 
 #: What the kernel returns: the search is over, its chunk of nodes is spent, or its heap is
 #: full and must grow before it goes on.
