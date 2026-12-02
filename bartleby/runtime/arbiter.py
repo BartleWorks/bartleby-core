@@ -21,7 +21,7 @@ is free again (:meth:`Arbiter.wait_free`). A claim equal or lower waits its turn
 held. :meth:`Arbiter.revoke_all` is Stop all: every lease ends at once, with :class:`Revoked`.
 
 **Which code holds a lease** is known as well as who: inside its ``async with``, and in every
-task started there, :func:`held_here` answers the lease. :attr:`Arbiter.holder` says who holds a
+task started there, :func:`held_here` answers the lease. :meth:`Arbiter.holder` says who holds a
 client; ``held_here`` says whether the code asking is that holder. The run trace marks each key
 and click with it (:mod:`bartleby.runtime.run_trace`): a press made while some other task holds
 the client is unleased all the same.
