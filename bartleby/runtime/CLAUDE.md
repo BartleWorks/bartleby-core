@@ -13,8 +13,9 @@ waits). A path written as BartleBot's names a module still in BartleBot.
 
 `bartleby.runtime.arbiter` gives each client one owner at a time. No feature presses a key,
 clicks or writes memory on a client without owning it at that moment. A Player client is
-never pressed except on the user's command. BartleBot's FSM is not on the arbiter yet; moving
-it there is a plan of its own.
+never pressed except on the user's command. BartleBot has one arbiter for the app, which its
+run and its authoring tools share; its walks, hops and authoring tools take leases on it, and
+the rest of a run's presses come onto it in the later stages of BartleBot's epic #301.
 
 A launch's drive (`launcher/auto_select.py`) presses through the loading screens and character
 select with no lease: launching is the user's command, and until it is hooked the client is on
