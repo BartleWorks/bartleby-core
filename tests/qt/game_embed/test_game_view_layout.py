@@ -530,6 +530,29 @@ def test_by_rung_all_equal_grows_each_game_to_what_its_tile_holds_at_most_the_ca
     assert game.game_targets() == {100: (746, 420), 101: (746, 420)}
 
 
+def test_by_rung_all_equal_without_grow_keeps_each_game_at_most_its_launch_size(by_rung):
+    """BartleBot's: a tile with room to spare keeps the launch size, as the user chose it."""
+    game = by_rung((1920, 971), [(640, 360), (640, 360)])
+
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False)
+
+    assert game.game_targets() == {100: (640, 360), 101: (640, 360)}
+
+
+def test_by_rung_all_equal_without_grow_shrinks_to_a_small_tile_and_comes_back(by_rung):
+    game = by_rung((1920, 971), [(640, 360), (640, 360)])
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False)
+
+    game.resize(*required_game_area((534, 300), 2))
+    # A hidden widget's resize event waits for its show.
+    game._recompute_geometry()
+    assert game.game_targets() == {100: (534, 300), 101: (534, 300)}
+
+    game.resize(1920, 971)
+    game._recompute_geometry()
+    assert game.game_targets() == {100: (640, 360), 101: (640, 360)}
+
+
 def test_by_rung_the_cap_never_touches_the_large_tile(by_rung):
     game = by_rung((1920, 971), [(640, 360), (640, 360)])
 
