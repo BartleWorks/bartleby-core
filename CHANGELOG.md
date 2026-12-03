@@ -8,6 +8,14 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **A newer size asked for just as a resize is taken back behind a secure screen stays** (#52).
+  One asked for before the resizer began waiting for the screen was applied at once, and then the
+  size taken back was asked for again over it once the screen was ours.
+
 ## 0.19.3
 
 ### Added

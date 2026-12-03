@@ -947,6 +947,27 @@ async def test_a_newer_target_asked_for_behind_the_screen_goes_instead(resizer, 
     assert client.game_size == (854, 480)
 
 
+async def test_a_newer_target_applied_before_the_wait_for_the_screen_is_not_undone(arbiter, desktop, monkeypatch):
+    # The newer size is asked for from the take-back's own report, before the worker starts
+    # waiting for the screen, so it is applied at once: the size taken back must not follow it.
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+
+    def ask_again_when_taken_back(_client, _size) -> None:
+        if resizer._entries[client.window_handle].behind is not None and client.video_manager.hangs:
+            client.video_manager.hangs = False
+            resizer.resize(client, (854, 480))
+
+    resizer = ClientResizer(arbiter, ask_again_when_taken_back)
+    monkeypatch.setattr(client_resizer, "RESIZE_APPLY_TIMEOUT", 0.03)
+    desktop.ours = False
+    client.video_manager.hangs = True
+    resizer.resize(client, _SMALL_SIZE)
+    await _until(lambda: client.game_size == (854, 480))
+    desktop.ours = True
+    await _settled(resizer, client)
+    assert client.game_size == (854, 480)
+
+
 async def test_stop_all_ends_a_wait_for_the_screen(resizer, reports, desktop, monkeypatch):
     client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
     await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)

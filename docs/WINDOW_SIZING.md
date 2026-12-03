@@ -1158,7 +1158,9 @@ warning, and the game is in its tile either way:
   size, in its tile. Since core #44, `ClientResizer` tells that take-back from a real failure by
   asking whether the input desktop is ours (`clients/input_desktop.py`, `OpenInputDesktop`, the
   probe's own check). Behind a secure screen it keeps resizing on and the target, waits for the
-  screen with no lease held, and asks for the size once more, with no warning. A take-back with
+  screen with no lease held, and asks for the size once more, with no warning. A newer size asked
+  for in the meantime goes instead, whether the wait has begun or not: one asked for before it
+  begins is applied at once, and the size taken back is dropped (core #52). A take-back with
   the screen ours, or a second one for the same target, is the one warning, and resizing stays
   off for that client until it is hooked again.
 - **Taking the byte back cancels nothing.** A second client, with nothing asked of it, lost its
