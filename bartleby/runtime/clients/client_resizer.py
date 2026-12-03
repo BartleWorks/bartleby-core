@@ -475,9 +475,7 @@ class ClientResizer:
                     await self._write_and_wait(client, entry, measured, size, timeout)
                     logger.info("Window %s now runs at %dx%d", client_key(client), *size)
         except _BehindSecureScreen:
-            logger.info(
-                "Window %s is asked for %dx%d again once the secure screen is gone", client_key(client), *size
-            )
+            logger.info("Window %s is asked for %dx%d again once the secure screen is gone", client_key(client), *size)
             entry.behind = size
         except Exception as exc:  # noqa: BLE001 - whatever it was, the client keeps its last size
             self._fail(client, entry, exc)
