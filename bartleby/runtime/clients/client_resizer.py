@@ -460,7 +460,9 @@ class ClientResizer:
                 )
                 if entry.target is None:
                     return
-                size, entry.target = entry.target, None
+                # A target taken back behind a secure screen is superseded by this newer one,
+                # which goes behind in its stead if the screen still holds the device.
+                size, entry.target, entry.behind = entry.target, None, None
                 await self._commit(client, entry, size, timeout)
         except Preempted:
             pass  # a higher owner goes first, and the target stands
