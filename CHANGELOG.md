@@ -8,6 +8,16 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **The friends list's clicks take a press lease** (BartleWorks/BartleBot#301). `list_online_friends`
+  and `open_friend_profile` hand WizWalker's helpers `press_leases.leasing_clicks(client)`,
+  whose mouse handler leases each `click` and `click_window`, so a product's installed press
+  hold now covers the page turns and the click on a friend's row. They went out under no
+  lease before, in every port survey, group invite and regroup.
+
 ## 0.19.5
 
 ### Changed

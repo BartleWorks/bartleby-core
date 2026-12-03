@@ -42,7 +42,7 @@ from bartleby.runtime.paths import (
     MESSAGE_BOX_CENTER,
     MESSAGE_BOX_RIGHT,
 )
-from bartleby.runtime.press_leases import press_lease
+from bartleby.runtime.press_leases import leasing_clicks, press_lease
 from bartleby.runtime.timing import (
     DIALOG_FAST_POLL_INTERVAL,
     DIALOG_PAGE_SETTLE,
@@ -878,7 +878,7 @@ async def list_online_friends(client) -> list[str]:
     )
 
     friends_window = await open_friends_list(client)
-    await _cycle_to_online_friends(client, friends_window)
+    await _cycle_to_online_friends(leasing_clicks(client), friends_window)
 
     friends_list = await _maybe_get_named_window(friends_window, "listFriends")
     list_text = await friends_list.maybe_text()
@@ -1240,8 +1240,10 @@ async def open_friend_profile(client, name: str):
         _maybe_get_window_at_path,
     )
 
+    # WizWalker's helpers click through the mouse handler, so each click is leased this way.
+    clicking = leasing_clicks(client)
     friends_window = await open_friends_list(client)
-    await _cycle_to_online_friends(client, friends_window)
+    await _cycle_to_online_friends(clicking, friends_window)
 
     friends_list = await _maybe_get_named_window(friends_window, "listFriends")
     list_text = await friends_list.maybe_text()
@@ -1265,13 +1267,13 @@ async def open_friend_profile(client, name: str):
     )
 
     friend, friend_index = await _cycle_friends_list(
-        client, right_button, friends_list, None, None, exact_name, current_page
+        clicking, right_button, friends_list, None, None, exact_name, current_page
     )
     if friend is None:
         # The name is not quoted: callers log this message, and a wizard name must not reach a log.
         raise ValueError("Could not find friend in the online friends list")
 
-    await _click_on_friend(client, friends_list, friend_index)
+    await _click_on_friend(clicking, friends_list, friend_index)
     return await _maybe_get_window_at_path(client.root_window, CHARACTER_PROFILE_PATH)
 
 
