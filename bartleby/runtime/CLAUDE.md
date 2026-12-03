@@ -24,7 +24,9 @@ its whole task. Core's helpers press, wait for the game and press again inside o
 so a lease around the call would be held through its waits; the lease is taken at the press
 instead, in `node_helpers.click_window`, `game_keys.press`, a `Keycode` press and
 `advance_dialog_once`. A new place that sends input on a client takes `press_lease(client)`
-around the send. A step that must read and click under one lease holds it around the step, and
+around the send. A WizWalker helper that clicks through `client.mouse_handler` itself (the
+friends list's page turns and row click) is handed `leasing_clicks(client)` instead of the
+client, so each of its clicks takes the lease and its waits hold none. A step that must read and click under one lease holds it around the step, and
 the presses inside take nothing more (`held_here`). **A dialogue page takes the press's lease
 before its lock**, the order the watcher takes them in: the other way round, a node's page and the
 watcher each hold what the other waits for. With no hold installed a press takes no lease, as in

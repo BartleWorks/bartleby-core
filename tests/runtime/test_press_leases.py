@@ -1,6 +1,7 @@
 """A lease for each press: installed by a product for its run, taken at the press, never through a wait."""
 
 import asyncio
+import re
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -10,7 +11,7 @@ import bartleby.runtime.actions.node_helpers as nh
 from bartleby.runtime.arbiter import Arbiter, Owner, Preempted, held_here
 from bartleby.runtime.clients import game_keys
 from bartleby.runtime.game.key_bindings import GameAction
-from bartleby.runtime.press_leases import leasing_presses, press_hold, press_lease
+from bartleby.runtime.press_leases import leasing_clicks, leasing_presses, press_hold, press_lease
 from tests.conftest import FakeClient
 
 PRESS = "press"
@@ -227,3 +228,111 @@ async def test_a_nodes_dialogue_page_never_waits_on_the_watcher_holding_its_leas
     await has_lease.wait()
     await asyncio.wait_for(asyncio.gather(watching, node()), timeout=2)
     assert client.send_key.await_count == 2
+
+
+def _recording_clicks(arbiter, client, seen: list):
+    """Make *client*'s mouse clicks, by point and by window, record who held it as each went out."""
+    _recording(arbiter, client, seen)
+    client.mouse_handler.click = client.mouse_handler.click_window
+    return client
+
+
+async def test_a_click_through_leasing_clicks_takes_the_hold_for_itself_alone(arbiter):
+    """WizWalker's helpers click through the mouse handler, never through click_window."""
+    seen = []
+    client = _recording_clicks(arbiter, FakeClient(), seen)
+    clicking = leasing_clicks(client)
+
+    with leasing_presses(_hotkey(arbiter)):
+        await clicking.mouse_handler.click(10, 20)
+        assert arbiter.holder(client) is None, "the lease outlived its click"
+        await clicking.mouse_handler.click_window(_window())
+
+    assert seen == [(Owner.HOTKEY, PRESS)] * 2
+
+
+async def test_leasing_clicks_is_the_client_in_everything_but_its_clicks(arbiter):
+    client = FakeClient()
+    clicking = leasing_clicks(client)
+
+    assert clicking.root_window is client.root_window
+    assert clicking.window_handle == client.window_handle
+    assert clicking.mouse_handler.set_mouse_position is client.mouse_handler.set_mouse_position
+
+
+async def test_leasing_clicks_takes_none_of_its_own_inside_a_lease_its_code_holds(arbiter):
+    seen = []
+    client = _recording_clicks(arbiter, FakeClient(), seen)
+
+    with leasing_presses(_hotkey(arbiter)):
+        async with arbiter.acquire(client, Owner.HOTKEY, detail="group"):
+            await leasing_clicks(client).mouse_handler.click(10, 20)
+
+    assert seen == [(Owner.HOTKEY, "group")]
+
+
+@pytest.fixture
+def friends_list(monkeypatch):
+    """WizWalker's friends-list helpers as stand-ins that click as the real ones do."""
+    from wizwalker.extensions.scripting import utils
+
+    async def cycle_to_online(client, _friends_window):
+        await client.mouse_handler.click_window(_window())
+
+    async def cycle_friends_list(client, right_button, *_args):
+        await client.mouse_handler.click_window(right_button)
+        return object(), 0
+
+    async def click_on_friend(client, _friends_list, _index):
+        await client.mouse_handler.click(10, 20)
+
+    async def named_window(_parent, name, retries=4):
+        window = MagicMock()
+        text = {"listFriends": "<icon>x</icon>Alice StormBlade", "PageNumber": "1/1"}.get(name, "")
+        window.maybe_text = AsyncMock(return_value=text)
+        return window
+
+    monkeypatch.setattr(utils, "_cycle_to_online_friends", cycle_to_online)
+    monkeypatch.setattr(utils, "_cycle_friends_list", cycle_friends_list)
+    monkeypatch.setattr(utils, "_click_on_friend", click_on_friend)
+    monkeypatch.setattr(utils, "_maybe_get_named_window", named_window)
+    monkeypatch.setattr(utils, "_maybe_get_window_at_path", AsyncMock(return_value=MagicMock()))
+    monkeypatch.setattr(utils, "_friend_list_entry", re.compile(r"<icon>.*?</icon>(?P<name>[^<]+)"))
+    monkeypatch.setattr(nh, "open_friends_list", AsyncMock(return_value=MagicMock()))
+
+
+async def test_listing_online_friends_leases_its_click_in_wizwalker(arbiter, friends_list):
+    seen = []
+    client = _recording_clicks(arbiter, FakeClient(), seen)
+
+    with leasing_presses(_hotkey(arbiter)):
+        assert await nh.list_online_friends(client) == ["Alice StormBlade"]
+
+    assert seen == [(Owner.HOTKEY, PRESS)]
+
+
+async def test_opening_a_friends_profile_leases_each_click_in_wizwalker_and_none_of_its_waits(
+    arbiter, friends_list, monkeypatch
+):
+    """The page turns and the click on the friend's row went out under no lease (epic #301)."""
+    seen = []
+    client = _recording_clicks(arbiter, FakeClient(), seen)
+    holders = []
+
+    from wizwalker.extensions.scripting import utils
+
+    for name in ("_cycle_to_online_friends", "_cycle_friends_list", "_click_on_friend"):
+        helper = getattr(utils, name)
+
+        async def watched(clicking, *args, _helper=helper):
+            result = await _helper(clicking, *args)
+            holders.append(arbiter.holder(client))  # the game's wait after the click
+            return result
+
+        monkeypatch.setattr(utils, name, watched)
+
+    with leasing_presses(_hotkey(arbiter)):
+        await nh.open_friend_profile(client, "alice stormblade")
+
+    assert seen == [(Owner.HOTKEY, PRESS)] * 3
+    assert holders == [None] * 3, "a lease was held through the game's wait after a click"

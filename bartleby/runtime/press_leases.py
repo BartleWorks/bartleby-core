@@ -5,7 +5,8 @@ Core's helpers press, wait for the game and press again inside one call: ``press
 around such a call would be held through its waits, and shut out whoever else needs the
 client meanwhile (the dialogue watcher, a resize). So the lease is taken at the press itself,
 in the few places every press goes through: ``node_helpers.click_window``,
-``game_keys.press``, a ``Keycode`` press, and a dialogue page's press.
+``game_keys.press``, a ``Keycode`` press, and a dialogue page's press. A WizWalker helper that
+clicks through the mouse handler itself is handed :func:`leasing_clicks` of the client instead.
 
 A product says how a press is leased by installing a *hold* for the code that runs under it::
 
@@ -63,3 +64,52 @@ def press_lease(client) -> AbstractAsyncContextManager:
     if hold is None or held_here(client) is not None:
         return contextlib.nullcontext()
     return hold(client)
+
+
+def leasing_clicks(client):
+    """*client* as a WizWalker helper that clicks through its ``mouse_handler`` should see it.
+
+    WizWalker's scripting helpers (the friends list's ``_cycle_to_online_friends``,
+    ``_cycle_friends_list`` and ``_click_on_friend``) click with ``client.mouse_handler``
+    directly, never through ``node_helpers.click_window``, and wait for the game between
+    clicks. Handed this instead of the client, each ``click`` and ``click_window`` they make
+    takes :func:`press_lease` for itself, and their waits hold nothing. Everything else is the
+    client's own.
+    """
+    return _ClickLeasingClient(client)
+
+
+class _ClickLeasingClient:
+    """A client whose mouse handler leases each click; every other attribute is the client's."""
+
+    def __init__(self, client) -> None:
+        self._client = client
+        self.mouse_handler = _ClickLeasingMouse(client)
+
+    def __getattr__(self, name):
+        return getattr(self._client, name)
+
+
+class _ClickLeasingMouse:
+    """``client.mouse_handler``, with ``click`` and ``click_window`` under a press lease each."""
+
+    def __init__(self, client) -> None:
+        self._client = client
+        self._mouse = client.mouse_handler
+
+    def __getattr__(self, name):
+        return getattr(self._mouse, name)
+
+    async def __aenter__(self):
+        return await self._mouse.__aenter__()
+
+    async def __aexit__(self, *exc):
+        return await self._mouse.__aexit__(*exc)
+
+    async def click(self, *args, **kwargs):
+        async with press_lease(self._client):
+            return await self._mouse.click(*args, **kwargs)
+
+    async def click_window(self, window, **kwargs):
+        async with press_lease(self._client):
+            return await self._mouse.click_window(window, **kwargs)
