@@ -1058,6 +1058,11 @@ RESIZE_GIVE_BACK_TIMEOUT = 3.0
 # Seconds a client gets to go back to its launch size, waits included, as it leaves its tile.
 # Someone is leaving, and the app's shutdown waits on it.
 
+RESIZE_SECURE_SCREEN_POLL = 0.5
+# Seconds between checks of whether a secure screen still has the input desktop, while a resize
+# taken back behind one waits to ask again (core #44). The lock's PIN prompt and a UAC prompt are
+# up for seconds at least, and the retry needs no lease while it waits.
+
 # ---------------------------------------------------------------------------
 # Scanning a client's heap (bartleby.runtime.clients.heap_scan)
 # ---------------------------------------------------------------------------

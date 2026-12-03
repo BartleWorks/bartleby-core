@@ -1137,7 +1137,12 @@ warning, and the game is in its tile either way:
 - **A secure screen held past the timeout**, such as Ctrl+Alt+Del, a slow PIN or a UAC prompt left
   open, is the one case that reaches it. The byte was taken back while the device was still lost,
   the nodes were put back, and when the screen came back the game reset its own device at its old
-  size, in its tile. Resizing then stays off for that client until it is hooked again.
+  size, in its tile. Since core #44, `ClientResizer` tells that take-back from a real failure by
+  asking whether the input desktop is ours (`clients/input_desktop.py`, `OpenInputDesktop`, the
+  probe's own check). Behind a secure screen it keeps resizing on and the target, waits for the
+  screen with no lease held, and asks for the size once more, with no warning. A take-back with
+  the screen ours, or a second one for the same target, is the one warning, and resizing stays
+  off for that client until it is hooked again.
 - **Taking the byte back cancels nothing.** A second client, with nothing asked of it, lost its
   device at the same moments: its byte never rose, its window never left its tile, and the game
   logged its own reset (`GamebryoClient::OnReset`) on every loss. Only one instruction in the exe

@@ -34,6 +34,13 @@ of before its hook, :meth:`ClientResizer.clear_failure` as it is hooked. Finding
 a failure only once the scan is sure: a pass that skipped a region the game changed under it is
 made once more first (:func:`find_config_nodes`).
 
+**Except behind a secure screen.** A lock's PIN prompt, Ctrl+Alt+Del or a UAC prompt held past
+``RESIZE_APPLY_TIMEOUT`` takes the device away from every game, so the byte is taken back as
+for any other, but nothing about the client is wrong (core #44). Taken back while the input
+desktop is not ours (:mod:`~bartleby.runtime.clients.input_desktop`), the target is kept and
+asked for once more when the screen is ours again, with no lease held while it waits. A
+second take-back for that same target is a failure as any other.
+
 **Giving back is to the user's size.** A client goes back to the size it was first measured at,
 or, launched at its tile's size to spare it a resize, to the size it would have launched at,
 which the product names with :meth:`ClientResizer.give_back_to`, resized since or not.
@@ -55,13 +62,14 @@ from wizwalker.errors import WizWalkerMemoryError
 
 from bartleby.runtime import run_trace
 from bartleby.runtime.arbiter import Arbiter, Owner, Preempted, Revoked, client_key
-from bartleby.runtime.clients import heap_scan, static_routes
+from bartleby.runtime.clients import heap_scan, input_desktop, static_routes
 from bartleby.runtime.game.game_sizing import ui_size_for
 from bartleby.runtime.launcher import launch_profile
 from bartleby.runtime.timing import (
     RESIZE_APPLY_POLL,
     RESIZE_APPLY_TIMEOUT,
     RESIZE_GIVE_BACK_TIMEOUT,
+    RESIZE_SECURE_SCREEN_POLL,
 )
 
 logger = logging.getLogger(__name__)
@@ -80,6 +88,10 @@ Resized = Callable[[object, tuple[int, int]], None]
 
 class _Refused(Exception):
     """An apply did not end at the size asked for."""
+
+
+class _BehindSecureScreen(Exception):
+    """The byte was taken back while a secure screen had the input desktop: the size is asked for again later."""
 
 
 @dataclass(frozen=True)
@@ -216,6 +228,10 @@ class _Entry:
     launch_ui_size: int | None = None
     #: Whether the scan under way was started in the background, with nobody waiting on it yet.
     background: bool = False
+    #: A target taken back behind a secure screen, asked for again once the screen is ours.
+    behind: tuple[int, int] | None = None
+    #: The target being asked for again after one, whose second take-back is a failure.
+    retried: tuple[int, int] | None = None
 
 
 class ClientResizer:
@@ -335,7 +351,7 @@ class ClientResizer:
 
     @staticmethod
     async def _end_waiting(entry: _Entry) -> None:
-        entry.target = None
+        entry.target = entry.behind = None
         if entry.task is not None:
             entry.task.cancel()
             await asyncio.gather(entry.task, return_exceptions=True)
@@ -393,13 +409,27 @@ class ClientResizer:
         """Bring *client* to its latest target, until there is none."""
         with run_trace.span("resize.worker", client=client, hwnd=client_key(client), target=entry.target):
             try:
-                while entry.target is not None:
-                    with run_trace.span("resize.nodes"):
-                        nodes = await self._nodes(client, entry)
-                    if nodes is not None:
-                        await self._under_lease(client, entry, timeout)
+                while True:
+                    while entry.target is not None:
+                        with run_trace.span("resize.nodes"):
+                            nodes = await self._nodes(client, entry)
+                        if nodes is not None:
+                            await self._under_lease(client, entry, timeout)
+                    if entry.behind is None:
+                        return
+                    await self._ask_again_once_ours(entry)
             except Exception as exc:  # noqa: BLE001 - a read that failed: the client may be going away
                 self._fail(client, entry, exc)
+
+    @staticmethod
+    async def _ask_again_once_ours(entry: _Entry) -> None:
+        """Wait, holding nothing, for the secure screen to go, then ask for the size it took back once more."""
+        with run_trace.span("resize.secure_screen", size=entry.behind):
+            while not input_desktop.is_ours():
+                await asyncio.sleep(RESIZE_SECURE_SCREEN_POLL)
+        size, entry.behind = entry.behind, None
+        if entry.target is None and size is not None:  # a newer target asked for meanwhile goes instead
+            entry.target = entry.retried = size
 
     async def _under_lease(self, client, entry: _Entry, timeout: float) -> None:
         asked = time.perf_counter()
@@ -444,6 +474,11 @@ class ClientResizer:
                 if measured != size:
                     await self._write_and_wait(client, entry, measured, size, timeout)
                     logger.info("Window %s now runs at %dx%d", client_key(client), *size)
+        except _BehindSecureScreen:
+            logger.info(
+                "Window %s is asked for %dx%d again once the secure screen is gone", client_key(client), *size
+            )
+            entry.behind = size
         except Exception as exc:  # noqa: BLE001 - whatever it was, the client keeps its last size
             self._fail(client, entry, exc)
         if measured is None:
@@ -486,8 +521,11 @@ class ClientResizer:
         if reached != size:
             await self._put_back(client, nodes, was, ui_was)
             if not cleared:
+                if entry.retried != size and not input_desktop.is_ours():
+                    raise _BehindSecureScreen
                 raise _Refused(f"the pending byte did not clear in {timeout:.0f} s")
             raise _Refused(f"the device is {reached[0]}x{reached[1]}, not {size[0]}x{size[1]}")
+        entry.retried = None
 
     @staticmethod
     async def _byte_clears(video, timeout: float) -> bool:
@@ -512,7 +550,7 @@ class ClientResizer:
 
     @staticmethod
     def _fail(client, entry: _Entry, why: Exception) -> None:
-        entry.target = None
+        entry.target = entry.behind = None
         if not entry.failed:
             entry.failed = True
             logger.warning("Resizing is off for window %s until it is hooked again: %s", client_key(client), why)
