@@ -10,6 +10,14 @@ can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
 ## Unreleased
 
+### Changed
+
+- **wizwalker is pinned at `19df452`** (`bartlebot-pin-20261203`), whose window reads follow
+  live r815541's +8 move of every direct `Window` subclass: a control's text, the grayed flag,
+  and the deck and spell lists. On the old pin, reading a label returns the wrong text, so a
+  team's pre-run grouping times out on the friends list. A product pinning wizwalker itself
+  moves its own pin with it.
+
 ### Fixed
 
 - **A newer size asked for just as a resize is taken back behind a secure screen stays** (#52).

@@ -47,7 +47,7 @@ dev = [
 
 # Ours, pinned by exact commit, the same pins BartleBot carries (its docs/UPSTREAM.md).
 [tool.uv.sources]
-wizwalker = { git = "https://github.com/BartleWorks/wizwalker.git", rev = "ed97af1a8d91cd74afcbccd81ae2afd10dc742f4" }
+wizwalker = { git = "https://github.com/BartleWorks/wizwalker.git", rev = "19df4521a32927f29d3aa245310c35b627d983c8" }
 wizsprinter = { git = "https://github.com/BartleWorks/wizsprinter.git", rev = "c5612030b899749417f85234a94d02cde0c253c0" }
 
 [tool.pytest.ini_options]

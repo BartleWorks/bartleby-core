@@ -168,7 +168,12 @@ forks' scheme alone: core has releases, tagged `vX.Y.Z` (*Core's releases*, belo
 
 Current pins, both on `main`:
 
-- **wizwalker `ed97af1`** (`bartlebot-pin-20261125`): the card and combatant windows' reads on
+- **wizwalker `19df452`** (`bartlebot-pin-20261203`): the window reads on live r815541, which
+  grew `Window` 8 bytes and shrank `ControlButton`'s unreflected tail by as much, so every direct
+  subclass's members moved +8 (a control's text, `is_control_grayed`, the graphical spell window,
+  the deck and spell lists' entries and pages) and `ControlButton`'s own subclasses' stayed (the
+  check box, card and combatant reads). On top of `ed97af1` (`bartlebot-pin-20261125`): the card
+  and combatant windows' reads on
   live r815378, which grew `ControlButton` 8 bytes and so moved each spell, participant and
   grayed flag +8 (`docs/GAME_UPDATES.md`, *Record: r815378*). On top of `087ad7e`
   (`bartlebot-pin-20261121b`): a deck's name
