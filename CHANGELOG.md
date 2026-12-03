@@ -10,7 +10,21 @@ can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
 ## Unreleased
 
+### Added
+
+- **A floor for tiles by rung**: `tile_targets(floor=)` and `GameView.set_layout(floor=)` name
+  the lowest rung of each family a game may go to (`game_sizing.floored`). No target is below
+  it, the view's floor is the grid at it, and a game launched below it keeps its launch size.
+  BartleBot's run floor.
+- **`ClientResizer.resize_now(client, size)`**: a resize that is waited for, on the give-back's
+  short timeout, in place of any target waiting; one held past it leaves the game as it is,
+  with a warning.
+
 ### Changed
+
+- **`tile_targets` without growing keeps a launch at or below its family's lowest rung**,
+  rather than growing it to that rung. With no floor this only changes a launch below every
+  rung.
 
 - **A resize taken back behind a secure screen asks again** (#44): when the pending byte times
   out while a lock's PIN prompt, Ctrl+Alt+Del or a UAC prompt has the input desktop

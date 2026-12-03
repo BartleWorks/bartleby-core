@@ -1437,3 +1437,52 @@ async def test_a_trace_shows_the_scan_s_retry_inside_the_search_for_the_nodes(re
     requests = [r for r in records if r.get("name") == "heap_scan.request"]
     assert [r["parent"] for r in requests] == [search["id"]] * 2, "both requests are the one search's"
     assert [r["attrs"]["skipped"] for r in records if r.get("name") == "heap_scan.pass"] == [1, 0]
+
+
+# -- resizing now -------------------------------------------------------------------------------------
+
+
+async def test_resizing_now_waits_until_the_game_is_at_the_size(resizer, reports):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    client.video_manager.apply_seconds = 0.02
+
+    await resizer.resize_now(client, _SMALL_SIZE)
+
+    assert client.game_size == _SMALL_SIZE
+    assert reports == [(client, _SMALL_SIZE)]
+
+
+async def test_resizing_now_to_the_size_it_is_at_writes_nothing(resizer, reports):
+    client = SimClient(game_size=_LARGE_SIZE)
+
+    await resizer.resize_now(client, _LARGE_SIZE)
+
+    assert _writes(client) == []
+    assert reports == [(client, _LARGE_SIZE)]
+
+
+async def test_resizing_now_goes_instead_of_a_target_waiting(resizer, arbiter):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    async with _Held(arbiter, client, Owner.HOTKEY):
+        resizer.resize(client, _SMALL_SIZE)
+        await asyncio.sleep(0.01)
+        now = asyncio.create_task(resizer.resize_now(client, (854, 480)))
+        await asyncio.sleep(0.01)
+        assert client.game_size == _LARGE_SIZE, "a hotkey still goes first"
+    await now
+    await asyncio.sleep(0.01)
+    assert client.game_size == (854, 480)
+
+
+async def test_resizing_now_held_off_past_the_timeout_leaves_the_game_with_a_warning(
+    resizer, arbiter, warnings, monkeypatch
+):
+    monkeypatch.setattr(client_resizer, "RESIZE_GIVE_BACK_TIMEOUT", 0.03)
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    async with _Held(arbiter, client, Owner.COMBAT):
+        await resizer.resize_now(client, _SMALL_SIZE)
+    await asyncio.sleep(0.01)
+    assert client.game_size == _LARGE_SIZE
+    assert len(warnings()) == 1
+    assert "reach 534x300" in warnings()[0].getMessage()
+    assert not resizer.failed(client)

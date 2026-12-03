@@ -308,14 +308,31 @@ class ClientResizer:
         entry = self._entries.get(client_key(client))
         if entry is None or entry.failed or entry.launch is None:
             return
+        await self._now(client, entry, entry.launch, "go back to its launch size")
+
+    async def resize_now(self, client, size: tuple[int, int]) -> None:
+        """Put *client* at *size* and wait for it, on ``give_back``'s short timeout, in place of any target waiting.
+
+        For a product that must have a game at a size before it goes on, as BartleBot's run
+        brings each game to its run target before its first press. A lease above the
+        resizer's still goes first; one that holds past the timeout leaves the game as it is,
+        with a warning. Nothing for a client given up on.
+        """
+        entry = self._entry(client)
+        if entry.failed:
+            return
+        size = tuple(size)
+        await self._now(client, entry, size, f"reach {size[0]}x{size[1]}")
+
+    async def _now(self, client, entry: _Entry, size: tuple[int, int], what: str) -> None:
         await self._end_waiting(entry)
-        entry.target = entry.launch
-        entry.task = asyncio.create_task(self._run(client, entry, RESIZE_GIVE_BACK_TIMEOUT), name="resize-back")
+        entry.target = size
+        entry.task = asyncio.create_task(self._run(client, entry, RESIZE_GIVE_BACK_TIMEOUT), name="resize-now")
         done, _pending = await asyncio.wait({entry.task}, timeout=RESIZE_GIVE_BACK_TIMEOUT)
         if not done:
             await self._end_waiting(entry)
             if not entry.failed:
-                logger.warning("Window %s could not go back to its launch size in time", client_key(client))
+                logger.warning("Window %s could not %s in time", client_key(client), what)
 
     async def stop_all(self) -> None:
         """Stop all: every waiting resize ends. An apply under way finishes and reports first."""
