@@ -311,8 +311,8 @@ placement in agreement.
 **Tiles by rung** are for a product whose clients can be resized, and turn that budget round,
 because a client's size then follows its tile. `GameView.set_layout(..., by_rung=True)` asks
 for them, as BartleBuddy does while its row is on. BartleBot asks for the equal grid by rung
-without growing, and only while its own row is on and no bot runs (*BartleBot's answers*, under
-*Resizing a running client*); it never has a Main and Side, since a smaller Main with no resize
+without growing, and only while its own row is on, with a floor during a run (*BartleBot's
+answers*, under *Resizing a running client*); it never has a Main and Side, since a smaller Main with no resize
 behind it only costs room. BartleBuddy hands it one of two layouts (#14): `ONE_LARGE`,
 one Main tile for the Active wizard and the rest Side, and `ALL_EQUAL`, the equal grid. A player
 sees them as One large and All equal, and the large and small tiles. Main and Side stay this
@@ -795,7 +795,7 @@ whose RESULTS have every offset and how each question was answered. wizwalker's
 rest of the runtime's half: when a client may be resized, its lease, its config nodes and giving
 it back. `GameView` and `ClientTile` hold the window's half. BartleBuddy uses it, to swap which
 client gets the large tile when the user changes who they play, and BartleBot to let games follow
-a splitter while no bot runs (*BartleBot's answers*, below).
+a splitter, during a run down to its run floor (*BartleBot's answers*, below).
 
 The two parts of Deimos' resize were each rejected for a reason, and the reasons are about
 those parts, not about resizing at runtime:
@@ -945,8 +945,8 @@ With auto-select off nothing presses Play, and the blind drive can't tell when i
 both leave it to the join. Not yet traced in game: in the next traced launch the large tile's
 `resize.worker` should begin about when Play is taken, well before `client.published`.
 
-**BartleBot's answers** (Stage 3 of BartleBot #301; its `controller/resizing.py`). Only with
-Settings › Game's *Resize running games* on, which ships off, and only while no bot runs:
+**BartleBot's answers** (Stages 3 and 6 of BartleBot #301; its `controller/resizing.py`). Only
+with Settings › Game's *Resize running games* on, which ships off:
 
 - **Never above the launch size.** The equal grid by rung without growing (`set_layout(ALL_EQUAL,
   by_rung=True, grow=False)`): a game shrinks to the largest rung below its launch size that its
@@ -959,18 +959,36 @@ Settings › Game's *Resize running games* on, which ships off, and only while n
   window's floor (`SettingsManager.minimum_window_size`) and setup's fitted layout
   (`window_panes.fitted_layout`) stay as they were: the first is measured for one client, which
   never resizes, and the second fits the panes around the launch-size grid, which every run uses.
-- **A run or a launch batch holds it.** While either is under way the tiles are placed as with the
-  row off (`set_layout(None)`), so the view's floor is the launch-size grid again and every game
-  shows whole, and nothing is asked. A run's first pre-run step gives every game its launch size
-  back, since the bot library has only run at the sizes users launch at; a launch waits for any
+- **During a run, never below the run floor.** BartleBot's `RUN_FLOOR`, 800x600 and 854x480,
+  one rung per aspect, the user's choice: the bot library has been run at 800x600 and up, and
+  the floor comes down only to a rung shipped bots have passed at in game. The run places the
+  tiles with it (`set_layout(..., floor=RUN_FLOOR)`, `game_sizing.floored`): no target is below
+  it, the view's floor is the grid at it so every game shows whole, and a game launched below it
+  keeps its launch size. So a game launched at 800x600, the usual size, never resizes during a
+  run; one launched larger follows its tile down to the floor. The run's first pre-run step
+  brings each game straight to its target as the tiles stand (`ClientResizer.resize_now`, on the
+  short timeout), rather than to its launch size and down again.
+- **During a run, a resize goes between presses.** Its `Owner.DISPLAY` lease is below every owner
+  a run takes but `MOVEMENT`, and the run leases each press on its own (Stage 5 of #301, core's
+  `press_leases`), each fight round and each relog. So an apply waiting for its client lands in a
+  gap, and one under way finishes before the next press. A fight's gaps are between rounds, as
+  BartleBuddy's are: the user chose that over waiting out a whole fight, with the crash at
+  `exe+0x504ccf` seen twice in BartleBuddy, during a resize as a round's animation began, still
+  uninvestigated. BartleBot's run trace report lists every apply and any input sent to that game
+  while it ran (*Resizes*).
+- **A launch batch holds it**, a user's or crash recovery's relaunch mid-run. While one is under
+  way the tiles are placed as with the row off (`set_layout(None)`), so the view's floor is the
+  launch-size grid again and every game shows whole, and nothing is asked. A launch waits for any
   apply under way before it writes the game's files, since an apply writes its size into the
   shared `preferences.xml` the launch reads. Once the last hold ends, the tiles are placed by rung
-  again and the latest targets are asked for. A splitter dragged during a run is therefore
-  answered as the run ends.
+  again and the latest targets are asked for. Login and character select are inside the batch,
+  and a relog by the Relog node holds `Owner.RECOVERY`, which a resize waits out.
 - **Every game leaves at its own size.** Unhook, unhook all, quit and a detach give sizes back
   first, and turning the row off gives every game back and asks nothing more. A client that goes
   is forgotten by the resizer before the arbiter (`clients/gone_clients.py`). The restricted-zone
-  stop gives nothing back: it runs during a run, when every game is at its launch size already.
+  stop gives nothing back, since nothing may be written to a client in a PvP zone: it ends the
+  waiting resizes as it starts the unhook and waits for none, and an apply under way ends on its
+  own.
 - **What clicks outside a run holds its client.** Deck import and apply from the Combat tab, and
   the friend name field's read of a friends list, hold `Owner.HOTKEY` for their clicks, as the
   authoring tools do, so a resize waits for them. A go-to walk by hand holds only
