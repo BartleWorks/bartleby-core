@@ -569,3 +569,40 @@ def test_the_launch_fit_is_the_equal_grid_whichever_way_the_tiles_are_placed():
             assert gs.required_game_area(resolution, 1, dpr) == (tile_w, tile_h)
             assert gs.required_game_area(resolution, 2, dpr) == (2 * tile_w, tile_h)
             assert gs.required_game_area(resolution, 4, dpr) == (2 * tile_w, 2 * tile_h)
+
+
+# -- a floor: no target below it (BartleBot's run floor) ------------------------------------------
+
+_RUN_FLOOR = ((800, 600), (854, 480))
+
+
+def test_a_floor_keeps_each_family_from_its_named_rung_upward():
+    assert gs.floored(aspect_family(WIDE), _RUN_FLOOR)[0] == (854, 480)
+    assert gs.floored(aspect_family((1024, 768)), _RUN_FLOOR)[0] == (800, 600)
+
+
+def test_a_floor_that_names_no_rung_of_a_family_leaves_it_whole():
+    assert gs.floored(aspect_family(WIDE), ((800, 600),)) == aspect_family(WIDE)
+    assert gs.floored(aspect_family(WIDE)) == aspect_family(WIDE)
+
+
+def test_without_grow_a_tile_too_small_for_the_floor_still_gets_the_floor():
+    tiny = (300, 200)
+    assert tile_targets([(1280, 720)] * 2, [tiny, tiny], 2, floor=_RUN_FLOOR) == [(854, 480)] * 2
+    assert tile_targets([(1024, 768)] * 2, [tiny, tiny], 2, floor=_RUN_FLOOR) == [(800, 600)] * 2
+
+
+def test_without_grow_a_tile_above_the_floor_takes_the_largest_rung_it_holds():
+    area = tile_size((960, 540))
+    assert tile_targets([(1280, 720)] * 2, [area, area], 2, floor=_RUN_FLOOR) == [(960, 540)] * 2
+
+
+def test_a_game_launched_at_or_below_the_floor_keeps_its_launch_size():
+    tiny = (300, 200)
+    launches = [(800, 600), (640, 480), (746, 420)]
+    assert tile_targets(launches, [tiny] * 3, 3, floor=_RUN_FLOOR) == launches
+
+
+def test_without_a_floor_a_small_tile_still_goes_to_the_smallest_rung():
+    tiny = (300, 200)
+    assert tile_targets([(1280, 720)] * 2, [tiny, tiny], 2) == [(534, 300)] * 2

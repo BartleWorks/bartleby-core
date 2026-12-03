@@ -13,7 +13,7 @@ from wizwalker.errors import PatternFailed, VideoManagerError
 
 from bartleby.runtime import run_trace, timing
 from bartleby.runtime.arbiter import Arbiter, Owner, Preempted
-from bartleby.runtime.clients import client_resizer, heap_scan, static_routes
+from bartleby.runtime.clients import client_resizer, heap_scan, input_desktop, static_routes
 from bartleby.runtime.clients.client_resizer import ClientResizer, ConfigNodes, find_config_nodes
 from bartleby.runtime.game.game_sizing import ui_size_for
 from bartleby.runtime.game.key_bindings import GameAction
@@ -39,6 +39,25 @@ def quick(monkeypatch):
     """A wait for the pending byte, shortened. Its reads count iterations, not seconds."""
     monkeypatch.setattr(client_resizer, "RESIZE_APPLY_POLL", 0.002)
     monkeypatch.setattr(heap_scan, "HEAP_SCAN_RETRY_DELAY", 0.01)
+
+
+class _Desktop:
+    """Whose the input desktop is, as ``input_desktop.is_ours`` answers: ours unless a test puts a secure screen up."""
+
+    def __init__(self) -> None:
+        self.ours = True
+
+    def is_ours(self) -> bool:
+        return self.ours
+
+
+@pytest.fixture(autouse=True)
+def desktop(monkeypatch):
+    """The screen is ours, whatever the machine running the suite shows."""
+    stub = _Desktop()
+    monkeypatch.setattr(input_desktop, "is_ours", stub.is_ours)
+    monkeypatch.setattr(client_resizer, "RESIZE_SECURE_SCREEN_POLL", 0.002)
+    return stub
 
 
 @pytest.fixture
@@ -849,6 +868,97 @@ async def test_a_timeout_takes_the_byte_back_puts_the_nodes_back_warns_once_and_
     assert len(warnings()) == 1
 
 
+# -- behind a secure screen (core #44) ------------------------------------------------------------
+
+
+async def _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch) -> None:
+    """Ask for the small size while a secure screen holds the device past the timeout, and wait for the take-back."""
+    monkeypatch.setattr(client_resizer, "RESIZE_APPLY_TIMEOUT", 0.03)
+    desktop.ours = False
+    client.video_manager.hangs = True
+    resizer.resize(client, _SMALL_SIZE)
+    await _until(lambda: resizer._entries[client.window_handle].behind is not None)
+    assert not client.video_manager.pending, "taken back as for any byte that never clears"
+    assert client.game_size == _LARGE_SIZE
+
+
+async def test_a_resize_taken_back_behind_a_secure_screen_completes_once_the_screen_is_ours(
+    resizer, reports, warnings, desktop, monkeypatch
+):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)
+    assert reports == [(client, _LARGE_SIZE)], "whoever embeds it hears it is at its old size meanwhile"
+
+    await asyncio.sleep(0.02)
+    assert client.game_size == _LARGE_SIZE, "nothing is asked again while the screen is not ours"
+    client.video_manager.hangs = False
+    desktop.ours = True
+    await _settled(resizer, client)
+
+    assert client.game_size == _SMALL_SIZE
+    assert reports[-1] == (client, _SMALL_SIZE)
+    assert warnings() == []
+    assert not resizer.failed(client)
+
+
+async def test_it_holds_no_lease_while_it_waits_for_the_screen(resizer, arbiter, desktop, monkeypatch):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)
+    await asyncio.sleep(0.01)
+    assert arbiter.holder(client) is None
+    async with arbiter.acquire(client, Owner.MOVEMENT, wait=False):
+        pass
+    await resizer.stop_all()
+
+
+async def test_a_second_take_back_for_the_same_target_is_a_failure(resizer, warnings, desktop, monkeypatch):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)
+    desktop.ours = True
+    await asyncio.sleep(0.01)
+    desktop.ours = False  # a second secure screen, and the byte still never clears
+    await _settled(resizer, client)
+
+    assert client.game_size == _LARGE_SIZE
+    assert len(warnings()) == 1
+    assert resizer.failed(client)
+
+
+async def test_a_take_back_with_the_screen_ours_is_still_one_warning_and_resizing_off(
+    resizer, warnings, desktop, monkeypatch
+):
+    monkeypatch.setattr(client_resizer, "RESIZE_APPLY_TIMEOUT", 0.03)
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    client.video_manager.hangs = True
+    resizer.resize(client, _SMALL_SIZE)
+    await _settled(resizer, client)
+    assert len(warnings()) == 1
+    assert resizer.failed(client)
+    assert resizer._entries[client.window_handle].behind is None
+
+
+async def test_a_newer_target_asked_for_behind_the_screen_goes_instead(resizer, desktop, monkeypatch):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)
+    client.video_manager.hangs = False
+    resizer.resize(client, (854, 480))
+    desktop.ours = True
+    await _settled(resizer, client)
+    assert client.game_size == (854, 480)
+
+
+async def test_stop_all_ends_a_wait_for_the_screen(resizer, reports, desktop, monkeypatch):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    await _taken_back_behind_a_secure_screen(resizer, client, desktop, monkeypatch)
+    await resizer.stop_all()
+    client.video_manager.hangs = False
+    desktop.ours = True
+    await asyncio.sleep(0.02)
+    assert client.game_size == _LARGE_SIZE
+    assert resizer._entries[client.window_handle].behind is None
+    assert not resizer.failed(client)
+
+
 async def test_a_byte_set_that_failed_puts_the_ui_size_back(resizer, warnings):
     client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
     apply_resolution = client.video_manager.apply_resolution
@@ -1327,3 +1437,52 @@ async def test_a_trace_shows_the_scan_s_retry_inside_the_search_for_the_nodes(re
     requests = [r for r in records if r.get("name") == "heap_scan.request"]
     assert [r["parent"] for r in requests] == [search["id"]] * 2, "both requests are the one search's"
     assert [r["attrs"]["skipped"] for r in records if r.get("name") == "heap_scan.pass"] == [1, 0]
+
+
+# -- resizing now -------------------------------------------------------------------------------------
+
+
+async def test_resizing_now_waits_until_the_game_is_at_the_size(resizer, reports):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    client.video_manager.apply_seconds = 0.02
+
+    await resizer.resize_now(client, _SMALL_SIZE)
+
+    assert client.game_size == _SMALL_SIZE
+    assert reports == [(client, _SMALL_SIZE)]
+
+
+async def test_resizing_now_to_the_size_it_is_at_writes_nothing(resizer, reports):
+    client = SimClient(game_size=_LARGE_SIZE)
+
+    await resizer.resize_now(client, _LARGE_SIZE)
+
+    assert _writes(client) == []
+    assert reports == [(client, _LARGE_SIZE)]
+
+
+async def test_resizing_now_goes_instead_of_a_target_waiting(resizer, arbiter):
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    async with _Held(arbiter, client, Owner.HOTKEY):
+        resizer.resize(client, _SMALL_SIZE)
+        await asyncio.sleep(0.01)
+        now = asyncio.create_task(resizer.resize_now(client, (854, 480)))
+        await asyncio.sleep(0.01)
+        assert client.game_size == _LARGE_SIZE, "a hotkey still goes first"
+    await now
+    await asyncio.sleep(0.01)
+    assert client.game_size == (854, 480)
+
+
+async def test_resizing_now_held_off_past_the_timeout_leaves_the_game_with_a_warning(
+    resizer, arbiter, warnings, monkeypatch
+):
+    monkeypatch.setattr(client_resizer, "RESIZE_GIVE_BACK_TIMEOUT", 0.03)
+    client = SimClient(game_size=_LARGE_SIZE, ui_size=_HUGE)
+    async with _Held(arbiter, client, Owner.COMBAT):
+        await resizer.resize_now(client, _SMALL_SIZE)
+    await asyncio.sleep(0.01)
+    assert client.game_size == _LARGE_SIZE
+    assert len(warnings()) == 1
+    assert "reach 534x300" in warnings()[0].getMessage()
+    assert not resizer.failed(client)

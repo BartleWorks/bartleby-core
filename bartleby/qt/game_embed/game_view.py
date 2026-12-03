@@ -55,6 +55,7 @@ from bartleby.runtime.game import tile_layouts
 from bartleby.runtime.game.game_sizing import (
     Tiles,
     aspect_family,
+    floored,
     required_game_area,
     rung_tiles,
     tile_targets,
@@ -651,6 +652,8 @@ class GameView(ThemedMixin, QWidget):
         self._cap: tuple[int, int] | None = None
         # See set_layout: whether an equal grid by rung grows a game past its launch size.
         self._grow = True
+        #: The lowest rung of each family set_layout's *floor* names (``game_sizing.floored``).
+        self._floor: frozenset[tuple[int, int]] = frozenset()
         # The placement order of the strip, by slot, and the slot that last had the Main tile:
         # a new Main trades places with the old one (tile_layouts.trade_places).
         self._placement: list[int] = []
@@ -1127,6 +1130,7 @@ class GameView(ThemedMixin, QWidget):
         by_rung: bool = False,
         cap: tuple[int, int] | None = None,
         grow: bool = True,
+        floor: Collection[tuple[int, int]] = (),
         at_once: bool = False,
     ) -> None:
         """Place the tiles by *layout*, or as the equal grid for None.
@@ -1160,6 +1164,11 @@ class GameView(ThemedMixin, QWidget):
         launched at is the most it is ever asked to render. BartleBuddy grows. It changes
         nothing with a Side tile, whose targets never depend on it.
 
+        *floor* names the lowest rung of each family a game may go to by rung, such as
+        BartleBot's run floor: no target is below it, a game launched below it keeps its
+        launch size, and the view's own floor is the grid at it (``_rung_floor``), so every
+        game still shows whole. Empty, every rung of the family may be asked for.
+
         *at_once* asks for the targets now instead of after ``RESIZE_SETTLE``: for a change
         the player made in one press, a swap or a change of view, where the settle only adds
         half a second. A drag still waits, since its targets change all the way through. A
@@ -1175,6 +1184,7 @@ class GameView(ThemedMixin, QWidget):
         self._by_rung = by_rung
         self._cap = None if cap is None else tuple(cap)
         self._grow = grow
+        self._floor = frozenset(tuple(rung) for rung in floor)
         if not by_rung:
             self._asked.clear()
         if not at_once:
@@ -1509,6 +1519,7 @@ class GameView(ThemedMixin, QWidget):
             self.devicePixelRatio() or 1.0,
             grow=self._grow,
             cap=self._cap,
+            floor=self._floor,
         )
 
     def _targets_to_ask_for(self) -> dict[int, tuple[int, int]]:
@@ -1547,10 +1558,11 @@ class GameView(ThemedMixin, QWidget):
         return self._launch_sizes.get(hwnd)
 
     def _rung_family_in_use(self) -> tuple[tuple[int, int], ...] | None:
-        """The family the tiles are placed by: the one of the largest game with a ladder.
+        """The family the tiles are placed by: the one of the largest game with a ladder, from the floor up.
 
         A client of another family keeps its own in ``tile_targets``, and may be cut by a
         tile reserved for this one. None with no layout, with rungs off, or with no ladder.
+        The rungs below ``set_layout``'s *floor* are left out (``game_sizing.floored``).
         """
         if self._layout is None or not self._by_rung:
             return None
@@ -1559,7 +1571,7 @@ class GameView(ThemedMixin, QWidget):
         for size in sorted(known, key=lambda s: s[0] * s[1], reverse=True):
             family = aspect_family(size)
             if family is not None:
-                return family
+                return floored(family, self._floor)
         return None
 
     def set_captions(self, captions: Sequence[str | None]) -> None:
@@ -1873,11 +1885,18 @@ class GameView(ThemedMixin, QWidget):
         all the window needs, and a sidebar can widen as far as the games can shrink (#14). A
         launch is still judged as the equal grid at its launch size, by the launch fit. A lone
         client never resizes, so its floor is the size it launched at.
+
+        The smallest rung is the floor's, with one (``set_layout``'s *floor*). Every game
+        launched below it keeps its launch size, so with each of them smaller still, the
+        grid is at the largest of them instead.
         """
         count, dpr = len(slots), self.devicePixelRatio() or 1.0
-        if count > 1:
-            return required_game_area(family[0], count, dpr)
         launches = [size for size in map(self._launch_size_at, slots) if size is not None]
+        if count > 1:
+            least = family[0]
+            largest = max(launches, key=lambda size: size[0] * size[1], default=least)
+            smaller = largest[0] * largest[1] < least[0] * least[1]
+            return required_game_area(largest if smaller else least, count, dpr)
         launches = launches or [self._settings.game_resolution]
         largest = max(size[0] for size in launches), max(size[1] for size in launches)
         return required_game_area(largest, count, dpr)
