@@ -131,7 +131,8 @@ def parse_volumes(data: bytes) -> list[Volume]:
                 Volume(
                     _name_before(data, at),
                     (x, y, z),
-                    shape[1 : 1 + (shape[0] >> 1)].decode("latin-1") if shape else "Sphere",
+                    # Many zones' spheres carry an empty shape record, more of them since r815541
+                    (shape[1 : 1 + (shape[0] >> 1)].decode("latin-1") if shape else "") or "Sphere",
                     number(_RADIUS),
                     number(_LENGTH),
                     number(_WIDTH),

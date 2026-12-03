@@ -546,3 +546,50 @@ Read against r814353, whose dump was checked in.
   `Redirect Current` to `Furious Resolve`, I to III), one Ahmarra boss respelled and one NPC
   added; no shipped content names any of them. The live install now holds Ahmarra's other
   zone wads, so `zone_names.json` gained its 140 zones. Core's other snapshots are unchanged.
+
+## Record: r815541
+
+Live on 2026-12-03 (`r815541.Wizard_1_620_0_Live`), with no Test realm build ahead of it. Read
+against r815378, whose dump was checked in. No copy of r815378's install was kept, so the hooks
+were checked from the Test realm's r812087 exe to live's: every pattern had matched r812087 as
+often as r815378 (*Record: r815378*), which makes it a fair stand-in.
+
+- **Type layout:** `Window` grew 8 bytes past its last reflected member, and `ControlButton`'s
+  unreflected tail, which r815378 had grown from 44 bytes to 52, went back to 44. So every member
+  of a direct `Window` subclass moved +8 (65 classes: `ControlText`, `ControlButton`,
+  `ControlEdit`, the sprites and globes, `DeckListControl`, `SpellListControl`,
+  `GraphicalSpellWindow` and the rest), while `ControlButton`'s own subclasses kept theirs, at
+  r815378's offsets: `ControlCheckBox`, `SpellCheckBox` and the unreflected
+  `CombatantDataControl`. No other class changed; `ClientObject`, `CombatParticipant`,
+  `WizGameStats` and the behaviors did not move.
+- **Offsets**, wizwalker `19df452`: `maybe_text`'s `m_sLabel` 736 to 744 and `m_sText` 712 to 720,
+  `is_control_grayed` 808 to 816, `GraphicalSpellWindow.m_spell` 712 to 720, the deck list's
+  entries 0x300 to 0x308 and start index 0x320 to 0x328, the spell list's entries 0x300 to 0x308
+  and start index 0x388 to 0x390, and their card sizes and spacing with them. `maybe_checked`
+  (1044), `maybe_graphical_spell` (1112), `maybe_spell_grayed` (1216) and
+  `maybe_combat_participant` (1896) stay. `stale` found the lists' reflected moves and `misnamed`
+  two of the same lines; neither sees `Window`'s own `maybe_*` reads (section 4), which is where
+  the break showed. The lists' unreflected entry vectors and start indexes were taken to have
+  moved with their neighbors, and a deck read, an item card toggle and a deck applied through the
+  spellbook's pages bore that out. BartleBot's `deck_io` reads the entry vector through wizwalker
+  since, rather than through an offset of its own.
+- **Seen before the fix:** a team bot's pre-run grouping timed out on the friends list, whose
+  label (`lblFriendsList`) never read "Online Friends", and Remember Realm could not read its
+  option. Hooks, auto-select and the login worked.
+- **Unchecked, and used by nothing of ours:** `maybe_chat_channel_is_active` (1016, in
+  `ControlButton`'s tail), wizsprinter's `read_control_checkbox_text` (616, in `Window`'s tail,
+  which is what grew), and `TradeWindow`'s offsets, which are an older build's.
+- **Hooks:** nothing broken. Seven patterns changed their match count, none a scan that takes the
+  first match: `EVENT_DISPATCH_JE` is searched within 0x100 of the collision check, which still
+  matches once, and the rest are collectors, disambiguation bytes or file magic. The static
+  routes were not probed.
+- **In game, 2026-12-03:** with wizwalker `19df452` installed, a four-wizard Captain Nemo team bot
+  looped through six fights, its grouping, Remember Realm, deck reads and item card toggle
+  working, and a deck was applied through the spellbook's pages.
+- **Game data:** `zone_names.json` gained five zones (`EM_Z07_AethyrTestLab`, two
+  `KR_Z03_ShadowedCave` interiors, two `WC_Triton_Underwater` hollows); every other snapshot,
+  BartleBot's and core's, is unchanged. 324 zones' wad entries changed, and no walk grid did:
+  the Challenge Mode copy of Legion of the Deep gained three firm `BossBlocker`s, and the rest
+  rebuilt to the same maps. Many of the re-saved zones' sphere volumes carry an empty shape
+  record, which `zone_links.parse_volumes` read as `""` until it was taken as `Sphere` like a
+  missing one; the planner treated both alike, so only the map files changed.

@@ -8,6 +8,19 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Changed
+
+- **The zone maps are rebuilt from live r815541**: 324 zones' wads changed and no walk grid did.
+  The Challenge Mode copy of Legion of the Deep gains three `BossBlocker` gates.
+
+### Fixed
+
+- **A volume with an empty shape record is a sphere** (`zone_links.parse_volumes`), as one with
+  none is. It read as `""`, which the planner already treated as a sphere, so only the maps'
+  files change.
+
 ## 0.19.4
 
 ### Changed
