@@ -46,6 +46,13 @@ def test_a_volume_with_no_shape_is_a_sphere_of_its_radius():
     assert hub.rise == pytest.approx(357.7)
 
 
+def test_a_volume_with_an_empty_shape_is_a_sphere_too():
+    [gate] = parse_volumes(volumes_bytes([("TeleportVol_Teleport", (0, 0, 0), "", 257.6, 0, 0, 0)]))
+
+    assert gate.shape == "Sphere"
+    assert gate.reach == pytest.approx(257.6)
+
+
 def test_a_box_volume_reaches_as_far_as_its_corners_however_it_is_turned():
     [gate] = parse_volumes(volumes_bytes([("Exit_Volume", (0, 0, 0), "Box", 0, 600, 800, 400)]))
 

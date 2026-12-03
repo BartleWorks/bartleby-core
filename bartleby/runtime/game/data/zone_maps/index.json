@@ -4,397 +4,397 @@
   "Ahmarra/AH_Z00_BaleFlotilla": {
    "floor": "floors/866cc5f7302c8c81.npz",
    "objects": "c92e8ba5341772e031e9072f14c014a0c83d8c66ce08f016d740a59c609b33de",
-   "wad": "270dd206b173f81f85efb81fdd339070a28ec9a8a126a9ad850a4e9d1dd45b09",
+   "wad": "ef3024340ceee2aa72b271ca5ac22ae98e547f13f7fcea034c2b62fafa662944",
    "zone": "zones/Ahmarra-AH_Z00_BaleFlotilla.json"
   },
   "Ahmarra/AH_Z01_WesternSea": {
    "floor": "floors/4b35b72de06bbf8d.npz",
    "objects": "1097fc04e00402cab64bcfa6305f746a1f0b03feb29e42aa4a4787d2afa71bf1",
-   "wad": "8f8cb7661b4784be693df87b7fba9a791b65fc2508bbcdc26ed40c63702e2c95",
+   "wad": "d7f4e4a769bb7363a30d7236852a1ac07e4405a07fb58a2c1858843fbf237210",
    "zone": "zones/Ahmarra-AH_Z01_WesternSea.json"
   },
   "Ahmarra/AH_Z02_FloodedCity": {
    "floor": "floors/08600b90872bda93.npz",
    "objects": "9261ef579c7aa47c9e5076b7102d4d30c3acb645bd607c6473a907b162b26e91",
-   "wad": "ab702e89b337a3de1c614fd7cb061ecfb455401d7a0a904ff7a581973ad72339",
+   "wad": "e3cc3ec272ce614456488bbe6d1ca49eebf10f5a9f05f354b41e97e6e6131092",
    "zone": "zones/Ahmarra-AH_Z02_FloodedCity.json"
   },
   "Ahmarra/AH_Z03_IslandOfTheStorm": {
    "floor": "floors/5c7970a888e5dcb4.npz",
    "objects": "9d966e51a877dbf81dbb0ebc15f58ed1fc46be0e71df9f7ef155cd377a72c946",
-   "wad": "70e529cee1c03fed6e78d9189b34c24343bae18fbd7a6fc1db712a20d3d9aeaf",
+   "wad": "88813591bd361d9e9ab362091590fb5e5d7c00ccc7113f26321ff34d6397f93e",
    "zone": "zones/Ahmarra-AH_Z03_IslandOfTheStorm.json"
   },
   "Ahmarra/AH_Z03_IslandOfTheStorm_B": {
    "floor": "floors/12b055f003ac0d82.npz",
    "objects": "3232440f4aad0415cce13bed7d20bbbf4628e8a39dc52e46fa4a5cc4e006cf9a",
-   "wad": "be275984cb90c5c2ad2aac7c2d6581976250fa449a51f6aa2b47ddd81fe8aad8",
+   "wad": "64ee0f1b361f68ce2ed69cd9e4362d644063f4690c30eff15abd7f69c0223640",
    "zone": "zones/Ahmarra-AH_Z03_IslandOfTheStorm_B.json"
   },
   "Ahmarra/AH_Z04_PrimalArchipelago": {
    "floor": "floors/87217d837c3bd439.npz",
    "objects": "feef12ec3306e6c531ba403293f9457b1de540f26025cf69cad1171f800b895c",
-   "wad": "ed05c1405ea865cb7f0d9ea66d7a91728a2fbeb582a9574a17203dbb31c7db76",
+   "wad": "e075febfbca8817f356c85ecde93d8d9f57d92d4ada37f16f68f54f553f7f41c",
    "zone": "zones/Ahmarra-AH_Z04_PrimalArchipelago.json"
   },
   "Ahmarra/AH_Z05_EasternSea": {
    "floor": "floors/389e2b6f6cb237df.npz",
    "objects": "7faf457f007d703adbc967a64c3d12af13490e3554010d2486e4e0585524aae5",
-   "wad": "e53710ce9944d3a9d030c37dbdf8bf269a6586695b9ccc47bfeb63b85a4d029a",
+   "wad": "d53d87ae4760645620038cce11223b71d8c0a5fe400258d9d1fdf1a48b451a64",
    "zone": "zones/Ahmarra-AH_Z05_EasternSea.json"
   },
   "Ahmarra/AH_Z06_ForbiddenCity": {
    "floor": "floors/e520c264a6a291c3.npz",
    "objects": "89047d4488787c9709d57027b33c9276a8582d1458297ed35f6ca02d39be762a",
-   "wad": "0582329e489ca2dd00ae4b104b50a0a2e9ce144df4abb3de2ee7586051baf3cb",
+   "wad": "dadec0d549468a7e07c3d396179a8976ddca2a7ae3cc1fc292eefe5893307b0c",
    "zone": "zones/Ahmarra-AH_Z06_ForbiddenCity.json"
   },
   "Ahmarra/AH_Z07_AkashicCityB": {
    "floor": "floors/bed46b601a656033.npz",
    "objects": "e445fb1753996861e5fffed6396663e0766aa76a5f9a5d3832a02b05411fd19e",
-   "wad": "3fd558e68a6fd280b56b7b047126bce8a8891ee3b1b7f752e12250273b9e5242",
+   "wad": "2e0f4745ab2b629f9a29cd5fe282a0abaec2c12a0e0dde54d0c6dfca40040edd",
    "zone": "zones/Ahmarra-AH_Z07_AkashicCityB.json"
   },
   "Ahmarra/AH_Z08_AkashicCityY": {
    "floor": "floors/8eb34ac1315552d3.npz",
    "objects": "27e79b19dd53db635eec0ba55a38f4058e8762d73f135f337a21bdd35edf0032",
-   "wad": "aeb977fe2e9f98335b79e615aff3cc9f767d268c2d9cfd5f758d0c22b090f282",
+   "wad": "930d4d75e98fa4a107cf1966fa3e9ad27b9d40aa56672645ee35f2efa7728663",
    "zone": "zones/Ahmarra-AH_Z08_AkashicCityY.json"
   },
   "Ahmarra/AH_Z09_AkashicCityW": {
    "floor": "floors/9481bf2913f8f929.npz",
    "objects": "16c6e0067524f856b471e1bbd589e000470438826fa1fa2265d862078d07420b",
-   "wad": "81cc5122039de2cfc11a3b300e345f626a650a2a719ed8b27b9bd45b513f0ecf",
+   "wad": "ba19ef0cc84cb24ead38d002af41e8f737535eff2dc3945cb005d6288c424f03",
    "zone": "zones/Ahmarra-AH_Z09_AkashicCityW.json"
   },
   "Ahmarra/AH_Z10_DarkWaterTrench": {
    "floor": "floors/2111e2993ab49961.npz",
    "objects": "924262d876903958fea1aad5f236a7d60711a778b47f3121f8f71605082a0907",
-   "wad": "14c964c1d234812f79bbb87f13e2437c102dc95c181a508370dad056e64e16fb",
+   "wad": "a4d1386cfa987635621ae3526350736c2767f6696abbb7380f8721b29b3e8205",
    "zone": "zones/Ahmarra-AH_Z10_DarkWaterTrench.json"
   },
   "Ahmarra/Interiors/AH_Z05I02_RuinedHermitage": {
    "floor": "floors/67b2bd78aa95dfc4.npz",
-   "objects": "d3e6fb72161838fc46e3b2e1ac0e2f68f3116d53cbb980eb1a2371606171088a",
-   "wad": "03f4317dd30b853e4c2c839984dccd4527b3aa84f226f1cf71ea7a53fa333b43",
+   "objects": "e4aa68729c1d653910322ac6bad1d09890cfb9bff2f4769077320b02ff505f64",
+   "wad": "c48f670098e5998f446daa96419a001a5e5e23309197f024703f60e7c3d564d1",
    "zone": "zones/Ahmarra-Interiors-AH_Z05I02_RuinedHermitage.json"
   },
   "Ahmarra/Interiors/AH_Z05I02_RuinedHermitage_Hard": {
    "floor": "floors/368905c98ff6c02c.npz",
-   "objects": "a7167ea8bf21e96bded2f419ce542913f1b41e5a68d7635de115450a1d00faa0",
-   "wad": "32b8cdc17fab3d185107e1db083b17e5c21e5ba822ad44c75f34269551692ee2",
+   "objects": "c1279d4f9904d7d6068264e5435b5e5edac301e13272cfab94529e95905313c5",
+   "wad": "e3fa847662333adab4000420f775ef6d1cfd74c730178804bc474f6ec99ada54",
    "zone": "zones/Ahmarra-Interiors-AH_Z05I02_RuinedHermitage_Hard.json"
   },
   "Ahmarra/Interiors/AH_Z10I07_SkallofJudgement": {
    "floor": "floors/c7e48654eb95af56.npz",
-   "objects": "9681dfe4f9aceaafc9da7015cd4fbe0bc7f14d627b6469de2bd73201b4922c69",
-   "wad": "b01b8791249e01cfc407563fc994772812c28eb90e1e48deb41e4731bbfc17f7",
+   "objects": "57d4fcb97dcfb60f645380260f924e2404dae7cbdba1715177890e0e1e5af4b9",
+   "wad": "9a7c2f2596e2b2ea022d8b9e75743dc7eb0c98430500404bf04b167e561f4b53",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I07_SkallofJudgement.json"
   },
   "Ahmarra/Interiors/AH_Z10I07_SkallofJudgement_Hard": {
    "floor": "floors/c7e48654eb95af56.npz",
-   "objects": "83959cb8c71abab235f46a8b251150f69952a0750c9512387e1552450f63767c",
-   "wad": "0d913a54dc15c2f0605dd7dcf2808127c8ecdc60fceb01189f320c2957315969",
+   "objects": "071a6cfdf5ca287c191cce38a039046e13ecd3b987e635a01bb196c16bba4e92",
+   "wad": "45e381542c9789a2a354bf95d497745f61cf6745c05ca7f178bbab021e52182f",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I07_SkallofJudgement_Hard.json"
   },
   "Ahmarra/Interiors/AH_Z10I13_LegionOfTheDeep": {
    "floor": "floors/c7e48654eb95af56.npz",
-   "objects": "7806018d225fa98807a0a008fe4e710a34ffcbd96cc7d0902934943bc1cc0701",
-   "wad": "5689d12ddfb50a72550b782bb963f5339298459225aa838362dbec0c537fd464",
+   "objects": "fdc922505c7d4be1180080f8051509d7d6c9df890d56b4a5afcab27359d8c6cb",
+   "wad": "3f5588d1170d9b60a985d685aacfb52a93b006a90399dfe31bb6a899aec5e791",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I13_LegionOfTheDeep.json"
   },
   "Ahmarra/Interiors/AH_Z10I13_LegionOfTheDeep_Hard": {
    "floor": "floors/c7e48654eb95af56.npz",
-   "objects": "a4a40e107e7f0ad75455278600ab0cbfc5ae0aa0092152a57b49d9da0964a689",
-   "wad": "eb71d0d931a257e1b2e6b456f2cf248492d152ed5c2409cfdb604434fe0ea539",
+   "objects": "ab3d3b067eb4b84dae04fd6542e948496a54c82f14ecfa9aa7f4c8dd77773621",
+   "wad": "b1a1c34e78f589cd4db445f0e9fb65c0e820063a74631342be7b3e997a6fbd49",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I13_LegionOfTheDeep_Hard.json"
   },
   "Aquila/AQ_Z00_Hub": {
    "floor": "floors/440d980d03242b46.npz",
    "objects": "b59f5c569f30ffd3be5107bdfcb2dfbd02bc9733e0048e4623a7586d16653b47",
-   "wad": "4b3157448c0676b6124bfdd065c8c99ea13d9da80b884256c8c961d13baacf08",
+   "wad": "7a0c9ec3b548c448ff16062a3db00bbfd1118ef84ae4b3a4ba4c93774a938e1b",
    "zone": "zones/Aquila-AQ_Z00_Hub.json"
   },
   "Aquila/AQ_Z01_MountOlympus": {
    "floor": "floors/23bb1f1afacccaca.npz",
    "objects": "2d5d6adcbac4e5c4817cd8b104e86b5697727b25ae3bf7f93d438d35e5a07485",
-   "wad": "68c659f0396c3760cfdc661b6bf6c42b9f575d286bb9cced7cebe17429275dc6",
+   "wad": "6bd07b4b0f8058c97f57d626f4371e96dadac17902147c51d2a8b791a634e3dc",
    "zone": "zones/Aquila-AQ_Z01_MountOlympus.json"
   },
   "Aquila/AQ_Z01_MountOlympus_Hard": {
    "floor": "floors/23bb1f1afacccaca.npz",
    "objects": "2d5d6adcbac4e5c4817cd8b104e86b5697727b25ae3bf7f93d438d35e5a07485",
-   "wad": "a131ca3abd6043c416c9e0bf752cd66844f6aa50df430b26ebd67c66865a42d1",
+   "wad": "25439b0f4c1ae86c659a81a0f478ed15f2e2d965b385303278968513fa03266e",
    "zone": "zones/Aquila-AQ_Z01_MountOlympus_Hard.json"
   },
   "Aquila/AQ_Z02_Atlantea": {
    "floor": "floors/09b4e01d91234a55.npz",
    "objects": "29216625865b63d82ff2ef61f47c7d23de824481f897bbb868c61f9ca320818c",
-   "wad": "9fcf0502c0b4d4132f80ac73090fc2ca9ea0eaffa12a06e3b8b460ad0b6d2077",
+   "wad": "be06eed08d1d3d58522f911a50290454a5f4988c0b1d64a741faae4f3193624a",
    "zone": "zones/Aquila-AQ_Z02_Atlantea.json"
   },
   "Aquila/AQ_Z02_Atlantea02": {
    "floor": "floors/09b4e01d91234a55.npz",
    "objects": "d633f95210b80472aa6ec15ec87059b1d4ea0561b5cf3114b19f56b26e222dfd",
-   "wad": "f04f64a8491d0fcc227ca88fe3698e4cd054833123ac64ce4b16fbfeb95d3f42",
+   "wad": "8a432ee58e3babca0a6eab46aa4120d60283af10e9e5bf3ac69fd1455a3021e6",
    "zone": "zones/Aquila-AQ_Z02_Atlantea02.json"
   },
   "Aquila/AQ_Z02_Atlantea02_Hard": {
    "floor": "floors/09b4e01d91234a55.npz",
    "objects": "d633f95210b80472aa6ec15ec87059b1d4ea0561b5cf3114b19f56b26e222dfd",
-   "wad": "8161c26db8f08adf693a5fcfdaaf5e893f8e40ab8739b7bfbc9fb76f41db8690",
+   "wad": "c0ba9fadba0b08a7de1aceefb2ee5d7845b3401da8787ef1d90d071222c10dac",
    "zone": "zones/Aquila-AQ_Z02_Atlantea02_Hard.json"
   },
   "Aquila/AQ_Z02_Atlantea_Hard": {
    "floor": "floors/09b4e01d91234a55.npz",
    "objects": "29216625865b63d82ff2ef61f47c7d23de824481f897bbb868c61f9ca320818c",
-   "wad": "6f7de43041ad6aa26eb7bf5207969e36f90cb5a52d3873e6154f6f9f07bb3c8b",
+   "wad": "1e1559cf943b1f781ee8951c95656bd1dd1fae9b7fc171c82482d9a6a3aa8a0c",
    "zone": "zones/Aquila-AQ_Z02_Atlantea_Hard.json"
   },
   "Aquila/AQ_Z03_Tartarus": {
    "floor": "floors/76b0d71d2cefa2f8.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "4ea4e72e0ca716715d90cc0d926681e6fd8f7b2dea8aa8699132ec6175627f04",
+   "wad": "8f755ad7daa8db4986fdc2b20c52899c2984b25a735b44b7bc2129649f7adc44",
    "zone": "zones/Aquila-AQ_Z03_Tartarus.json"
   },
   "Aquila/AQ_Z03_Tartarus_Hard": {
    "floor": "floors/76b0d71d2cefa2f8.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "46b27efbe124e202841d8304d0e75b63d7a2d3643227b3a874930da87216a6fe",
+   "wad": "053168298ffa661027d08b8e72033cb6701ca500ef1db5054e5a23e2164fabe2",
    "zone": "zones/Aquila-AQ_Z03_Tartarus_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_Apollo_Room": {
    "floor": "floors/6368c4fad9fcf3aa.npz",
    "objects": "eabd05ff851e9b6c12258e14a6786e58b76ac8eccc09e77c5446f39fe85518ea",
-   "wad": "477724fd037dafa70c3ee4427bd3b2210d2e1db1dba4a84ea0693632d232301d",
+   "wad": "f460b0b88d5eef5fe93ec3fc6eac6b8d3bdde522366f1319ba7ceb2b4bc8285e",
    "zone": "zones/Aquila-Interiors-AQ_Z01_Apollo_Room.json"
   },
   "Aquila/Interiors/AQ_Z01_Apollo_Room_Hard": {
    "floor": "floors/6368c4fad9fcf3aa.npz",
    "objects": "eabd05ff851e9b6c12258e14a6786e58b76ac8eccc09e77c5446f39fe85518ea",
-   "wad": "04d1491cdb64a2379f88ad35ad31e70713557a7e86871dc3c9acaedc09ebece5",
+   "wad": "aa68991f9cf4698b5a887e31c1a2545508bda4f1d329539b5608d75ab06aea61",
    "zone": "zones/Aquila-Interiors-AQ_Z01_Apollo_Room_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_ArtemusRoom": {
    "floor": "floors/b244bd890c15858a.npz",
    "objects": "0ff2eb88cf125d5761980adeb720cc523f6c4ff14a63e7dfda51358cb9048de0",
-   "wad": "98540d2bf58008cbceecb44597b11e1bc3fa408232731e5ae4330d5163a24674",
+   "wad": "edbe9de857259d0b3fc2fa80fcd396021e2603c12361464154f49f6499bac1af",
    "zone": "zones/Aquila-Interiors-AQ_Z01_ArtemusRoom.json"
   },
   "Aquila/Interiors/AQ_Z01_ArtemusRoom_Hard": {
    "floor": "floors/b244bd890c15858a.npz",
    "objects": "0ff2eb88cf125d5761980adeb720cc523f6c4ff14a63e7dfda51358cb9048de0",
-   "wad": "98f8bbbc2138db25d09b18540d51b8b7ca28c680b34c735bd5f01be25ae1c002",
+   "wad": "7aea860731b4b9a88ce00e576d1f062d24edd6ff563a6f1f78a925277e852ff9",
    "zone": "zones/Aquila-Interiors-AQ_Z01_ArtemusRoom_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_HallOfBattle": {
    "floor": "floors/0e64448dc0d9da8e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "27e81d5785b32a0b3ffaf557e79353ce4863ec19852200058b736da286e6c4b7",
+   "wad": "c06a6eef0c8d64a762b9c9b040149f7a401efd3d26931ffe937364bd31dd3860",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HallOfBattle.json"
   },
   "Aquila/Interiors/AQ_Z01_HallOfBattle_Hard": {
    "floor": "floors/0e64448dc0d9da8e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "ec91a3abbcb3d7a4cad4f1d0830bed4ae5ab45ed02972a3a2f9c4ac2381e7679",
+   "wad": "dde411ae63d78aeaafa145da9a4e6e94244db1f3ff617b9643060c197d4c06f1",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HallOfBattle_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_HallOfWatchfulEye": {
    "floor": "floors/5e1d84ce44852815.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "edd6dcfe58b28779a985cc68129a38746dd5fc3ae2e2a988f2400e5f9c20d704",
+   "wad": "0763365b0b5244d6fc4431be1da50d48d578ce639338f01ee4d11aeb78cc843d",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HallOfWatchfulEye.json"
   },
   "Aquila/Interiors/AQ_Z01_HallOfWatchfulEye_Hard": {
    "floor": "floors/5e1d84ce44852815.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "c84caf0ac32b0b651a8259a33e73aab7c4900fa77029e21e9f5dfc8300fce783",
+   "wad": "76c64afb01b4b4f37c2761d30d6d1d4185c9a25968cea9daaad2e068216e26ec",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HallOfWatchfulEye_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_HephaestusForge": {
    "floor": "floors/4e53d52de9be4a11.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "e321c24273d6376a06076cf18f5a2d9f90d9ff2921b25dcc8e7d60c4f342ac3b",
+   "wad": "f52f0d1bc9b887db64d1d50cf69e406de0a3df00062632a2f848ae00ca9874a0",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HephaestusForge.json"
   },
   "Aquila/Interiors/AQ_Z01_HephaestusForge_Hard": {
    "floor": "floors/0bab70bced919950.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "e3804e5d0817e46bf9c297cdbc2850afb94a40591a40da91005a7a9aadd2e5ff",
+   "wad": "60bf5823e38b83ff34183e25db11c74cb2d10707034ee8bcd487093b1fee915f",
    "zone": "zones/Aquila-Interiors-AQ_Z01_HephaestusForge_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_PitOfNoxii": {
    "floor": "floors/6a268f25131ac64b.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "901b7f57205cb4f6f4481385e71fa3ba9a80b5c85b8e3a9a92afa77fb8e10878",
+   "wad": "004c7b41dff108dc804e41f192efc8486f3cb3c75fee8d041f3524c6a87dbf53",
    "zone": "zones/Aquila-Interiors-AQ_Z01_PitOfNoxii.json"
   },
   "Aquila/Interiors/AQ_Z01_PitOfNoxii_Hard": {
    "floor": "floors/6a268f25131ac64b.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "913af052b79568b5dd29c3b5a79e0be7267afdb9b1fee54555c547c1c9b135ef",
+   "wad": "a52dc9fa37daa177bfbe2c324d3c64d3a1cc12bfb1ecc51d2849a7770596b088",
    "zone": "zones/Aquila-Interiors-AQ_Z01_PitOfNoxii_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_TempleOfSisyphus": {
    "floor": "floors/4046e40e957e8c79.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a140f97dca2a418b11c3ff2d9faf595b0957b67f2b3ab328953757cd1b2a2599",
+   "wad": "7486e5ddea8edb0a786ed1055486bdbd1b7544b9935a7595b53bd0706b055467",
    "zone": "zones/Aquila-Interiors-AQ_Z01_TempleOfSisyphus.json"
   },
   "Aquila/Interiors/AQ_Z01_TempleOfSisyphus_Hard": {
    "floor": "floors/09ffc467ef77f5bb.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "e7e2700b9ed36de8e380cca0c7fce513fb43700801d0e245d19594000bef1d2b",
+   "wad": "7e6a65e9be3a0b5a1dbdee09406c882b825149fad188beacf23e632a2f622ab6",
    "zone": "zones/Aquila-Interiors-AQ_Z01_TempleOfSisyphus_Hard.json"
   },
   "Aquila/Interiors/AQ_Z01_Throne_Room": {
    "floor": "floors/149dd3fa88645552.npz",
    "objects": "913b0804446fdb08735d3014e397ea2751bdfa6a0aa8e7090d73473b6cd07dda",
-   "wad": "d8e49413a1f0a573072734f54a2b2dde35916a1d9c0b47644afe834748069b62",
+   "wad": "c82b5e8f4efbf57fd63c32f403d1eb76acbf2d66a0d285526e926366e4f668b1",
    "zone": "zones/Aquila-Interiors-AQ_Z01_Throne_Room.json"
   },
   "Aquila/Interiors/AQ_Z01_Throne_Room_Hard": {
    "floor": "floors/149dd3fa88645552.npz",
    "objects": "1e0152e00f0047051a6de484c74ec6f3648128e2ad592258e315cf8e0a20d252",
-   "wad": "9a5340f2299fc2c708e8dbc08e99cee2b5a25e388e27fe8ff6cc97d24377c980",
+   "wad": "92a96734796148f2cf1ce031e95021adb0d4d2373a22a681e85c8347501ca871",
    "zone": "zones/Aquila-Interiors-AQ_Z01_Throne_Room_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_HallOfContriver": {
    "floor": "floors/6e3069ce376fe9e6.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "6d47f706bbae3f4efbeab54125e6a25ab59998e5d20914d5469fd547aa48ffd4",
+   "wad": "87fbc1728238bdaca96346916aae43ef6080e53550e960302a3d5659e064c4da",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HallOfContriver.json"
   },
   "Aquila/Interiors/AQ_Z02_HallOfContriver_Hard": {
    "floor": "floors/6e3069ce376fe9e6.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "7999fd8917a3a878392a88a6c1f249711557c9f936d646ec347df035bbec0d0b",
+   "wad": "845fed538d5870ac5239f2f51c96684fbf786a2ab2ea1cc65828703145a282a9",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HallOfContriver_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_HouseOfFury": {
    "floor": "floors/317819e91d8ad018.npz",
    "objects": "5cb88730e1f598f51e0cd6b6eaac79b2c47e0c67592c2eb4a5367c8b11572f71",
-   "wad": "6a8424978da19a8da9946d239fa78cf3229ce214ea40f5f2fe0f3bc57f4d5afc",
+   "wad": "423ffac84c5865f9fde048091e79fbe13b9f957a975e3f8d1c327cf8f9e6939b",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HouseOfFury.json"
   },
   "Aquila/Interiors/AQ_Z02_HouseOfFury_Hard": {
    "floor": "floors/317819e91d8ad018.npz",
    "objects": "5cb88730e1f598f51e0cd6b6eaac79b2c47e0c67592c2eb4a5367c8b11572f71",
-   "wad": "475c8fd31eca7d3ecd13eeaa14bcc2283749f9b12f602d04fabceb49046ed62e",
+   "wad": "a914c880a2187fe844f4c0557f1ff502f8c4bee8bb686d20513e1bb294eea5cb",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HouseOfFury_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_HouseOfLostSaliors": {
    "floor": "floors/aaff91e643d304fd.npz",
    "objects": "7761c98d8072e827e42c825ad90a530b47868cf32c508d0fa5494d26c59827bc",
-   "wad": "89c7dfe0e3073ef3df41cc8f8c154c9cdca0119ef84348cd66d45eb8d6b2877b",
+   "wad": "8fd92709e76965569c232ccb4ce5b0e3ae51564ddd06dbf87247b65bf99a7041",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HouseOfLostSaliors.json"
   },
   "Aquila/Interiors/AQ_Z02_HouseOfLostSaliors_Hard": {
    "floor": "floors/aaff91e643d304fd.npz",
    "objects": "7761c98d8072e827e42c825ad90a530b47868cf32c508d0fa5494d26c59827bc",
-   "wad": "aad5d7387af3e39dfea37cc820062c858cb2e31dfdbef8b60e3bca2cf1034e85",
+   "wad": "1fc15cb09bd68a7a0f7c6b4c9ed67451fbd26b6bd1977cdcf9b6092cd1f149a5",
    "zone": "zones/Aquila-Interiors-AQ_Z02_HouseOfLostSaliors_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_PirateShip": {
    "floor": "floors/4e3e5d581e39ba32.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "c741ca8e5fcc9402d9c6cd7ebb37b5994a35a1e3667f234924c12a5d29e69603",
+   "wad": "4410a5d00ddc32dcccfeb2a61d43b375a38133fe2cd629920d2c0d622ccf565c",
    "zone": "zones/Aquila-Interiors-AQ_Z02_PirateShip.json"
   },
   "Aquila/Interiors/AQ_Z02_PirateShip_Hard": {
    "floor": "floors/4e3e5d581e39ba32.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "e8dc2c10a9a8215005998793738be70b35f1c2eac3771caa3a9ca1a21549d38f",
+   "wad": "ad2401cad26c5898c8bfcea980a87652738d91de526de1ea0fd22d1b911a8b8f",
    "zone": "zones/Aquila-Interiors-AQ_Z02_PirateShip_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_SirenPuzzleRoom": {
    "floor": "floors/11553082be3e8372.npz",
    "objects": "9ecf44efb21abc1ed3f51a6fa0846fce8fbae6925de911a7f009ddf632828620",
-   "wad": "8a1fb8caf4b06ce73fce64faa2f045c6152d2ab76c2e801412d12229690dc138",
+   "wad": "e0dbed04caa7dceea0db436c2822d7e5c030600576bd8d95b5df98094d4dfce0",
    "zone": "zones/Aquila-Interiors-AQ_Z02_SirenPuzzleRoom.json"
   },
   "Aquila/Interiors/AQ_Z02_SirenPuzzleRoom_Hard": {
    "floor": "floors/11553082be3e8372.npz",
    "objects": "9ecf44efb21abc1ed3f51a6fa0846fce8fbae6925de911a7f009ddf632828620",
-   "wad": "7687073b18175c043ff7326749f525803fb6bccd1cf78e5f3dd49346345e77f4",
+   "wad": "9ce3ab6d78488f0ceb6910137cfe4b01b98b006adbf88a2c08a59d3a76f4e160",
    "zone": "zones/Aquila-Interiors-AQ_Z02_SirenPuzzleRoom_Hard.json"
   },
   "Aquila/Interiors/AQ_Z02_ThroneRoom": {
    "floor": "floors/ac6d5bc020c971d3.npz",
    "objects": "c4caa72e4b26754f12713682ff4393f4e5ea8e8b34e9fcba61d43a3fcd9fa3bf",
-   "wad": "fe996252b0c3ac277a862dbc7c7ff0a8a1139ca1ab8ec163d986d45a4d982684",
+   "wad": "8086c60447b8d3cf80efffcac0711d3ef98759a67e130e4de5e7d6a3c530da1e",
    "zone": "zones/Aquila-Interiors-AQ_Z02_ThroneRoom.json"
   },
   "Aquila/Interiors/AQ_Z02_ThroneRoom_Hard": {
    "floor": "floors/ac6d5bc020c971d3.npz",
    "objects": "20a2a4e50388781536b4c4757fc6d5bbe5e336c911576bcb2f211deb846fca63",
-   "wad": "c83c634e0956db59173f18ef3dab2f6198d539c7bde670270bbafe5b3fd41a8c",
+   "wad": "3c18d3c06508aa40492b045631b97c7fa7f030cf3a04b1128006426a9f2f7c90",
    "zone": "zones/Aquila-Interiors-AQ_Z02_ThroneRoom_Hard.json"
   },
   "Aquila/Interiors/AQ_Z03_CavOfNyx": {
    "floor": "floors/333c760c59e80306.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "fb939dc9a9e0ee4b14cb438e8f33376fb5abf4d07d20af79cc93deadc346e997",
+   "wad": "b038200cec8cd2ef29e039c51877e8bd23880f1b008d7504581608d44bc3fff6",
    "zone": "zones/Aquila-Interiors-AQ_Z03_CavOfNyx.json"
   },
   "Aquila/Interiors/AQ_Z03_CavOfNyx_Hard": {
    "floor": "floors/f5e872c6816dab91.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "db80af4d2ba5ac7722f50d332abcbdd0abd769609555226cff973eb0d448f4b9",
+   "wad": "e295fd5e02a873c29e7ca417f099a84f16df2b6a61f1002f29c136c44d9e0887",
    "zone": "zones/Aquila-Interiors-AQ_Z03_CavOfNyx_Hard.json"
   },
   "Aquila/Interiors/AQ_Z03_HallOfHades": {
    "floor": "floors/70b60a5143483bc8.npz",
    "objects": "ba05aac48523fc3d50113ad1eeb48470925138845f989c664b9fe6d001fd099f",
-   "wad": "de87f84072b791a86c6688f9e0ad3f5814d3d0e721293d9890d12555a2ff0341",
+   "wad": "eb0849c05e7dc7221dd5d6c8b1a4e9984a7e15edfc37e27de005f857f3e8a401",
    "zone": "zones/Aquila-Interiors-AQ_Z03_HallOfHades.json"
   },
   "Aquila/Interiors/AQ_Z03_HallOfHades_Hard": {
    "floor": "floors/70b60a5143483bc8.npz",
    "objects": "f31600e2f6d76fe2aef70a768ff5572a703b9fbf0dd138ea78ac5c739d4b8779",
-   "wad": "7a4f1780a0ca80bc40816a932fe69dc4ea71106448cd0b62d0e800af8e49a701",
+   "wad": "5ebe3fb70feae8a8744136b0daeb36b6d1d71eee672449d21301d65085631988",
    "zone": "zones/Aquila-Interiors-AQ_Z03_HallOfHades_Hard.json"
   },
   "Aquila/Interiors/AQ_Z03_HouseOfFaun": {
    "floor": "floors/1049a964ae2ba929.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b1cffac916f52d3846a99f5f061d5c21acd39c3fe65789eec22da6b62ff97438",
+   "wad": "5ca643094686a73c08cdde23978f6513bfb20da554cb5441eb728013139aa820",
    "zone": "zones/Aquila-Interiors-AQ_Z03_HouseOfFaun.json"
   },
   "Aquila/Interiors/AQ_Z03_HouseOfFaun_Hard": {
    "floor": "floors/1049a964ae2ba929.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "91d9c3a8bed266a8f909fb2a92489c7fb418f8d21cff848b5dbb3c5c82016c81",
+   "wad": "91fe70eb3a216087bbdefdf9cd2e306286666b69728bc9eb804b8a24c2866720",
    "zone": "zones/Aquila-Interiors-AQ_Z03_HouseOfFaun_Hard.json"
   },
   "Aquila/Interiors/AQ_Z03_TempleOfLonging": {
    "floor": "floors/8acf3a24c4317316.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "0448c4875f656d7f5ae9ae3e854f457bc51bd10b28dc710a52c34e0d24fd68fd",
+   "wad": "b00cf07d56a9e94df36c5a207dc98738f59392a1d03f3204fc7d487fa05946b5",
    "zone": "zones/Aquila-Interiors-AQ_Z03_TempleOfLonging.json"
   },
   "Aquila/Interiors/AQ_Z03_TempleOfLonging_Hard": {
    "floor": "floors/8acf3a24c4317316.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "d1ac27e69fa16c06e1aaed9fe2667dd148a07c3209e22574b5b132a5a56fcfcc",
+   "wad": "1399cf9d1d704d979beffb6237cf665227df51237aa4297aff610206fa2ca73d",
    "zone": "zones/Aquila-Interiors-AQ_Z03_TempleOfLonging_Hard.json"
   },
   "Arcanum/AR_Z01_Hub": {
    "floor": "floors/00c42bf94db03898.npz",
    "objects": "b8021a5040fb6516e38d7e770f7b0f5a2288aa7308448b79e63541c1ffdaf522",
-   "wad": "688a81e37c3b77095d656219f43dd813914c21a2dd4819ee9e6ad7dbc5d93d9f",
+   "wad": "33d2cee4f2ea07d99f8a5f5a4a58a330634cba1fdd87e21f27d282dd3a6e78a8",
    "zone": "zones/Arcanum-AR_Z01_Hub.json"
   },
   "Arcanum/AR_Z02_LowerDecks": {
    "floor": "floors/3c8faa9626856c21.npz",
    "objects": "4360ee98fdc940e5c1fb144064942e0f3916587780d32c681973a3b0ffbe95bb",
-   "wad": "a93deeab7e478e71e81c091fdd94d21c692591eb76ce5d61f7ae18970d475d42",
+   "wad": "6a5dc8dc6211be3bdbd619a25325b46d9ee9deb9c89dc16aacecef0848b12e4d",
    "zone": "zones/Arcanum-AR_Z02_LowerDecks.json"
   },
   "Arcanum/Interiors/AR_Z01_CursedRepository": {
    "floor": "floors/669f4e0bdc6f6c27.npz",
    "objects": "7024317ec97a5d7259b3d3e2946ab81aa048c796e6f7833f08c3afc59ad9ab5a",
-   "wad": "f5ebc826fde6207e84b6c96892f5078042d6b996622241350483f735c45c1299",
+   "wad": "1f3c3ccfee5a47d9df42427b50f6bf6aa863bdcd3eb9711fc42b590249d79fcd",
    "zone": "zones/Arcanum-Interiors-AR_Z01_CursedRepository.json"
   },
   "Avalon/AV_Z00_Hub": {
@@ -772,103 +772,103 @@
   "Darkmoor/DM_Z00_OutsidersCamp": {
    "floor": "floors/6b1d30d9c69d926b.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "ab22507c676f12889954bbc1de38c096699bd872c19ddde5897808f5aab7d9eb",
+   "wad": "a5f28d945aa2c65564de5de4d902a6d3be8d5887225e5fa8469f4e9aed582fef",
    "zone": "zones/Darkmoor-DM_Z00_OutsidersCamp.json"
   },
   "Darkmoor/DM_Z01_Graveholm": {
    "floor": "floors/d0a6a93027b41207.npz",
    "objects": "54bf3a46ea399d627ee5ec05ebc3ad0c5320b92d6c9ef7323c40e4bf51ae864c",
-   "wad": "bfdf9faf072d4c6a6692dd336222bd762008034439bf33db2c10aeaeb4ffe5b6",
+   "wad": "69a76f562defddd9de18c7e965590fa1b20e9b2cb0c8b2cb121a6854aeda2fea",
    "zone": "zones/Darkmoor-DM_Z01_Graveholm.json"
   },
   "Darkmoor/DM_Z02_MortalPlain": {
    "floor": "floors/4697f7937d180384.npz",
    "objects": "49863355312662a97c9905883df383a148001e2c3748093162a25df85ccfc343",
-   "wad": "8804898bdecc33d1af00b16dbca262bf721e0574a2ee311a73a84bfbfdb7ad0c",
+   "wad": "0772932ff3e6a4003cdaf4c5166b7e3f490b9810a79cfc746b83672a9bb9186d",
    "zone": "zones/Darkmoor-DM_Z02_MortalPlain.json"
   },
   "Darkmoor/DM_Z03_HowlingLands": {
    "floor": "floors/c2324aa90714ff7b.npz",
    "objects": "6c4f4bf5111c57ee3b8d176a87fc2186968c851b998007d20d33b7d18203f98b",
-   "wad": "0ab50a5290c26f90a92e407ab75a4784c9e86526ac039af4058af6bef760066c",
+   "wad": "71e0803e3a7cefe24591acbdc8c265681f9f084211925d2e9a9fd5ce64a6995f",
    "zone": "zones/Darkmoor-DM_Z03_HowlingLands.json"
   },
   "Darkmoor/DM_Z04_BlackLagoon": {
    "floor": "floors/2d3be77c23febe53.npz",
    "objects": "c54db59a9b6e96eebab04ac7884ebd512e48cea9a14b58c2d0ce839bfe25fbe3",
-   "wad": "d2d4a966ea625323909d4a20ed1bd470abdf9958415cfcab524cf40d1b041530",
+   "wad": "7caa788a92ca17fd9c5283a991e8f018a0d1ea5f64f6845d8b91805e185476da",
    "zone": "zones/Darkmoor-DM_Z04_BlackLagoon.json"
   },
   "Darkmoor/DM_Z05_ScholomanceEntrance": {
    "floor": "floors/be6b3ad4dd437af5.npz",
    "objects": "3532c7c568d742b9b6648956f65fa7f3b90a9535d0a6bd60d3fa2e4c1a5339f0",
-   "wad": "a1af0630cd2a9c7b571ef8317ab4af633e568146c6ef31407b4cf7224ce0203a",
+   "wad": "755e76b4b48e1ccfac6aca90033850628a507e60123966a3d09077033badeff5",
    "zone": "zones/Darkmoor-DM_Z05_ScholomanceEntrance.json"
   },
   "Darkmoor/Interiors/DM_Z01I04_GargoyleWatchtower": {
    "floor": "floors/913185113039e452.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "6b5c2742bf728c85f801b8198005c64eadf5dc5bd89d595071feef64f6dfa804",
+   "wad": "582abef5183e6b43f4ba587dc4571d49c4486d08fd06c32a20a05302a4791a45",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I04_GargoyleWatchtower.json"
   },
   "Darkmoor/Interiors/DM_Z01I04_GargoyleWatchtower_Hard": {
    "floor": "floors/81de0b7572e064bc.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a00fbbf5ec28b590288f86f5b0cb39b517b78515158622eb4620fee57a21c7cb",
+   "wad": "77b6e32f3307c562ee32b8aefff9aa595759e5045f69a7ec60a7a8fc174038c9",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I04_GargoyleWatchtower_Hard.json"
   },
   "Darkmoor/Interiors/DM_Z01I11_ParliamentOfNightThroneRoom": {
    "floor": "floors/8db90ca1d26fdfa8.npz",
    "objects": "fc44526916eaad002cc2ddd2652530cc492c722008617fd44cbc42cb2cc46a44",
-   "wad": "b3311c90fa2e99c89a6d0319b25ea4c9b842ce14328a637622eea14c1dd5103a",
+   "wad": "8505bab49dc594c55d0d713e5ffc4c607fd3cbb8d79847954a8748389a46ccf4",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I11_ParliamentOfNightThroneRoom.json"
   },
   "Darkmoor/Interiors/DM_Z01I13_SecretLab": {
    "floor": "floors/23bd3190b204756b.npz",
-   "objects": "99d9eb59a2763637c7c6e60ca283aedb8158bee644a17c7fcc7226da220081ac",
-   "wad": "58ff3ca6627b4b319696c8df6ba057203d8699d0fac9869e2e8f66267e76025a",
+   "objects": "112110caa21ad1de84bf80d6b30362acbe280552ad56f6b7ee28208385ab67af",
+   "wad": "1671b3103e6640d1ace33b0488e063c9cd04d4633684b701ae47f0e0a4b85608",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I13_SecretLab.json"
   },
   "Darkmoor/Interiors/DM_Z01I13_SecretLab_Hard": {
    "floor": "floors/a951b1004e5ed405.npz",
-   "objects": "7fefd6ab4c40c87c1c6dcc3ac878922a809cb52f5b75b58af330abceb0598a27",
-   "wad": "17fdff0805e1a0e983abca08559ad29074323f7d950cff6a03a55516fe6298ee",
+   "objects": "f40e142ba2b8f65c01a248c62380e196a1dd44c52a25b6165fd16bdaa1445c3a",
+   "wad": "690dec7b710d32b368b809940e4f9750277a2db023e607e410e05e5a5f243074",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I13_SecretLab_Hard.json"
   },
   "Darkmoor/Interiors/DM_Z01I17_SandersonHouse": {
    "floor": "floors/1eb6f87e2726d21b.npz",
-   "objects": "51165c0794fffc037f9b3801e5bb3b75f89896e35235d61d85291e19c32d40ae",
-   "wad": "f7347ca684fab7b65828dc6deeb9d0d4fdcab160b95fa2b75db621ecd586484c",
+   "objects": "03b0c310d1cda2e284fc5a0a1f3796239493a05ce4000dfbb7db86bad7fc2ce5",
+   "wad": "501ff6f26af6a9ccbf2735efc4d8d6d83f6b8b7bb492d156122eda2b518a5cba",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I17_SandersonHouse.json"
   },
   "Darkmoor/Interiors/DM_Z01I17_SandersonHouse_Hard": {
    "floor": "floors/1eb6f87e2726d21b.npz",
-   "objects": "23a4701d432de21c6c908cae759ccd808c11288652c51660cc31f215a8228f56",
-   "wad": "aaa4a6419a7aca8dd5d41d8161faeef207a1b4ed78723dc63e9cac15e9c2527e",
+   "objects": "0a8a10b64a433fdd1c4830a882c5c4f373a517e64dfbb4f9c4b22b0496050d56",
+   "wad": "019ed37a20a2901a45c562d69e16e9aa09c90944f83caaf774cb38554fd6faa8",
    "zone": "zones/Darkmoor-Interiors-DM_Z01I17_SandersonHouse_Hard.json"
   },
   "Darkmoor/Interiors/DM_Z04I08_BogOfVengeance": {
    "floor": "floors/f91fa51790333ff6.npz",
-   "objects": "88e89bdd9bbe292c6a69b7310d063187f8b6e690a88f2494691a610ea2b35f32",
-   "wad": "296cf5057579fed6b5ac71f9e62d5bd3464b6844b619f6029c5c3147470d3105",
+   "objects": "5ae062538795d4b6c6c7a883b77a0e0052de6d8b9d9e134a35ade1d0ea09647d",
+   "wad": "e6e36a96e73fe07cb4b776d7ce91a0dc9710fd73c76aa2587de3796ee8b7ef84",
    "zone": "zones/Darkmoor-Interiors-DM_Z04I08_BogOfVengeance.json"
   },
   "Darkmoor/Interiors/DM_Z04I08_BogOfVengeanceAdv": {
    "floor": "floors/60c20b79d3ff98c7.npz",
-   "objects": "df6f0a7274dd93f6f7a65ce3669f63b6f8c914cd4fe1e3fd70744baebf80e437",
-   "wad": "f7ee45cf1cec5ea3a0f1b0dc314fa38f39d20be446a243599fd3a103000d60c4",
+   "objects": "339a77ea8fc9fae2f2800fe5a79de006a709974f4b475a6bce86460cc4aeb39d",
+   "wad": "1b2f792d394e795f00918ae4d2c1a67bbf010c437d3f35ec6675b2761cacc45a",
    "zone": "zones/Darkmoor-Interiors-DM_Z04I08_BogOfVengeanceAdv.json"
   },
   "Darkmoor/Interiors/DM_Z05_HereticalAcademy": {
    "floor": "floors/8635cfb2c949546c.npz",
-   "objects": "13ab56e986f60e7f387004c7606a9872473bb1123adffb941b1bf896ed7cdef9",
-   "wad": "a9fb77d1056d27fea339021380d1a7ff6a187ab7646517d0ca46182699c39f4e",
+   "objects": "263e536cef7bdb660f23b900212a63327ad26068f43d4e1d2f5bfbc139004452",
+   "wad": "01cf18ba1b165ba75af1d3f54235c7432ebc32ec8d381c5ee87f89db1f7d7b58",
    "zone": "zones/Darkmoor-Interiors-DM_Z05_HereticalAcademy.json"
   },
   "Darkmoor/Interiors/DM_Z05_HereticalAcademy_Adv": {
    "floor": "floors/a1f0f9d31f8a08bc.npz",
-   "objects": "f8174045794038fde1f2c361f05812706c835cece3365c63fadb4815ac010af3",
-   "wad": "7fe1f6732a12df2fde7f91af98507a593f1061358df7ddb5a710c40fd72a9cf3",
+   "objects": "539bd4ce7501d9396c064997364ccf0e0c6ad4a0cce8984aaad0d82df8605ef2",
+   "wad": "e9f7c62954625db50d286a79e59de33cfd631f13e27bf72ebe4859385b76e2a2",
    "zone": "zones/Darkmoor-Interiors-DM_Z05_HereticalAcademy_Adv.json"
   },
   "DragonSpire/DS_A1_Knowledge/DS_A1Hub_Library": {
@@ -994,169 +994,169 @@
   "Empyrea/EM_Z00_Aeriel_HUB": {
    "floor": "floors/a77ce55bb260d95e.npz",
    "objects": "f767eea1e63ab94760a39dbf1d11881f2bc6cdc4e50da7fdd8706d9c7f3ef6d1",
-   "wad": "88c82af3194dee8c5a03b101ea99e0873231647604469217e322b0461b9cea79",
+   "wad": "6fddc3ee1818ba6372666f2e4843e9bfb2236fd79cf2c86a9aaea555a66a1a43",
    "zone": "zones/Empyrea-EM_Z00_Aeriel_HUB.json"
   },
   "Empyrea/EM_Z01_Jungle": {
    "floor": "floors/18dba17272d1e25d.npz",
    "objects": "6c916db4daad40d284417edee032cebc93d4f80ba8348f6998f7ee00b66d1680",
-   "wad": "c2eb8b2938bf7ececdf0569bd19a95df7f79c3e4bf0df3aaa998102f6e61c5e3",
+   "wad": "0822191c3812239ca451e5156a2f8d7919db85639d295d491aed8066efd256b4",
    "zone": "zones/Empyrea-EM_Z01_Jungle.json"
   },
   "Empyrea/EM_Z02_Zanadu": {
    "floor": "floors/a780b97c65d1b2a1.npz",
    "objects": "e3f7ea9b40638a26f13ae0e53b867ef12a6542e0103a5ac701459b2d1ecc0212",
-   "wad": "d8d62091c1ac063e0a81831864afdcbc4ce5105e1f670fb491ce0f42550d4be8",
+   "wad": "ecb103eb98f48504928aab9f3d2aa810ded8885586a0a982e2c956988a23b758",
    "zone": "zones/Empyrea-EM_Z02_Zanadu.json"
   },
   "Empyrea/EM_Z03_OuterAthanor": {
    "floor": "floors/05f2886a27c1f89b.npz",
    "objects": "181c8cc4eae3b46db5ba54a2ab6e22366c3be0d038ad33ebafc16f5e3c3a58a8",
-   "wad": "a25ce47ea947e39d6cce54202fa563c2bfaba2369915bd21991ea4295686adc3",
+   "wad": "076addf1759f3299adf13ff08af7640fd9311bb3b933f3aba9f6fedc57827c97",
    "zone": "zones/Empyrea-EM_Z03_OuterAthanor.json"
   },
   "Empyrea/EM_Z04_InnerAthanor": {
    "floor": "floors/44b6e04c9e03b852.npz",
    "objects": "15cc177fe70755046670df958341161c0a88587c51f185c59857bf4f99048b32",
-   "wad": "2698848f682361d232b4eb809dc0986cd72cf62c1b45d3d59f8ae5a5cdea7c9a",
+   "wad": "bacb72dfaa6393f336e395c829be68170a5195ff1949cf86365e6f3e2ad68cc2",
    "zone": "zones/Empyrea-EM_Z04_InnerAthanor.json"
   },
   "Empyrea/EM_Z05_Sepidious": {
    "floor": "floors/9f29368ff8bf0856.npz",
    "objects": "6345a5eb1f6de986b0394ae9c6b02f81df0d2235c61851b217fb6029968b1645",
-   "wad": "91160c2767d606c004d6466c49c2e4d15be4ac469a30718dff5de10472157018",
+   "wad": "d8558259018af18186ab154ce323e08c907ef7c035309dc5677d75158e1316b0",
    "zone": "zones/Empyrea-EM_Z05_Sepidious.json"
   },
   "Empyrea/EM_Z06_NimbusHanger": {
    "floor": "floors/4a5ce026fb925bd9.npz",
    "objects": "1d33b02fa3399bb16e77cfa42bdf13159d8acbbc0559dc9918c0396eb04f44df",
-   "wad": "b1e313e848b866ba5e15181bb90e3f0be492f49c7021911cae814d59defc058b",
+   "wad": "0afca9f9e3638e44466bca2a2944ebf23f6b472da341c494b5759071c66d7bab",
    "zone": "zones/Empyrea-EM_Z06_NimbusHanger.json"
   },
   "Empyrea/EM_Z07_NimbusCitadel": {
    "floor": "floors/4012e3c1f6d2dee7.npz",
    "objects": "24f22114e6c52c16373339fe393dab63453837626f2b436d84ab2f41cb25e83d",
-   "wad": "ae2ce599905f563787adf7b76efa70bc0a5f9d91be8491ec2387c7f4756769a6",
+   "wad": "7f2131b7b625eb95622e86455e1d73c3a37216782958d797dea74c9c7490e8d6",
    "zone": "zones/Empyrea-EM_Z07_NimbusCitadel.json"
   },
   "Empyrea/EM_Z08_SWAeroplains": {
    "floor": "floors/d70a4f586cc80a41.npz",
    "objects": "8c59212237cf8ff061a1f4022f6f17041cb9f56a3c301be4bc99bd1355c5662f",
-   "wad": "1eaedf78ff1648ae3e5446407992704f57ff64ffccbf36bd58e2be078e801426",
+   "wad": "780e739828199d84175b1b4424eb49f2c9b4eafde69bb53cc8f88ceeb003487e",
    "zone": "zones/Empyrea-EM_Z08_SWAeroplains.json"
   },
   "Empyrea/EM_Z09_NWAeroplains": {
    "floor": "floors/3de0040606c90886.npz",
    "objects": "ccd74d1c9e6208d4626622cb11a54821c85972123381aedb5560bfc328d24f7b",
-   "wad": "04d3525021d1adfc334f8f5e89e856fb9af9a707afea41459ad8059301c2746e",
+   "wad": "290dd73ae148737106406a2c2c434f7056cfbbe62f73a86344bdeaae1db908b7",
    "zone": "zones/Empyrea-EM_Z09_NWAeroplains.json"
   },
   "Empyrea/EM_Z10_PortAero": {
    "floor": "floors/46a9b3c272dd7580.npz",
    "objects": "ccd74d1c9e6208d4626622cb11a54821c85972123381aedb5560bfc328d24f7b",
-   "wad": "a4ecbbd2bfbef35e2ea3e9a758ccc442661ab54340c6c06bbc63d7641ab80fd0",
+   "wad": "3f45f966e209c6b6a93dd8913082c735b48e854be9d861a3bd7b108a1d75065c",
    "zone": "zones/Empyrea-EM_Z10_PortAero.json"
   },
   "Empyrea/EM_Z11_VeloCity": {
    "floor": "floors/250ba0936b33a8b4.npz",
    "objects": "a2656302b33a49bc2cbfeb8059c9d8de8b3bf9f9d8add5b76f7a575b117cd6f5",
-   "wad": "e3aae1c79c479d168f925e5b64e6addda9909f6e167d28979d445af81da2e703",
+   "wad": "8dd11cf78e4b0bc2260343124c4504d7e754ff6a2d417805cc19a6d164cf2a98",
    "zone": "zones/Empyrea-EM_Z11_VeloCity.json"
   },
   "Empyrea/EM_Z12_LandingZone": {
    "floor": "floors/7db987f8cccedcbc.npz",
    "objects": "d42b6e42a69e82db01adfe93c2c45bcb66bcbc99c817ce7bbcdad617feda44d5",
-   "wad": "afd676f01dcfadcc0a828c6874532b88640889740fbf9a72422239b6846e77e5",
+   "wad": "b8e76cacad9d2525ccb6a01afafc621edf1d63cfb86f1d1c94c7097fc401e36c",
    "zone": "zones/Empyrea-EM_Z12_LandingZone.json"
   },
   "Empyrea/EM_Z12_SamsaraVillage": {
    "floor": "floors/4fe61e5aba140822.npz",
    "objects": "5efb5023f917ca24da301fda81fa7cf98531defde034bac8eb034e133dd10497",
-   "wad": "c2c9d6f132a9f9ef80702f09599675c4580d93de0e16e902133a24b6ac323193",
+   "wad": "d16d2bf9f4bc21b5cc83a17346677c2486b61ad6e28f1c6c541be1dc329669ec",
    "zone": "zones/Empyrea-EM_Z12_SamsaraVillage.json"
   },
   "Empyrea/EM_Z13_SamsaraDestroyed": {
    "floor": "floors/285592bda63c0ee0.npz",
    "objects": "6bc18aa84264dfad5beec8c5d46cf8d7cbee1dc8b29041185075e4da81770404",
-   "wad": "a94506532e5b4d755a2b9c7e494c4e1d0bac7f8fb3c90bf35b33539bc64ea4fb",
+   "wad": "0051853377a084ca944e5884c13682f4fc37b6446ac3400c19c568ec0e391646",
    "zone": "zones/Empyrea-EM_Z13_SamsaraDestroyed.json"
   },
   "Empyrea/EM_Z14_ChaosJungle": {
    "floor": "floors/ce1125408f723c20.npz",
    "objects": "b5415c61db31a9c3f2d6f3d3e59fc4eba0100542e4e38a5848e6d8514411f478",
-   "wad": "539aeb3b11cf18524b5f1720a132f6a0723d67b6d3450354e68ab3d93c5dbdfe",
+   "wad": "cb7635fe354fbcfd1236b6174b3f5dddfc54ffbbec679e7e8a6d34700d0cffce",
    "zone": "zones/Empyrea-EM_Z14_ChaosJungle.json"
   },
   "Empyrea/EM_Z15_Nexus": {
    "floor": "floors/2c42c4a7ee880af5.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "862fbab945bc26e97012c52658257f48348b7f17e9f9254f61b3c7c3abbc5c92",
+   "wad": "d38b575e458cdb18e05f662ae2d09d494bcc62c326ab3962828dee36559c1465",
    "zone": "zones/Empyrea-EM_Z15_Nexus.json"
   },
   "Empyrea/EM_Z16_Husk": {
    "floor": "floors/8481ea9882a0a2b1.npz",
    "objects": "7518cb853437ea66e3e16a46330b8de119fd11756908c618dbdaa39ab3939e07",
-   "wad": "80aef4e19270ebd82f6cb057866847a1eb4d03ea28c94d52ac73a5f473a0220c",
+   "wad": "2890e49f8e49d31641bcbb533fc11a37af3522e5d7a79350a14b140d12d2fa08",
    "zone": "zones/Empyrea-EM_Z16_Husk.json"
   },
   "Empyrea/Interiors/EM_Z01_MonkeySpiderCave": {
    "floor": "floors/7bc1a1fb4761e1ae.npz",
    "objects": "d42b6e42a69e82db01adfe93c2c45bcb66bcbc99c817ce7bbcdad617feda44d5",
-   "wad": "e85beef0b8f5d6f746875394f824f6dcfcff2c1d5ea4e42c35a004145a8d81bd",
+   "wad": "059e86283ce8d6e01b8bb2868dc5412e9806d538b5388ef98ed0cfc645186481",
    "zone": "zones/Empyrea-Interiors-EM_Z01_MonkeySpiderCave.json"
   },
   "Empyrea/Interiors/EM_Z01_RaiderTower01": {
    "floor": "floors/8d0259c315d687ae.npz",
    "objects": "006a5db92274c5210cde6a56dbeac3cb86688d0c8ef889c1e0876cc09fa81c45",
-   "wad": "3a0fb02005c1fa116b26f687b760642ddd3bbce23c8d82dd4dc8af72bd554a34",
+   "wad": "f00efa406b66a9de13d868ae07fab9e8ec450a4664ed6697c0f27309bd4d56eb",
    "zone": "zones/Empyrea-Interiors-EM_Z01_RaiderTower01.json"
   },
   "Empyrea/Interiors/EM_Z01_RaiderTunnels": {
    "floor": "floors/81f1b775b51f38b6.npz",
    "objects": "4899a391be7a11890e14b94358656b0e55169ce2eca21b2cece46e398ed5aeec",
-   "wad": "5378047ae18263e8f775d7cad4705a079cd7c5cf0a263c7feceb9c01382825f5",
+   "wad": "6f25ed7d6854056928144812f539b56c632578707aaf5057e68541af7dad60eb",
    "zone": "zones/Empyrea-Interiors-EM_Z01_RaiderTunnels.json"
   },
   "Empyrea/Interiors/EM_Z02_Sewers": {
    "floor": "floors/be50fdf069aed365.npz",
    "objects": "ea38abed8f495f11fd24e0bb73e2c45de0052ead6775d4decc4016ea9bdbb948",
-   "wad": "5b20518695f26ecbc9f30edc71db402488d8eb480c464ebe8dbd23d098d87e01",
+   "wad": "07966aab42279d9e0186d2fc40c9b705ee59489cbd87367cb1099b44b701be19",
    "zone": "zones/Empyrea-Interiors-EM_Z02_Sewers.json"
   },
   "Empyrea/Interiors/EM_Z05_NodoChord": {
    "floor": "floors/b8888e0ab60fccc4.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "c293c12245ffdd38865e98e0d18c2a80be0e2292ef89107c001c28ec5728253d",
+   "wad": "644b204cbdcf374ab5654894b1c2a9762a063a553341c0dcb8d40b0c6e91a32f",
    "zone": "zones/Empyrea-Interiors-EM_Z05_NodoChord.json"
   },
   "Empyrea/Interiors/EM_Z09_SkeletonKey_Fight": {
    "floor": "floors/4e06300ff32f3f0b.npz",
    "objects": "be4f61b2a525d78206ecc30c762f58abf38015d42819307b53327cf73a61e62a",
-   "wad": "218d5de12c047104d56c1e30c7409e0724cc1eeb3cd1eb83552272e3f0d62668",
+   "wad": "e1e7bb47e63b8affd595450954be5a4bd4ce94034fd73008347f51e651431510",
    "zone": "zones/Empyrea-Interiors-EM_Z09_SkeletonKey_Fight.json"
   },
   "Empyrea/Interiors/EM_Z09_SkeletonKey_Landing": {
    "floor": "floors/1e649d5d3b070242.npz",
    "objects": "be4f61b2a525d78206ecc30c762f58abf38015d42819307b53327cf73a61e62a",
-   "wad": "593eee1fc560358c267f4548685232a5312d54104bda71124eb0bc8a657ed756",
+   "wad": "c3d7e0e1b6502acef7f163882ce00acae720e63b737044f3a7a3ccf65a04460c",
    "zone": "zones/Empyrea-Interiors-EM_Z09_SkeletonKey_Landing.json"
   },
   "Empyrea/Interiors/EM_Z16_I04_StormTitan": {
    "floor": "floors/bb46899dc2f4fbd8.npz",
    "objects": "7322e136e239c1176835b29bee52b2e1b8a77cf054df044e8f0af556b86c22c4",
-   "wad": "d40aec8a119b5bdf70ba4dbc529d8889f337a49b5bf35d5fd92d732ea6c2cac9",
+   "wad": "d489ac2392127cb47271898ff215d7e6d3d9be6e66e5f52d57de6d0b0f7ebbd7",
    "zone": "zones/Empyrea-Interiors-EM_Z16_I04_StormTitan.json"
   },
   "Empyrea/Interiors/EM_Z16_I04_StormTitan_Hard": {
    "floor": "floors/33d63ef848d2d089.npz",
    "objects": "7322e136e239c1176835b29bee52b2e1b8a77cf054df044e8f0af556b86c22c4",
-   "wad": "c98c01794265bde57866b11ec75311dc99041513dddf1a9cd4873ae37a53333f",
+   "wad": "62449ffb9b80c40eabe657034667cde5116de148a7878e70be503312746cdd83",
    "zone": "zones/Empyrea-Interiors-EM_Z16_I04_StormTitan_Hard.json"
   },
   "G14_DM/DM_Z01_CastleDarkmoor": {
    "floor": "floors/75b03df7811a117e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "551895702548e3f8bb63cbb6bcfe85b49876b072bf7261b2623f3fe105153412",
+   "wad": "2a8c08664f9dae9dd9cbe17f70b174e548c88e89c98ccb41fd55b970addd5cd7",
    "zone": "zones/G14_DM-DM_Z01_CastleDarkmoor.json"
   },
   "G14_DM/DM_Z02_MainHall": {
@@ -1179,8 +1179,8 @@
   },
   "G14_DM/DM_Z05_Library": {
    "floor": "floors/14168b37f029f6e9.npz",
-   "objects": "2e871ed316fef7cc2eb6ae95434f761c2dcf8f93c82daf8c771c9eb72b9feb79",
-   "wad": "c854a61ae19795701797148011ee52b8096e5680bf2c9ad281b9d430c3feabbd",
+   "objects": "40da7d55df58a7fecc7e59155f909a1e42d923d9133dca6820ca8293336f3976",
+   "wad": "365f8b634346b488ca0168277d576d8517a52f430df2ca201d9fbddfc72efa8e",
    "zone": "zones/G14_DM-DM_Z05_Library.json"
   },
   "G14_DM/DM_Z06_Bridge": {
@@ -1192,7 +1192,7 @@
   "G14_DM/DM_Z07_Graveyard": {
    "floor": "floors/5df7adcebe9a0010.npz",
    "objects": "3c39e46e8f60359808e01912ed751d7ac6f988be6cb8248652cf1638b8699a65",
-   "wad": "63c2b7975f406a122b910acc7cf3866ae2c001b44e3b7d36e54440d2531be09c",
+   "wad": "ab8967509947e028b4ce0e24c49bda90505944af52f16880742153932ab03b88",
    "zone": "zones/G14_DM-DM_Z07_Graveyard.json"
   },
   "G14_DM/Interiors/DM_Z04_I01_Staircase": {
@@ -1215,8 +1215,8 @@
   },
   "G14_DM/Interiors/DM_Z05_I02_Hallway": {
    "floor": "floors/b3f18a0f49f7bcd2.npz",
-   "objects": "2e871ed316fef7cc2eb6ae95434f761c2dcf8f93c82daf8c771c9eb72b9feb79",
-   "wad": "aec353ff5fa739717b775e1c6431de95fb796d9f034e792828dd42261adef54e",
+   "objects": "40da7d55df58a7fecc7e59155f909a1e42d923d9133dca6820ca8293336f3976",
+   "wad": "8ad6241aab7c1190e4e3e7ad3adfd21391e1d3ae7a467f00a720624391a0b81d",
    "zone": "zones/G14_DM-Interiors-DM_Z05_I02_Hallway.json"
   },
   "G14_DM/Interiors/DM_Z05_I03_Staircase": {
@@ -1227,14 +1227,14 @@
   },
   "G14_DM/Interiors/DM_Z05_I05_Hallway": {
    "floor": "floors/e6ddbae5a129a92d.npz",
-   "objects": "2e871ed316fef7cc2eb6ae95434f761c2dcf8f93c82daf8c771c9eb72b9feb79",
-   "wad": "0cd98aca4f6119210f1915d960f432ec41c9ac01a13509babe73030caae80454",
+   "objects": "40da7d55df58a7fecc7e59155f909a1e42d923d9133dca6820ca8293336f3976",
+   "wad": "4efdc7bcb666e6a8943b78a9256f1c38410815700fa38afb5dbe2b75fd934d20",
    "zone": "zones/G14_DM-Interiors-DM_Z05_I05_Hallway.json"
   },
   "G14_DM/Interiors/DM_Z07_I01_Observatory": {
    "floor": "floors/236e485f62f320dc.npz",
-   "objects": "843fb9dd3d3d913493f8c7f766bf9c460a0c0c4dbde85c1e7db343d31a55ec51",
-   "wad": "34c99cd3eca2c6be55cbbf893c3cee200eb883dde115bc58010c03a45f1ecb52",
+   "objects": "79b8c8868702ce1b15690fe959841c3beeace6226ebf64e588e7fa072d98099a",
+   "wad": "00bad00730feb9e9d7ff5b9b025bd86acf9dd93b6bc12eaa4c47a3c2a413088b",
    "zone": "zones/G14_DM-Interiors-DM_Z07_I01_Observatory.json"
   },
   "G14_DM/Interiors/DM_Z08_I01_MausoleumTop": {
@@ -1252,7 +1252,7 @@
   "G14_DM/Interiors/DM_Z08_I03_SkeletonKey2": {
    "floor": "floors/eb14c4441bdeae14.npz",
    "objects": "161cf14aaabac5530921dc254cec16c09a32938c0a203d524d6c4bd755d87889",
-   "wad": "f0fe870a9cd273fadb16af63b63fca5ce2ea75817c1bf5035227aafda49406a0",
+   "wad": "0d86221d385cf784d4ac50cb19236bde6506a37f6d2fcdef2a88320e6c5ba5ab",
    "zone": "zones/G14_DM-Interiors-DM_Z08_I03_SkeletonKey2.json"
   },
   "G14_HS/HS_Z01_ZigazagUpper": {
@@ -1402,31 +1402,31 @@
   "Housing_AV_Gauntlet/AV_Gauntlet_01/AV_Gauntlet_01_01": {
    "floor": "floors/551a50eb89a46c63.npz",
    "objects": "0b610cb6151270799d86a8335e3352870f70922f6fec9a4a3cceb6cffb991d4c",
-   "wad": "c0daeb6ce8b2afb4736fc3345d0cdf54f7c6e1d635ae9864604b8205e1509f13",
+   "wad": "334a5bde7786c5ac142e839b315177fac5f5648e3666ad02cf2413a1ab48c64a",
    "zone": "zones/Housing_AV_Gauntlet-AV_Gauntlet_01-AV_Gauntlet_01_01.json"
   },
   "Housing_AV_Gauntlet/AV_Gauntlet_01/AV_Gauntlet_01_02": {
    "floor": "floors/ab447aa1bf6d4381.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "ebf595ebe5cf26801af88fc1cccef167e8c2f76860c6344a377af9cdd92ce9e4",
+   "wad": "90ba95af397c52d98c93d32c8cdcbbe1bb31f03c1baf6724b339a75a1d0930cc",
    "zone": "zones/Housing_AV_Gauntlet-AV_Gauntlet_01-AV_Gauntlet_01_02.json"
   },
   "Housing_AV_Gauntlet/AV_Gauntlet_01/AV_Gauntlet_01_03": {
    "floor": "floors/3fcfad0f1defdafd.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "ac40e48eda6169e67d5d8397a6603a1a05379d9233ca3d8bf27bb979c25fd699",
+   "wad": "f6e55e3d8f125461beddd6a2719ae0d5a6974d675bea1b40edf708f40aba236a",
    "zone": "zones/Housing_AV_Gauntlet-AV_Gauntlet_01-AV_Gauntlet_01_03.json"
   },
   "Housing_AV_Gauntlet/AV_Gauntlet_01/AV_Gauntlet_01_04": {
    "floor": "floors/3fcfad0f1defdafd.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "29fe35a5f9bfc86836c2989bd5569a2c3d09f50f08733ca4d0e42f6c38051191",
+   "wad": "024a7e69bbdd8511269faad5c16fdc39a49e9cf2fe057a3331fea029a35ebcc8",
    "zone": "zones/Housing_AV_Gauntlet-AV_Gauntlet_01-AV_Gauntlet_01_04.json"
   },
   "Housing_AV_Gauntlet/AV_Gauntlet_01/AV_Gauntlet_01_05": {
    "floor": "floors/3fcfad0f1defdafd.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "3cfbfb598697e2b100c57dadde48b6fd4a45a9700f89ab06c2225a5cf9cc555c",
+   "wad": "533c7bd0516953d4ecb54402e59e405074cd19feff55a99860ff5d3a98377a39",
    "zone": "zones/Housing_AV_Gauntlet-AV_Gauntlet_01-AV_Gauntlet_01_05.json"
   },
   "Housing_Gauntlet_SIT/HG_Gauntlet_SIT_Int01": {
@@ -1450,49 +1450,49 @@
   "Housing_Gauntlet_Sinbad/SP_SinbadGauntlet_Int01": {
    "floor": "floors/ff6d98d14c654ec0.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "a20da4ab4c0dcb9e064742adc6780d10338ce2dee340d7a8703d3f843b5ebb70",
+   "wad": "f540fbe055095b972a18a26c1080da85c8afef7cf307103d4f756939d9666f81",
    "zone": "zones/Housing_Gauntlet_Sinbad-SP_SinbadGauntlet_Int01.json"
   },
   "Housing_Gauntlet_Sinbad/SP_SinbadGauntlet_Int02": {
    "floor": "floors/338fae42c0c42271.npz",
    "objects": "40224a2f052776d17bda7382a1e3ffc057cafbe1f7d0dc42e61d2292d0decaf8",
-   "wad": "6a64f0c5e6b70768ae9e10e9d3c00bc1a4145f0b889ffd30676db7d10bf71367",
+   "wad": "28f3d9f960947b227bf045b07d47d4cc85c2d7965133578882591753d0b8e057",
    "zone": "zones/Housing_Gauntlet_Sinbad-SP_SinbadGauntlet_Int02.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_01": {
    "floor": "floors/a7ce3d4ddfb940a1.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "e04517519d8a1f8243d6ef4532dfd7da5d5fc5480cf6aa2292f7e9f1854e499a",
+   "wad": "a7bf4ed140995df4281245eb4dcfc997add4bcc71b880c90980aded18c1d2ad9",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_01.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_02": {
    "floor": "floors/e5c813c0a2b84181.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "9ccee01c41a517f3692ac75eaabc2e7e9489be77b8100e8bef924759fb3d71bc",
+   "wad": "77fa8da1a446c2c07e9e67908be02c9771cf181e0d5fcc9b49f3696060aed572",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_02.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_03": {
    "floor": "floors/e5c813c0a2b84181.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "433e18e1b730c264e0dd31120377ffe451f2c6a3030ebad3916ef081bb0ca95c",
+   "wad": "314a09fe5929d9ad21180bfcac34245ed07c1b2c50f5ffa0d95099955a51da60",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_03.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_04": {
    "floor": "floors/e5c813c0a2b84181.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "899a07a3da85345375f15fbd273414fe6b01961847f3d9f41323613401bfc943",
+   "wad": "5fbec3941e677f5eb80e876bcdac5b4c3b8f0c479f01d032bd2f3ba88cfa8aa6",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_04.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_05": {
    "floor": "floors/e5c813c0a2b84181.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "88680780528482494cb702dbad9c7486873597abdb6a48261bd0b4f7e0b47a14",
+   "wad": "cbbc5cfe3d655ff749b26b8990df729c49135374bb4f9f2f1db3d0943e9ffc9d",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_05.json"
   },
   "Housing_PA_Gauntlet/PA_Gauntlet_01/PA_Gauntlet_01_06": {
    "floor": "floors/7cde799361a8234a.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "255d18c5cd473aa917084df7b512d0c73f3ca20f6a06daf2e05c5a00cbd1e330",
+   "wad": "4d90f9727ca7c4f198a781ee92e9278a5903973e3757d1cf08f7c7111cc4d46e",
    "zone": "zones/Housing_PA_Gauntlet-PA_Gauntlet_01-PA_Gauntlet_01_06.json"
   },
   "Karamelle/Interiors/KM_Z00_CavityDining": {
@@ -1504,7 +1504,7 @@
   "Karamelle/Interiors/KM_Z00_NanasHQ": {
    "floor": "floors/5b637edd7d08843a.npz",
    "objects": "a00ca6d9b1e5b719b4122e3abdf5bc1097fa374cf3c15f7e93c6c517624f1a1a",
-   "wad": "1a8872d8e189ae1a2c945e808964c57e0a4df88de78629d7d7c294172656ad07",
+   "wad": "7794ef39021e9a3b9f45fc3eb666fa934bded4721f30d0eaa15673024836521a",
    "zone": "zones/Karamelle-Interiors-KM_Z00_NanasHQ.json"
   },
   "Karamelle/Interiors/KM_Z00_TheCavity": {
@@ -1522,7 +1522,7 @@
   "Karamelle/Interiors/KM_Z07_CupcakeFactory": {
    "floor": "floors/bec026ec59ad8cff.npz",
    "objects": "ce67731e5badacf22ab06f84b990de8acbcee717fdf92bae0a66c04a118fc442",
-   "wad": "0e179cc17049119859fdb0556d4ba2322fe6a5c735258df3ddecbcc3dc8c53d6",
+   "wad": "88658576d9aff7763bf015910d6a360f01a9a3bb7a4ae366b53449115e4faadb",
    "zone": "zones/Karamelle-Interiors-KM_Z07_CupcakeFactory.json"
   },
   "Karamelle/KM_Z00_HUB": {
@@ -1540,13 +1540,13 @@
   "Karamelle/KM_Z02_CandyMountains": {
    "floor": "floors/ea4450d2739368aa.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a2fe618255ec51bcda75201d33e1e11fb785c2a06ef11f0843cb43a59b4ee5f8",
+   "wad": "e6ec1895f2124a8de100322049a93a32a1e60a9b1040194c7c678364a3b7f491",
    "zone": "zones/Karamelle-KM_Z02_CandyMountains.json"
   },
   "Karamelle/KM_Z03_GumdropForest": {
    "floor": "floors/ffae7759f972dcf1.npz",
    "objects": "e86e378a425fa85e47eed46b0d0cd16999aa25630c2ed021b99f33a237a2a4cd",
-   "wad": "b71e0d39b07edb3fd87c9eca78898ff5559f6667c8eb68fad2f2b28960db320b",
+   "wad": "6c33090956fe4fcf1b8d3bb887049073a811781ee05338e3d1080ffacbca03c8",
    "zone": "zones/Karamelle-KM_Z03_GumdropForest.json"
   },
   "Karamelle/KM_Z04_Sweetzburg": {
@@ -1564,373 +1564,373 @@
   "Karamelle/KM_Z06_Mines": {
    "floor": "floors/b9f1379628ae2b06.npz",
    "objects": "aba3edfe63c04f30a808be60108c6621d87dd1b2e36169e5a850ee835ecde624",
-   "wad": "ff6a627d3990d0a12e3baf8a51565fc94dfc08e352e83007a089825c213ec2cf",
+   "wad": "9f48c9fbf7c32c43334fdae2a803ee0948c350167d052199eb8ffbffecaaf2b5",
    "zone": "zones/Karamelle-KM_Z06_Mines.json"
   },
   "Karamelle/KM_Z07_Gutenstadt": {
    "floor": "floors/6f9d654883724c82.npz",
    "objects": "e72d6882df45fd9d8e7b483a0ca36e555d9fcc8c7ba125390ef852c43e1cf228",
-   "wad": "35d05244834f09dc22859819ef16b15f8e10319a54ae561f21cec1c1dd88c030",
+   "wad": "5155e575e95d008407226cc33e7271831cbbc85dc681174e12053eb14496df13",
    "zone": "zones/Karamelle-KM_Z07_Gutenstadt.json"
   },
   "Karamelle/KM_Z08_LicoriceForest": {
    "floor": "floors/aaab35ba46897052.npz",
    "objects": "e72d6882df45fd9d8e7b483a0ca36e555d9fcc8c7ba125390ef852c43e1cf228",
-   "wad": "1a726407036aac2d5f470d699517ae6b5a75477c410311980d17a32e7dafbdc3",
+   "wad": "91f654004043e1ab3147cde259458a2e682ad08997a0c5ee8c5959a64563597a",
    "zone": "zones/Karamelle-KM_Z08_LicoriceForest.json"
   },
   "Karamelle/KM_Z09_CandyCornFarm": {
    "floor": "floors/71c4b517bfd45df4.npz",
    "objects": "587342195378c989e53bbfd0da35538764faa5f2e9f971a0072ae9f01e69e722",
-   "wad": "9a75717fa27c77a0a226856555a8cad6467000596ab1581fc3f299f7893f98b9",
+   "wad": "49fa9e2432b258cf785915a74ba905bd5303441f2c2c4c0e9fb6d05a139e07c4",
    "zone": "zones/Karamelle-KM_Z09_CandyCornFarm.json"
   },
   "Karamelle/KM_Z10_Gobblerton": {
    "floor": "floors/9cd07195cad77f70.npz",
    "objects": "5bf5d921354f5c19cb1ca7abb03bd82c7cb40bfe4a4cb83e684620d2befdaea9",
-   "wad": "efb0f43bd2275aa7f17e89374b18ef9dc416f14502d8d9823361c1055ad84931",
+   "wad": "9957907e5ffab8d42091594faa4de2d2a62fd197d8716e587c6e1da82014871a",
    "zone": "zones/Karamelle-KM_Z10_Gobblerton.json"
   },
   "Khrysalis/Interiors/KR_Z10_I08_SolarArcMain": {
    "floor": "floors/15bbc21f52c72eae.npz",
-   "objects": "7cdf04d1a53b6ba506e4f44bf3cadeb3ea27664d894427c25926061ce61cace1",
-   "wad": "5221226b0c0ef02b3e73d5137c80785c71f2d4decf95db9c749569a6bd557809",
+   "objects": "2ad6f1c6b53548d5160dc9fa88c22e6b799c590da4ee1c7dcfa9781d5a0c9b1b",
+   "wad": "3d5ecf8637d659e701ca56a395694350bad143437e17b36d55d80acabc0c195f",
    "zone": "zones/Khrysalis-Interiors-KR_Z10_I08_SolarArcMain.json"
   },
   "Khrysalis/Interiors/KR_Z11_I07_MagiHouseMain": {
    "floor": "floors/bdafeb7cc6826ada.npz",
    "objects": "90d1c4542b0b6757996f045ac4c547e656aaad5525553e8894e8313501657fe0",
-   "wad": "28afdaee4928afcc09b13b9325d54e3ac9d789b77a3dd1a115494f09503b4da9",
+   "wad": "9c2fecfe932b20fa78ea53994520fbfc245af10c2747e8ba02907909e3e4e9ce",
    "zone": "zones/Khrysalis-Interiors-KR_Z11_I07_MagiHouseMain.json"
   },
   "Khrysalis/Interiors/KR_Z12_I02_Entry": {
    "floor": "floors/bd11580f055ebd83.npz",
    "objects": "90d1c4542b0b6757996f045ac4c547e656aaad5525553e8894e8313501657fe0",
-   "wad": "761d8a09497a0d54eb1c2c92106be4aff44c07aab7d739225264e083179fefbf",
+   "wad": "45147232eb9a7244782f36f9a5dde3abcebad464b9501cbd07ab9bb50b0f33c5",
    "zone": "zones/Khrysalis-Interiors-KR_Z12_I02_Entry.json"
   },
   "Khrysalis/Interiors/KR_Z12_I03_Galleries": {
    "floor": "floors/422d452c81501ab5.npz",
-   "objects": "c032c87710ab80882b1842b3886bfb810ca74ec014b78439b97d0491e4a79eb7",
-   "wad": "9c51ed2b132c3cba027534a8354c51b2ad1df336d3d5154d4038cd438ff080c8",
+   "objects": "86324a4b27abb8d4344a7e5c6d830df3056a7828c2933f92121ef597e776b33a",
+   "wad": "f8cee3bc394773ff9296863a17e65365e591572c81518510762675c13888a10b",
    "zone": "zones/Khrysalis-Interiors-KR_Z12_I03_Galleries.json"
   },
   "Khrysalis/Interiors/KR_Z12_I04_MorgantheBossRoom": {
    "floor": "floors/49304e6c231288d6.npz",
-   "objects": "e95b34a220ebf1f7057b5a44b95708797eae4cb5e1fbbec23c8ef0b850056721",
-   "wad": "82689e960fb0fd142c2c4a3c88a56e499d532c78b610e2bbbe609457730e1254",
+   "objects": "f277fdd9bdf4663ed2aedf8dcda8b3c7c68605e0a6ea9c62919e368c5dbff80d",
+   "wad": "1ceabd45a2f3fb180b7996eb555056db0ee2db959942bd5be5da146a412fc799",
    "zone": "zones/Khrysalis-Interiors-KR_Z12_I04_MorgantheBossRoom.json"
   },
   "Khrysalis/KR_Z00_Hub": {
    "floor": "floors/3ddb3a9fdb634b5c.npz",
    "objects": "845e372adf8f6377128ce8516670bb0b75ca4b1a6fc6212dbbe7f05511f726bf",
-   "wad": "cdd4bd22f6fd0db649d5a93810190cb30c77a5534d1fb0151f8fb936ab595c6b",
+   "wad": "36c69fb328186b0f957a0c7eb394b51a1ebd9fc851b3bdcd5a9296b4dc5526b0",
    "zone": "zones/Khrysalis-KR_Z00_Hub.json"
   },
   "Khrysalis/KR_Z01_SilentMarket": {
    "floor": "floors/b7fdfe140c9aff32.npz",
    "objects": "cf84a56eeb32ffdc073fa1b0b41203efa587d31e7e7b5b0d20887549b1695f53",
-   "wad": "a9260cd143a7c50acef4bf573d89a60b01b5917f54661b1d3e3566d0fbc4068b",
+   "wad": "112c1a5bb71f5497311cae5a3ee8998ac35c644f1e6dc027db2722488ab975c8",
    "zone": "zones/Khrysalis-KR_Z01_SilentMarket.json"
   },
   "Khrysalis/KR_Z02_MoonCliffs": {
    "floor": "floors/bd686ae122c2d6ed.npz",
    "objects": "dad08f146109b8d977c7219c54117847873709461772e1a941b240f24c8cd4ca",
-   "wad": "0a0b3da3e11ef816f68bf7030ff17a0bc6702bd7e3c3803826fb44802b15a7a5",
+   "wad": "a7960a27c1942127a649dbd62809c3c06604fa36eab923b0b3a5e5f4576e08ad",
    "zone": "zones/Khrysalis-KR_Z02_MoonCliffs.json"
   },
   "Khrysalis/KR_Z03_LastWood": {
    "floor": "floors/671f4b205f37fd87.npz",
    "objects": "dd7ea414c141828cf30f9aa28efebfcc7e06efe7e59cbda604a79ae55a99523e",
-   "wad": "b4839972ff7bd2370bec040285cac9c608d76f238b8e167eb9979be22e23dc0f",
+   "wad": "a8cb12699d44ab427b67757de671c6f257bb7551d502a941e59b51c4dd32f8d0",
    "zone": "zones/Khrysalis-KR_Z03_LastWood.json"
   },
   "Khrysalis/KR_Z04_TyrianGorge": {
    "floor": "floors/725bb90c5777f7fd.npz",
    "objects": "afa74461612ac707da7c6fbd54a36aa3d74d905818cb6cbc9c07c427d907f53d",
-   "wad": "a7f933fc00c9d29867aa09e61da6a6cd356f44e3227c09a01611e43bd4f4bc49",
+   "wad": "1b496c0aec9c6d27202348aea122e5d52bdc67fb73741f63dc9a5a434e56c833",
    "zone": "zones/Khrysalis-KR_Z04_TyrianGorge.json"
   },
   "Khrysalis/KR_Z05_FortRachias": {
    "floor": "floors/265d139dd6354e5f.npz",
    "objects": "6f214aa1764b1144f9aa273ba72825a38b2502b8775902a4f558ff0a33eeb27f",
-   "wad": "5b200c3ff8a33cba57c0b847dc43e9a37e8e3c46b940771db94e1f7b6f87ac6c",
+   "wad": "2a04cfd6db5927b5ad1296cb2d9ed16ccbbef6e5af34e0ddf1f865f4bec201a4",
    "zone": "zones/Khrysalis-KR_Z05_FortRachias.json"
   },
   "Khrysalis/KR_Z06_CrescentBeach": {
    "floor": "floors/c5533e9af4e85b70.npz",
    "objects": "f15c51ec06fb608b89a4db6036a0958f90bfd7b8f399d977b45d6c5be064320b",
-   "wad": "9a77fe8cc6b59132fc4d815276d8cefc3c066bd580f1bfe41c68107b2e045a1c",
+   "wad": "e6bcb8d5e3c5ffbcab24ba1673ad8f1e0102cb3eba1fac1f433a644b3e3e550e",
    "zone": "zones/Khrysalis-KR_Z06_CrescentBeach.json"
   },
   "Khrysalis/KR_Z07_RuinedAlcazar": {
    "floor": "floors/411998d8a11a9ccf.npz",
    "objects": "64d1feffef3d94f994ab46d8aa01f68588c3f210478bed4b51c27bb2a516b77a",
-   "wad": "74bfadc71748765888e81a9583809979adb1a74a1fd89faa892b159d3ab116dc",
+   "wad": "fe38e1d50445c899bc2e89746d201f4f6b4b5f9c376a2ec0bee382ecc03d2b80",
    "zone": "zones/Khrysalis-KR_Z07_RuinedAlcazar.json"
   },
   "Khrysalis/KR_Z08_RadianceReborn": {
    "floor": "floors/a1ddbd24d3ba5f74.npz",
    "objects": "2cfec2ab43018f39f8e9c87708bd644363369081972a13b0bcafe019be1d2acd",
-   "wad": "cf0e954420c2e141840ea8aa3d2a22297a672638e3caeda5831e73baabc09c16",
+   "wad": "29f9e2f2f3c600da5052dd7f3c080d7028d892cf532dcde45faf3cbf4e8a5bd0",
    "zone": "zones/Khrysalis-KR_Z08_RadianceReborn.json"
   },
   "Khrysalis/KR_Z09_MantisCity": {
    "floor": "floors/a0d68da957c0e41b.npz",
-   "objects": "ec2e99d524612e7a3f35504f767022996c1c6c953495937990e80c2976690028",
-   "wad": "26883265bec54ce36b6df71ba9fdfa231f7e7ef38655e20ac4ad4d50b1f5916b",
+   "objects": "1f3b1299665f1d4825aad7ba4bbee4d86e10bfed55f75a6a17b590f568b86894",
+   "wad": "c9f7ecc5cf94ed91f52766c9ef6fd66a5c8915d8001ded5fe55121ab4fd0d064",
    "zone": "zones/Khrysalis-KR_Z09_MantisCity.json"
   },
   "Khrysalis/KR_Z10_KondhaDesert": {
    "floor": "floors/12e00b4398a06226.npz",
-   "objects": "d9035079196784f27020a959f4c97dce5703093bf0fec7189aab3f2ca75da00e",
-   "wad": "79b396284bd22087694ca14573fd91ad2c04fac1d93780905fc85b2541e5ee5e",
+   "objects": "262767ccd6f5cc4fcdb0bbd67c2c6df3fdd91e0447ae70067398b2d4a1a1a67e",
+   "wad": "9ff865f625a606f97059cfbfd073382e6c83a6cb959074f304e482fc41820d14",
    "zone": "zones/Khrysalis-KR_Z10_KondhaDesert.json"
   },
   "Khrysalis/KR_Z11_TheHive": {
    "floor": "floors/d5a770d89a2a859a.npz",
-   "objects": "33694b91b262cc5795a12ae7984496e7d4e38d0f4d14d4ca313d973f70918692",
-   "wad": "0bc41c24c673d841b9bc38fff562c2c3b006b7606e0f1bc04edc34bf9ea6e72d",
+   "objects": "5dc8a98962856ee4823e10e870ac35f0909effd3933c905b0fb9e22ed1d20098",
+   "wad": "6339afda35c1b2e42f98685ad15fccc99559ddf7c33078e90626255ac49b1c43",
    "zone": "zones/Khrysalis-KR_Z11_TheHive.json"
   },
   "Khrysalis/KR_Z12_ShadowPalace": {
    "floor": "floors/0d5e4efd37385af5.npz",
    "objects": "db05a2c85d5e8ff955a889ae3724c88e08d246a6a36a2ee90b843619ad21f042",
-   "wad": "b0708e7415918afa6806916a2f859c55dc0442356cf95096ea6fded8d88d4e05",
+   "wad": "e8529baddcc9c47b87d4fd33aadf02029277b7c51b36e6508f3f8671df07b0f3",
    "zone": "zones/Khrysalis-KR_Z12_ShadowPalace.json"
   },
   "Krokotopia/Interiors/KT_HallofDoors": {
    "floor": "floors/2488cfe22e07de9a.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "5f4cc385253820f8a51868f0499dfe81526f38f265ef94a596835aa9d2eeb7f5",
+   "wad": "2e13dfc114544fc9a41b6e28cf4c3fdf124d143e1f1fd363d9ddfa3f41c5924d",
    "zone": "zones/Krokotopia-Interiors-KT_HallofDoors.json"
   },
   "Krokotopia/Interiors/KT_Library": {
    "floor": "floors/4f3cdeb3cf4006e5.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "4f87f9308cc5f06bc29a3afa54bbfc3f6877d3521ab1890bdfdb711dd34da9a7",
+   "wad": "01d33b29814fc951c1f30f4c27f56573e1985f1f8d2ef94e4531b51c76b99ffa",
    "zone": "zones/Krokotopia-Interiors-KT_Library.json"
   },
   "Krokotopia/Interiors/KT_School": {
    "floor": "floors/c0552441ae3733f0.npz",
-   "objects": "d386361886ea053c85eb4e446bbe17e43475ac46d5b743f32190dd400aa4f45f",
-   "wad": "22917144ebf99fcc10857bec89164e04db167ea82302c50164b52bdaac67e729",
+   "objects": "7881adae5cfb1142ff90ac64753bef899c4730cf8e64a54c891b2c48a7380ae9",
+   "wad": "55fee5a7da9db77816e35e45a27416d2a33f30b4135e26aa3a4393f5778d2a50",
    "zone": "zones/Krokotopia-Interiors-KT_School.json"
   },
   "Krokotopia/Interiors/KT_SkeletonKeyWood": {
    "floor": "floors/73256ad50d107995.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "d07b7911dca90398d19e4d548606d3212c7a04011e1c2ed87c6dc0f872e2604c",
+   "wad": "4809ea205ff223d758664b9d6a3e68f17d8795cfb49321c448a0015aacc104f4",
    "zone": "zones/Krokotopia-Interiors-KT_SkeletonKeyWood.json"
   },
   "Krokotopia/Interiors/KT_SkeletonLanding": {
    "floor": "floors/375fd352fa2ea6e2.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b3d14b92e0b50c3ae840197ea713f19bbde637c0e00b4e5392ce009eae1d2f0b",
+   "wad": "34cdf2162b99b1a7a6723b94041115e85e8830b98449e55bdd0b613d91351379",
    "zone": "zones/Krokotopia-Interiors-KT_SkeletonLanding.json"
   },
   "Krokotopia/KT_Hub": {
    "floor": "floors/2ec951cc03679df4.npz",
    "objects": "6a5f8c5b077f05014ed9f93760cab2e5e154b5866dddf2eb66595768e5342e23",
-   "wad": "309032a66881004af47fa8846a495ac76567eb1337c9182bab538e0b7fd405a9",
+   "wad": "0823281ac3296a1e1616faf03e9413ee2f709c48e896d88e05e230f82269692a",
    "zone": "zones/Krokotopia-KT_Hub.json"
   },
   "Krokotopia/KT_Hub_Crypt": {
    "floor": "floors/d6656177a4cd1ff6.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "3d05b38ba20fcd857efefcb1b621da34d540cfe6f9baf3e932708c05a5d31660",
+   "wad": "e43ae6657c8e66e0f129b6472746984951a96da2177c9db3e63b168bae747019",
    "zone": "zones/Krokotopia-KT_Hub_Crypt.json"
   },
   "Krokotopia/KT_Hub_Sphinx": {
    "floor": "floors/c8244a4c6468eaf6.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "7548591aa33aeb5be939235f34be843e22990e3dd6d320101a14b4c462998e68",
+   "wad": "ac43e8066dab84355f09d67394eb5402def54a9ab77d8ff950918f472ae06ff1",
    "zone": "zones/Krokotopia-KT_Hub_Sphinx.json"
   },
   "Krokotopia/KT_Krokosphinx/KT_Arena": {
    "floor": "floors/7ad26e1221a3abaf.npz",
-   "objects": "2965ce5bfb7f1a8ec3a2a0df8cbcc56db3825093fb1ab5b2ddad41583677076d",
-   "wad": "2a886f2cda8b67d268034aff122cd6f94e578bd0eb1f7dcbaa667a367df652f4",
+   "objects": "42432dc8b8b226e75476aee6ec6c3d7ac780caa089461f5e1e8552475c0d8188",
+   "wad": "2c63363711ea783d6d171284b54123f8dd5e1d141011f20e8983c534927726a4",
    "zone": "zones/Krokotopia-KT_Krokosphinx-KT_Arena.json"
   },
   "Krokotopia/KT_Krokosphinx/KT_ChampHall": {
    "floor": "floors/fed219452c84a10f.npz",
    "objects": "87e424cacc6882868f611dcc6d97ab197231cd3b2cebd09f56ed93ab907fc323",
-   "wad": "d80fed3368baec9a19fccc82e607d1bbb75886a3bf3439010dc324f325e519f1",
+   "wad": "3803cefd4ccd8d753d8ae59951057e01fcfdbab4d4f5a64e2ddde72442dc79e2",
    "zone": "zones/Krokotopia-KT_Krokosphinx-KT_ChampHall.json"
   },
   "Krokotopia/KT_Krokosphinx/KT_EntranceHall": {
    "floor": "floors/913f75ca0744a1d1.npz",
-   "objects": "19585dd9bc0809c605d62e2116546fdb10d167f59168badcb6e0e856f12e7005",
-   "wad": "482058b4d024133dee936cc2f307b19230db65b646bc753d7240067b33291cd3",
+   "objects": "de03de0a88a3d42ad4055b0dd3e6147ab4c66f80c9756a99ecc1a2dfd7072290",
+   "wad": "adb850df9413cba1cda204d8bc6b5ab46d7422f51410c934d4ff97b895c84611",
    "zone": "zones/Krokotopia-KT_Krokosphinx-KT_EntranceHall.json"
   },
   "Krokotopia/KT_Pyramid/Interiors/KT_Hall_T1": {
    "floor": "floors/f2f3b14b457231db.npz",
    "objects": "3e385509374b169fd2e226206aec1772e40241e5fcaf7b894ff3b3a28814e63e",
-   "wad": "e0a34a7e8ba8ded430e5dbc9e6ebbff035c1023ab5f72c05ad059e16feda2c5b",
+   "wad": "c13dc80a759419957bdec882b2c7336b46062e7dbf2e5661b3b8fad879cb1ddf",
    "zone": "zones/Krokotopia-KT_Pyramid-Interiors-KT_Hall_T1.json"
   },
   "Krokotopia/KT_Pyramid/KT_AltarOfKings": {
    "floor": "floors/84221bad696507f2.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "585f380928706709a6e271d0f01ed01e96e55af92d99cebcc1bd227260700706",
+   "wad": "29b2faee9c4ca586b7695ac70b7d420b483c70482f21f9a2feb1e2b28e085426",
    "zone": "zones/Krokotopia-KT_Pyramid-KT_AltarOfKings.json"
   },
   "Krokotopia/KT_Pyramid/KT_Chamber": {
    "floor": "floors/b4e39d07ddbad235.npz",
-   "objects": "f4def6100f1dc1afab335de63601b64c1467f403bbd98f686fd47929ad0962e7",
-   "wad": "9d25a9b5210fccfd749a2a94aefae15b01cdc288c4637d1f4ae1e2e49f2ccd15",
+   "objects": "19abcb668e71b104611043221cd2c75fe7c5e3252e5fe744d4c304d9be076880",
+   "wad": "ab077d98daca5d548c4154f0f5a1f467b7252fe5b6050e28b9af8d27e00965ea",
    "zone": "zones/Krokotopia-KT_Pyramid-KT_Chamber.json"
   },
   "Krokotopia/KT_Pyramid/KT_Hall": {
    "floor": "floors/e73bc53cf2ea5bd8.npz",
-   "objects": "bce338479e881ef1198a111291c07b9fa5edf3bf14d1a5317395857e947b41a4",
-   "wad": "0e5e23365b6e760600e150514aecb1edc6a01a363c799558b7c8aab9eed0b3e3",
+   "objects": "5c75fcac2198efe0fa530503c1f8cd0fbc304a7a2192324a448cb7d4b12df1e6",
+   "wad": "94af2ea43fd1860f5e28d47607ed35727bd728def79131c4dd5c3d45d9e0eeba",
    "zone": "zones/Krokotopia-KT_Pyramid-KT_Hall.json"
   },
   "Krokotopia/KT_Pyramid/KT_PalaceOfFire": {
    "floor": "floors/98a411cc9a194983.npz",
    "objects": "193a722b58652fff1c36637c92bd3e97c76574441c9e7426403e1fdb46bf4372",
-   "wad": "ede164ae69a869079da34b6a794c762bf7313aedfd0c75d38f077cf794993964",
+   "wad": "c32c0e3c5738a10685fd357dac6683247ebcc020a3b3d2919d0497be66bd3bca",
    "zone": "zones/Krokotopia-KT_Pyramid-KT_PalaceOfFire.json"
   },
   "Krokotopia/KT_Pyramid/KT_ThroneRoom": {
    "floor": "floors/735ecdf0ce246a05.npz",
-   "objects": "eff060373075dc9ec446eee95bbe65c2632fab8e0a0b5075bacea69255540bd3",
-   "wad": "8670878a9010335f4d5416a4232bde90385881f9f3f5e2f536ebb1f7e2c55f38",
+   "objects": "3eda5688d95b5ebe1c2524e1d77b5b3f2c8be5ceeccd8cb0835df0761ccd09ee",
+   "wad": "d55e2e321d4d07c6762a16d955ac8efe9a365e601f4720d665c1c3d9f1971631",
    "zone": "zones/Krokotopia-KT_Pyramid-KT_ThroneRoom.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z04_Pyramid": {
    "floor": "floors/b2cb757cb437acbf.npz",
    "objects": "089f3d8b81b7c7233f3013c8d00c23be3dadaf98d041e4c1cc210c6f8f44698d",
-   "wad": "ce5ea4a9e2f974b4a0e3ce64bfde8e06a6a9aab3aa0285cdb455d473aa50561f",
+   "wad": "5bdb66de3940a03eec67ea5fa208b141627a154b6cbab79f40837d7aa2ecf801",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z04_Pyramid.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z04_Pyramid_Adv": {
    "floor": "floors/b2cb757cb437acbf.npz",
    "objects": "9eba193d452b027d5e978b6f2d22ad57c1853a858130c67d20dc0eb77ff675dd",
-   "wad": "d176ac1ccb95d74f47340237c54b411d971e2b4025d1c7ae5e4570a0d0a84c07",
+   "wad": "fcbb45ff5ed428a98f2c0b149f604d74ba1bea586c15cbe4b4e3fa81fe7541fa",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z04_Pyramid_Adv.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z05I08_Storage_A_Int": {
    "floor": "floors/83304af624d4dc16.npz",
    "objects": "3bd0ce9fd5323703721a7d0404ada2b1e5454671335d61bcdc7ae6eba8bd5b67",
-   "wad": "823f11ee7b4cf498c696309da038eab836784344b99db28b8a782fcffd565853",
+   "wad": "e86995b03f35bff0cae6cb0b782d0b7857125e25d44d063ac5175ffe34bd8262",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z05I08_Storage_A_Int.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z05I09_Storage_B_Int": {
    "floor": "floors/1f9feb4a70766a14.npz",
    "objects": "3bd0ce9fd5323703721a7d0404ada2b1e5454671335d61bcdc7ae6eba8bd5b67",
-   "wad": "f650ad4daf0122d8a812d62fd5a324cff03e59cbef8425dfd6a23f77cef62043",
+   "wad": "afc8561dd298f920252280ba37a189e0bfd1b0ef55c81c564e76f33ab14dc13b",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z05I09_Storage_B_Int.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z06I12_CryptOfRa_Int": {
    "floor": "floors/8cef201b701e00d8.npz",
    "objects": "f271eedf1ec2507d0bec73884a6612951092d05d4341b1b9805f01a346ac7960",
-   "wad": "4b1c22753a3ddb0bf9cb60d41c79736c81b5c5c20853804f5a39e4623bdbcd5e",
+   "wad": "ca4b57c7d1ce074d1be57f6920d7283220d081649fc015bc939d76bde374eb20",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z06I12_CryptOfRa_Int.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z06I12_CryptOfRa_Int_Hard": {
    "floor": "floors/dad5d0efd52c38fd.npz",
    "objects": "bb9f4d33c704bbcf2fde924feb0185cbb09b30ce7151bfc8438f33856242a4ee",
-   "wad": "8143ba263e72f6484fff15b5dcd968a4b26d3628c8bee4572412934a8ad0c82e",
+   "wad": "8338c9ae95591a2e92c11b3ad8ed9fe5eddc8f8cdc01ebb59ae8788fbd88dd78",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z06I12_CryptOfRa_Int_Hard.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z07I01_Vivarium": {
    "floor": "floors/8205ac774356bf19.npz",
    "objects": "e74f2a9ab16fdba616c202943c7222a6bd26bfeb10106e2147efc585a9015d79",
-   "wad": "0cf9abf08431f065a7740c9ddfddbaff273d55d60a887b0952a138f7b2806028",
+   "wad": "d2f9fa62d0f93b0c1eb1407866274e6dfc784461cbc8505adcba09af06bf5c2e",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z07I01_Vivarium.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z07I02_Gutter": {
    "floor": "floors/51d4d72f9660908e.npz",
    "objects": "96fef7eb08f6180c7292259a9f31e3f6816bc760fe936a245b8d46e8ca3b5238",
-   "wad": "66548e2193b87524666610caf790e23e6978bb6ca15b714a14edafbaaba5789b",
+   "wad": "7180c0508e4b4fcbe018a6ae47798000bbf148579f3bdea73ad6e62c0e8c23ae",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z07I02_Gutter.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z07I03_DarkAbode": {
    "floor": "floors/d7c2ce51e03f4b27.npz",
    "objects": "4355c3d25fb90fbc632516b870f9208ef8b5190e9df09de992b3081f7ce5f50f",
-   "wad": "41329b57e8b0d18e853a7a3005caa84260a2dd910b5fcc155f811e947524aeb3",
+   "wad": "64f240dcbddad42f295864fe6d4bc03bf5abd082c91639979417a84644d24a97",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z07I03_DarkAbode.json"
   },
   "Krokotopia/KT_Selenopolis/Interiors/KT_Z07I03_DarkAbode_Hard": {
    "floor": "floors/d7c2ce51e03f4b27.npz",
    "objects": "38effe915303670ba0124470d442c4d26b9b24857dc52af5d198bc578e84ed5a",
-   "wad": "138eac994696c8e3daf1f787f4bf115a90e98779620dac892ad2da2a4da4de77",
+   "wad": "3365d8afc7175a75e612eb2f4e0ef9af8950b47e5695fab11645dc4bd492aa63",
    "zone": "zones/Krokotopia-KT_Selenopolis-Interiors-KT_Z07I03_DarkAbode_Hard.json"
   },
   "Krokotopia/KT_Selenopolis/KT_Z04_Selenopolis": {
    "floor": "floors/bf590a0789a27950.npz",
    "objects": "c87e85dca477eada0a6b8e1a1415a118d182941bd1b4052d6396eea9b0384f0e",
-   "wad": "29ee9b638231e462b25e49ba30315898a934466ea4881b5c7cd8e669f6a5f8e4",
+   "wad": "9b3cdb8e39491efab0ada7b4375c3af3528f460e7ea342e005c2e6f99505e578",
    "zone": "zones/Krokotopia-KT_Selenopolis-KT_Z04_Selenopolis.json"
   },
   "Krokotopia/KT_Selenopolis/KT_Z05_Market": {
    "floor": "floors/4f137c5abb0f872c.npz",
    "objects": "dfee9a3044fa95abb302b5fb12336bb15bf80450650765fcf6149f109616bfdf",
-   "wad": "17e5d4cf1263e3bbe32e100df50aa36ab28283192749fac8e07bd9ffa6d53125",
+   "wad": "bf90836500f05be33da91cb7265f0da880bef2ad683fa0a1b6f2d2db3e77d92c",
    "zone": "zones/Krokotopia-KT_Selenopolis-KT_Z05_Market.json"
   },
   "Krokotopia/KT_Selenopolis/KT_Z06_Forgotten": {
    "floor": "floors/b66215bf952ef5ab.npz",
    "objects": "dad5062d65e04b85e7d01abe09a46f7f3cf020af880a368c35da2f91ae55529d",
-   "wad": "6c75346e9fc84609b6db22358c09e1d6d6f15a8332f9e70a37048433cadc178c",
+   "wad": "ad7569ab5fd98844b701097ac486bc705784ab0f5aae99f75a7b53e888560187",
    "zone": "zones/Krokotopia-KT_Selenopolis-KT_Z06_Forgotten.json"
   },
   "Krokotopia/KT_Selenopolis/KT_Z07_Garden": {
    "floor": "floors/ffb58326f7c02020.npz",
    "objects": "faf581830215c3202891f5eba2e3bb5e004fcdc38c6679946d0400ad4f607523",
-   "wad": "df3f12b8b5fadbeed4aa9030a7d0b69c51da5e6634e50c6c48a9bb075b1e81a6",
+   "wad": "bbd6ea77ec68592772296d26656ff82327952003a0337a14764e8e1a4ce1613f",
    "zone": "zones/Krokotopia-KT_Selenopolis-KT_Z07_Garden.json"
   },
   "Krokotopia/KT_Tomb/KT_AhnicTomb": {
    "floor": "floors/328051ac15e27887.npz",
    "objects": "a7d6ad4aa46164b3bfb504ff4d4ba746e02dc732c503250b9b201df62f6f21e0",
-   "wad": "2c20f5948568040f58be9e778d62c9c46a5872a06ef08b3e47f974401a96b63c",
+   "wad": "5bbeee44a7f21406598a1ebe44fbd4002e75de804a186610013e1ea335806522",
    "zone": "zones/Krokotopia-KT_Tomb-KT_AhnicTomb.json"
   },
   "Krokotopia/KT_Tomb/KT_Barracks": {
    "floor": "floors/9b786fa0eef33368.npz",
    "objects": "c060895df78c5d721f4eb21a5e0d30284ab1e7f074bfb6233018fcaa54261f60",
-   "wad": "579fe01e7b03d658c97b9bbb85f8e5400b3a8417691be3023bf0ef9bd234b37a",
+   "wad": "2c186736001e3c83cbe4ee2a85238017ca43bfab7b49eb422a80c791b6161ff2",
    "zone": "zones/Krokotopia-KT_Tomb-KT_Barracks.json"
   },
   "Krokotopia/KT_Tomb/KT_DjeseritTomb": {
    "floor": "floors/81080d59cecdbc20.npz",
    "objects": "b4c72519c5b428acf3feae9d77885b0752bfe9e88934a553bb558fa12d18dbad",
-   "wad": "4024d6cc294a3d3d277ea90b38ae38bc1fc322558edd3224de7d367196aa21d2",
+   "wad": "9fbf18124deeefee04f72a21b66e02874721a7f7eae66d61d9aae99e435be14c",
    "zone": "zones/Krokotopia-KT_Tomb-KT_DjeseritTomb.json"
   },
   "Krokotopia/KT_Tomb/KT_TempleOfStorms": {
    "floor": "floors/f0300a4008889b88.npz",
-   "objects": "ad710963469b9821f72abe25876c0bc9e64c9d88c92f06f62b1043976764a92c",
-   "wad": "34cdb9c975e0f193bb4d19b01b5f4c4ff9d0490c1c80d0ac7b958ddfcd3f9abd",
+   "objects": "9793e9288571744d3cc411b4967b43b7378f72dbb7eefb240c26f8554a6c4df5",
+   "wad": "f8f82360625e6184dd6abccc2a6d1588e60ad285767f018216a22f6b516ddf43",
    "zone": "zones/Krokotopia-KT_Tomb-KT_TempleOfStorms.json"
   },
   "Krokotopia/KT_Tomb/KT_WellOfSpirits": {
    "floor": "floors/c9893d95bd9675ea.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "18034cf61e842b14c43f5539a53912bad044e4a658f9050810c57f5e9a47b443",
+   "wad": "4f7097d2fb9b4a6cd2e59b9cd6379be663f4aa480c9a274f77a6e4229031efde",
    "zone": "zones/Krokotopia-KT_Tomb-KT_WellOfSpirits.json"
   },
   "Krokotopia/KT_WorldTeleporter": {
    "floor": "floors/5e4c4fe72374a16e.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "3428df745cef1cc3a79f1afc7604515d6a19ae6e3bc62f8a6c91d008af188273",
+   "wad": "5f3ae95e45258b664673b8f946d2751c8ef6083de4e30d93c69ea8cee88ea0ff",
    "zone": "zones/Krokotopia-KT_WorldTeleporter.json"
   },
   "Lemuria/Interiors/LM_Z00_I07_HallofHeroesOuter": {
    "floor": "floors/65b049f361d8f499.npz",
    "objects": "808d9bc73cb8663304a0538b61fced8f6da382a25b64d5f98c4155d741c6ab34",
-   "wad": "e496068ca1c11e042f9c6d907d426261f1a94094bc2ba30507eb849420727713",
+   "wad": "501509e61e9079e8602ef53449beed6c51101feefb465cd84a9570a76f793a0f",
    "zone": "zones/Lemuria-Interiors-LM_Z00_I07_HallofHeroesOuter.json"
   },
   "Lemuria/Interiors/LM_Z00_I08_HallofHeroesInner": {
    "floor": "floors/327df64e2b577918.npz",
    "objects": "322d892769910c79f18c9ff3d0f9b98d68a29f3b85f4a20f4be4b418f02bf74d",
-   "wad": "25ec4e73fadd094df4866e4debb5a205dd6fe2211c9a52a0c105aa659ac0f67d",
+   "wad": "7251a75dbbe44ca02c85d6bbe116acfa7890057ea2a8f481ba79b4422df28126",
    "zone": "zones/Lemuria-Interiors-LM_Z00_I08_HallofHeroesInner.json"
   },
   "Lemuria/Interiors/LM_Z00_I08_HallofHeroesInner_Hard": {
@@ -1942,361 +1942,361 @@
   "Lemuria/Interiors/LM_Z00_I09_OldOnesComplex": {
    "floor": "floors/941bcb39c1c9a74e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "38183f6ab78261becd5dbebdfb2f319b52426e187e619f81bf9e0cc1ef2850bd",
+   "wad": "7d60774f57e980f0cf84ba3a17f32242ab4c739cad21cb29d46a73fe5804238f",
    "zone": "zones/Lemuria-Interiors-LM_Z00_I09_OldOnesComplex.json"
   },
   "Lemuria/Interiors/LM_Z00_I12_SynthesizerChamber": {
    "floor": "floors/5270ebb77bf17a7e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "57588e6c2c79774ee2e974d830c926e7b9829e0803bfba23b5fa73a97d61a205",
+   "wad": "090e8d0dd961475311940f61e08bc59e4f942cebec09be8a1ff18f666fe86814",
    "zone": "zones/Lemuria-Interiors-LM_Z00_I12_SynthesizerChamber.json"
   },
   "Lemuria/LM_Z00_Hub": {
    "floor": "floors/a3038ccb14488beb.npz",
    "objects": "afccbba744fd06f11ebd2bbc18a4b719d2f1af77158397493391344abb0d215b",
-   "wad": "7f423bf607cc9aab27ed7ef9f29df016230b8c8d9ef9c291b759a1ab419db74a",
+   "wad": "bda82d3e8746c30b3c161c173e2d4f47f32818be359eafe9ac51d5ddae0db3f4",
    "zone": "zones/Lemuria-LM_Z00_Hub.json"
   },
   "Lemuria/LM_Z01_WildLands": {
    "floor": "floors/0a675cc619458393.npz",
    "objects": "fdf2db4cece074a08f12df2b9e9a895c7abeb99e7e43d1e8e5272c0175e2ed45",
-   "wad": "90ed85069d84c26f8df22a1532b1d1eb4e5497ffc53c40ad319a42e6cf1dc92f",
+   "wad": "bb3d65736fcef4da666596df3ef22f60ae7bdfe504249a41041beaf5d9f7ab0e",
    "zone": "zones/Lemuria-LM_Z01_WildLands.json"
   },
   "Lemuria/LM_Z02_UrsaiVillage": {
    "floor": "floors/a95c1f835cfc0016.npz",
    "objects": "14ad6e00ed4308d44dc2b6cc6b37da6f51e999a962cbff4802f3806069b17b0e",
-   "wad": "6a96568242b29d711c763893ebbad46b411dfaad2c6ff9cf55943e7ad406c9be",
+   "wad": "4977ed446ba5e7d02a82d8e2f424e20d7e53ef2fd5cfe9eda6dfb1d2d0ba690f",
    "zone": "zones/Lemuria-LM_Z02_UrsaiVillage.json"
   },
   "Lemuria/LM_Z03_NightForest": {
    "floor": "floors/a13e2cb794f240ef.npz",
    "objects": "ac366e3202942539d0e075f24bfe3edaf9f1c2975160d8d5d696909cc7c1e3a8",
-   "wad": "e748eaf2bef44a558f175008472f3b9822fecc0dcbbce387f9786f58c40a2319",
+   "wad": "0ce286b535c3540c609ef72e5d9a7bea91f3a797532725d29f82177cce82699e",
    "zone": "zones/Lemuria-LM_Z03_NightForest.json"
   },
   "Lemuria/LM_Z04_Badlands": {
    "floor": "floors/f95dd971ee1ec246.npz",
    "objects": "6c2cac0904d44fb4db4173721d73ff2b62b66629106645719e4b6362360c69df",
-   "wad": "801e688c3d16577d8e0be43818a0849c9b37e76026fbaa7b0eaeda6f02200957",
+   "wad": "76edfe1d80057f741e526061409c8e854c86e15c4e1e2a3b31543af0fbf23048",
    "zone": "zones/Lemuria-LM_Z04_Badlands.json"
   },
   "Lemuria/LM_Z05_Mandoria": {
    "floor": "floors/7152f42e68017186.npz",
    "objects": "fbcc058b87df3f99c87e83438b8d39f324bf2c05f61a83bffc1ba37bbeea4c67",
-   "wad": "6d65f2172d0fd8fb01a8831d7378b98c122c23975fbb1f73ca0bac589d5dd260",
+   "wad": "2105431d887111dfc1cb54790380519bb6b6bc76f87f1f865750d1e4dbb48184",
    "zone": "zones/Lemuria-LM_Z05_Mandoria.json"
   },
   "Lemuria/LM_Z06_SkyCity": {
    "floor": "floors/0bb6da8783991619.npz",
    "objects": "28f0a8c7d9acf35871ca0bc56b9296088ad911c13f8b427521aaf0bb16f3da1c",
-   "wad": "17d073776073feb80cda9bfb00f93c00d2dbc1b965cf1f6e79df0e4fb6c5dd1b",
+   "wad": "154c17b58a48cc3c7ee024c1d0b0a7c74602d7d4b007b04648dae6c01869b44d",
    "zone": "zones/Lemuria-LM_Z06_SkyCity.json"
   },
   "Lemuria/LM_Z07_Heap": {
    "floor": "floors/736bfe1bb65baf73.npz",
    "objects": "008eed442d9760d28dc302fed78a87cfb30d1f63ba3013fb3842d4af77fa2e87",
-   "wad": "c87ddc9838dcee192ea90a14169ebe87cd5cf19523570d171ffe7592717d4bc5",
+   "wad": "7cadf99dcb8e0026ca713bdc8b8195fb17da3b58049db6c19b40d3fad987f21f",
    "zone": "zones/Lemuria-LM_Z07_Heap.json"
   },
   "Marleybone/G14_Gauntlet/MB_G14_ThroneRoomB": {
    "floor": "floors/c28f660b3c2537a1.npz",
    "objects": "9f00da1b0b8521cb0818293ad41202ab29e3b81b284884c0fbb8cf5351ea54f2",
-   "wad": "3ab971ce084a7784af59c7c568354c1f40fbb51b3d337cdb110ddadd5940d03d",
+   "wad": "dd2d6d8e2d90970a7bbac252d92f7750e1709e28a78b5fc67004c49a96e12d7a",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_G14_ThroneRoomB.json"
   },
   "Marleybone/G14_Gauntlet/MB_G14_ThroneRoomB_Challenge": {
    "floor": "floors/c28f660b3c2537a1.npz",
    "objects": "8d45d7b51af1d5c8236a316c05d3c5eac0cf9742c78a0254ab928d11158b3b91",
-   "wad": "63e7f1e48747a4518b1afdc936bbc0c38b7aca35881a858996bc97511a36c3a4",
+   "wad": "a9a29d27aded1f311afb773a76b0e190ef07943c7fe914dbba0c0d6fff3743bd",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_G14_ThroneRoomB_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z01_BarkinghamCourtyard": {
    "floor": "floors/b95ae4fee6a29a70.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "d0313fef6dd0aa68788454c356a0a879274a4e39b14671a218cd1bdb152f3bcc",
+   "wad": "3b574bd026e51908393974b57970bcafcba522f4696ef58a238e62cb99dcc6f9",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z01_BarkinghamCourtyard.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z02_PalaceWestWing_01": {
    "floor": "floors/274d6076cbadcb2f.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "5998130e5fe6c723b6ef0b3790b712caeeaf0c0415728769a504a819775d1f3c",
+   "wad": "d2660248f2c1d4499a5a749e07f1eb9ba24a9377adc71ac377fe02b715032530",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z02_PalaceWestWing_01.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z02_PalaceWestWing_01_Challenge": {
    "floor": "floors/274d6076cbadcb2f.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a04e4bcdc1a89728d328824b5cea001efb90b040fd583ab79379bb0ac6302a59",
+   "wad": "acbee074e6f00d173330c02d93cae129a224560925675d2b9f4f521452db4f98",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z02_PalaceWestWing_01_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z03_PalaceWestWing_02": {
    "floor": "floors/89146d36880057cb.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "04e04f6dc59ff459302a58d1fb3d10f6a5ce1b329a70e0f9778eea6b44442ec0",
+   "wad": "389203e126797d4ae8bde117ef434923f11ed5eef20ec4aada33a90ae1ce00f0",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z03_PalaceWestWing_02.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z03_PalaceWestWing_02_Challenge": {
    "floor": "floors/89146d36880057cb.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a00028f381453b3a4c88a6705d6676d4d1c43c430e49e90001f386a24dcb2b25",
+   "wad": "346ae974928c31644e165e11af1b2ce62294ed07234b48c74ec3d94d1c7f8c4c",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z03_PalaceWestWing_02_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z04_PalaceWestWing_03": {
    "floor": "floors/3c937cc88d9906bc.npz",
    "objects": "eff48262085ce9a2d50a8ebf9b1f6f87e1260e83161bc0fb1c60df8205c01cd5",
-   "wad": "f3ddf0616328f8e5bedd08e8182c07e800e2849ebedee891e0d1f8de2dec4c81",
+   "wad": "20a7e9f5f0c014eee2cab152c21eda4f098dac2fb26e277995b0507d2591c016",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z04_PalaceWestWing_03.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z04_PalaceWestWing_03_Challenge": {
    "floor": "floors/3c937cc88d9906bc.npz",
    "objects": "270a60a7ea4235523be4bdcf48ecbfcb7642a7679200d065ca28417d88352292",
-   "wad": "0ed99e2fce37181903ec647d0290efb5bc3c92000fe43d6c532588aadcb29e5f",
+   "wad": "b3f2424f841ed8f511371945601b96b9cfbc8203e2093abb7cccd8dbd756c0ef",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z04_PalaceWestWing_03_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z05_ThroneRoom": {
    "floor": "floors/544d34bdba5ef68f.npz",
    "objects": "fe1e65cb3202349813d3dafd6c8f33aa3141fb8bb849b96f5b6a08dea777098f",
-   "wad": "b3b85bbecba4cf4eefef316f29adb0773796d140f7d4c75238f4e384b7a6aed5",
+   "wad": "789501c44988df191253107108803ad0bdab2efcdf1f177dc3ce2bb79259ad36",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z05_ThroneRoom.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z05_ThroneRoom_Challenge": {
    "floor": "floors/544d34bdba5ef68f.npz",
    "objects": "60010d83817619e32434efb915c7422888627c93dc7eee68534c314ae850ae51",
-   "wad": "cecc28eba015ca58386c786f811f55782e471c084b7aff8e806afde64b41bcb1",
+   "wad": "ca868ac7258b7eca3fa786867ad8183ba49d00665005f3e48921354a2b4938b1",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z05_ThroneRoom_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z06_Rooftop": {
    "floor": "floors/30435a8bfeb9ef33.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "8ad84d28c789b1d4c7b9767c9ed24f6fcfd1761e8e50213770401f48735f14f7",
+   "wad": "0923716994fc8cc1cad5a892348afe7406e6be070191a8cfe95e028923e2962c",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z06_Rooftop.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z06_Rooftop_Challenge": {
    "floor": "floors/30435a8bfeb9ef33.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "eecedec27f3459a0653a5c6fd0e196b0d53a92074b8794fe2a4e45a40293c1d7",
+   "wad": "e7657471cd2b8ddce942b630323a1a9876fd75cbfb30ccbb711620b8eefd45c4",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z06_Rooftop_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z07_Dirigible_Cargo": {
    "floor": "floors/281a824ad64aa29e.npz",
    "objects": "7e6a146c1cfb94d5d0ce1021b728c48d79b61aba7dabff2968d00ff0ef92d95b",
-   "wad": "98944d48628c3db111bfbb92fc22645e695165d0543fac9a8b5012caf0bb3baa",
+   "wad": "8bcc59ea3b9d1549436cce0c18610118a586f0795bdfc79fd9b4f7dc876fdcff",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z07_Dirigible_Cargo.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z07_Dirigible_Cargo_Challenge": {
    "floor": "floors/281a824ad64aa29e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "be3f79a3ca2d2c9ca66ab68e1792abcae8ebd72373b674503a09ff5033bd444c",
+   "wad": "70a28835622d77a593f63c1cc8f3d2b5312abc440966cc06a84e00cf3ac0d050",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z07_Dirigible_Cargo_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z08_Dirigible_Main": {
    "floor": "floors/bf85d61c775c5c15.npz",
    "objects": "7baaefe6161d516cc0d1b03aafc6d946e8d34b08a9cf9203ea6f68d12f2d2227",
-   "wad": "801ad1cbefe12b712c21b582da45ad3c93b904dd16734b9726133835bf8fee3c",
+   "wad": "d368cadbc47dfd0bb2cbccf8783e3496e62d160ad6205516f5918370eb379cb7",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z08_Dirigible_Main.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z08_Dirigible_Main_Challenge": {
    "floor": "floors/bf85d61c775c5c15.npz",
    "objects": "f7a505ff9eead6b36055111fb359700db2b1baebdc0dba2fca468711d25d160f",
-   "wad": "bc4c287f680546de0acd68c8162972fe1f46203e76826d408bd8044a6f8f423e",
+   "wad": "e3297cd1f3c38d16fe9c009d28f28cb6145286a79ca79759f0cba71ad8234d64",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z08_Dirigible_Main_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z10_MainHall_01": {
    "floor": "floors/8fe0d02b59bb1065.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "7b8a068308c6dd357f79d9fdbcf9a547c230d5dfdcacde49aa8b4e73fd373049",
+   "wad": "fdee5471c80a4e74170252ad541a84426370b2d18a5f1064acaa350e35ea5226",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z10_MainHall_01.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z10_MainHall_01_Challenge": {
    "floor": "floors/8fe0d02b59bb1065.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "786172b953187143166f5b62f91b3727acbdf28d118def65408e61857f039851",
+   "wad": "5fdd704ae8637101ccfc8c067840c192bcbfd98ab087d95604987e8600e7c540",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z10_MainHall_01_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z11_MainHall_02": {
    "floor": "floors/ca5ecf13cb8dbfc3.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "c46d7335f1192566a11980ec5a398ee8dd0f1106d7eb3971240fb3442911c58c",
+   "wad": "2691615f805ed2aaa1ac603bfecfa44498bfb3c872b46c2415beb50a11648cea",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z11_MainHall_02.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z11_MainHall_02_Challenge": {
    "floor": "floors/ca5ecf13cb8dbfc3.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "6812cf8aeb65d2157f5b133c2701f04c9bf9054bcbc93dc7b02e9ee4ecb7a5aa",
+   "wad": "78657ac4471408f95f52890207a3c03af826da7dc5d1e5c78c1db085b63f4a67",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z11_MainHall_02_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z12_SkeletoneKey01": {
    "floor": "floors/cf87f11bf0ad0ded.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "63932bca8de0d3883c5d7a038197e63158ee253fab6d372e45e5dc6082ebc7d2",
+   "wad": "c6e2f7f5b80df077ddab90d8dbb01b0f6daefe3e935e8a3a3bd104d83976467e",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z12_SkeletoneKey01.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z12_SkeletoneKey01_Challenge": {
    "floor": "floors/cf87f11bf0ad0ded.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "be0a1609827b3410442904f0e10884a07084c736bd600ea59fcfd201cded6647",
+   "wad": "ad1c7f377e25a7e8d330e5d90e133fbe80bdfd76d8a4e62451501314c5f1ddb0",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z12_SkeletoneKey01_Challenge.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z13_Dirigible_Cargo_02": {
    "floor": "floors/38f203032d5fc00c.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "44b0bb07da97618a1fd2372e94ffbc9f3ab916fcc7ce969754929319696c0b4d",
+   "wad": "97046aa441414fda7b9753feab4b989073b00bb08434995a757bfb287fad4c26",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z13_Dirigible_Cargo_02.json"
   },
   "Marleybone/G14_Gauntlet/MB_Z13_Dirigible_Cargo_02_Challenge": {
    "floor": "floors/38f203032d5fc00c.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b5c7da7104b69528aae8e254492c632dfc4f2c3800b69cd6991171296d51cea0",
+   "wad": "5e9002ee2958570a1fc36b4a0087cb2b8ad4508f9e51c42c80b3e431904a94fa",
    "zone": "zones/Marleybone-G14_Gauntlet-MB_Z13_Dirigible_Cargo_02_Challenge.json"
   },
   "Marleybone/Interiors/MB_ScotlandYard": {
    "floor": "floors/d844218a860d721e.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b0a856f30a58df6498666af584a61e02438516517424043d689b3a022e6b39f8",
+   "wad": "55ca4053155b4d6f19fc8969ce5e708df78afe14c1ed0c780c9208796e623867",
    "zone": "zones/Marleybone-Interiors-MB_ScotlandYard.json"
   },
   "Marleybone/Interiors/MB_WolfminsterAbbey": {
    "floor": "floors/ee5ff13b28936c3e.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "55421bc0d6d8952cf51137e4c031f28deec280b0f510289e0a8d269d20436a83",
+   "wad": "537fa918b244a3c15f37ed21ac9b5f2f3d63334b6f5ef4f22b992827bf192a95",
    "zone": "zones/Marleybone-Interiors-MB_WolfminsterAbbey.json"
   },
   "Marleybone/MB_BigBen/MB_BigBen": {
    "floor": "floors/8dbe194ccf1fd717.npz",
    "objects": "b80719aca972afcfe99fd36878c6ee6d06387cab38caa5937a26b7ab2b8e8202",
-   "wad": "1fcd95c32fb3e0ebe73d5bb2a7593a2b45bbec91699bd8bf56c215f9ab08778b",
+   "wad": "12f52bdc4cb67dc0ef4bdc5c037927ca7192639771bf09c72332e700f133d02e",
    "zone": "zones/Marleybone-MB_BigBen-MB_BigBen.json"
   },
   "Marleybone/MB_BigBen/MB_CounterweightEast": {
    "floor": "floors/5759fd20f028e100.npz",
    "objects": "a30486b1b51423946cc26655b87e9b865e4cdcd133c6d29ed700f454e69276a0",
-   "wad": "1d646f47b67c3115bc2f265b12ae17e6f077652af7e247f673da7ebd55eb71ea",
+   "wad": "7e0ad3ce8a060d797a55f1c47c276f4182758c4d9e9e1dfcbe68dc6ef3387fd3",
    "zone": "zones/Marleybone-MB_BigBen-MB_CounterweightEast.json"
   },
   "Marleybone/MB_BigBen/MB_CounterweightWest": {
    "floor": "floors/c1989a8c9b6017f7.npz",
    "objects": "6f98261daff9a85fd0f7faccf822e592931fba7c4cd43153e5123696ccf38618",
-   "wad": "07c4fdcd7cd0dfcd02871dbcccbc7c1abd935aedaf12de22dad8fb9336730f5e",
+   "wad": "de2026c3ae3360e77b6c75c49756fde06c76eab36a485e089a06dca2b5c9d768",
    "zone": "zones/Marleybone-MB_BigBen-MB_CounterweightWest.json"
   },
   "Marleybone/MB_BigBen/MB_Museum": {
    "floor": "floors/b71117e92e527d84.npz",
    "objects": "00797a94c7e19695c910f99d5aa605077b0a32f77688a1c05b4d694c6c788f8c",
-   "wad": "de1247fd34d941275b2c1799da9953c7f9ce9eeb27e6a9f6b146e9b55137d6b7",
+   "wad": "ebe5baaa9ebb92d3c7baac22c3e5a0d9d7a6a0ec4ad9933682b94660ee8396cc",
    "zone": "zones/Marleybone-MB_BigBen-MB_Museum.json"
   },
   "Marleybone/MB_Hub": {
    "floor": "floors/ae7632403edbcf6e.npz",
    "objects": "8c004159102d8f9680ef52f36d131c57c03b9782ac2823a62838c17aa0bb0701",
-   "wad": "0b107339ff44e1bd2a15cfd5f95b1e2fb34c247fe6c8af0d60c757ab7dd91fe4",
+   "wad": "c0003cd5aaffc17897c4b7ff13468cd7f97d9d678b2f7fe319f67453f9431d8a",
    "zone": "zones/Marleybone-MB_Hub.json"
   },
   "Marleybone/MB_ScotlandYard/Interiors/MB_KatzLab_T5": {
    "floor": "floors/196d5748cda45dca.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "211cfe0187639d2b67958bf4b5ce31f2741546a9a965e840dec6c6f63d2d3694",
+   "wad": "730246bf455aa9bb3426b91afb9bb4bef443961f65f1fd50e63a68eb3fd0fd85",
    "zone": "zones/Marleybone-MB_ScotlandYard-Interiors-MB_KatzLab_T5.json"
   },
   "Marleybone/MB_ScotlandYard/Interiors/MB_KatzLab_T6": {
    "floor": "floors/a5eba26ed13c75f7.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "ede21417586effe9406af9acbf5cf6aa4b45e210b062f6c47b88c473991ef951",
+   "wad": "ad29c27a442a8d28ea49ab3402eb7cfefebcac55052402607d166df33d7bd3ba",
    "zone": "zones/Marleybone-MB_ScotlandYard-Interiors-MB_KatzLab_T6.json"
   },
   "Marleybone/MB_ScotlandYard/Interiors/MB_KnightsCourt_T3": {
    "floor": "floors/a5eba26ed13c75f7.npz",
    "objects": "e21cebf0c718eb4376f5f57ebc9be0098811c50c230dbf7a9b7b563dcdd343b5",
-   "wad": "7d344d6e4892db0c8e28105a04e7388b8fa53fa77c606f5327fcac809623fa8c",
+   "wad": "ef1d810eb72366b6208c5d7766a805b405c1fa9ac5983a8da7a06c3b95290257",
    "zone": "zones/Marleybone-MB_ScotlandYard-Interiors-MB_KnightsCourt_T3.json"
   },
   "Marleybone/MB_ScotlandYard/MB_KatzLab": {
    "floor": "floors/88173dc2aa998921.npz",
    "objects": "ea6b8923aa7fa210f8eaf9667d1981fe1ce0f039a416a73b116f970562fd58a2",
-   "wad": "5c188614ab560d0a85f75f5394fb08c6d6b8bc93bc25b1e8a34f9f5152404110",
+   "wad": "c8625d54e41a06448ff62a179f207c45c8d14cb072bb1e3192c4c4e093d38c2e",
    "zone": "zones/Marleybone-MB_ScotlandYard-MB_KatzLab.json"
   },
   "Marleybone/MB_ScotlandYard/MB_KnightsCourt": {
    "floor": "floors/c2aa5689ec0730f4.npz",
    "objects": "b90aa79b6d7e501169bfc154992f96eb8db281107840a434057ad431cc63ef5d",
-   "wad": "beb2277a3177f0e73470d232708101168eb6e317402bf57f81429dbe90e19c04",
+   "wad": "05a84495a75db0b5173994cd1f63237f3ecec522e9b1f80ddb979c0920d32244",
    "zone": "zones/Marleybone-MB_ScotlandYard-MB_KnightsCourt.json"
   },
   "Marleybone/MB_ScotlandYard/MB_Prison": {
    "floor": "floors/c99e8ede3330b6f5.npz",
    "objects": "379eca60b8999da2237ffd57e55a27cb280cfc474e1bd33d207383e1392a86c1",
-   "wad": "01f1c96d754077ce5d1a49a02d9d493bf010fbcdf70b7a408ac3e709ba19246a",
+   "wad": "103961c4627f21d9a1912006f0c2648f0ab42541593b57a2b6b5cd5f5f652b60",
    "zone": "zones/Marleybone-MB_ScotlandYard-MB_Prison.json"
   },
   "Marleybone/MB_ScotlandYard/MB_Roof": {
    "floor": "floors/b6c7cde0d5b7c7e4.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "941dca9b80f4240dd41a722f7641fc5bf624eaee8137ca5fcd8ac33b91011475",
+   "wad": "aebd315b64abebb9b9cf0da16bf478b3b840555623c5112b7d845289f8229e69",
    "zone": "zones/Marleybone-MB_ScotlandYard-MB_Roof.json"
   },
   "Marleybone/MB_Station/Interiors/MB_Ironworks_T1": {
    "floor": "floors/216b45cf2d6f3049.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "e5ad30ac5e86dfa0450030cce7f038cce0225a9425e9adc91909cd6e17290a2f",
+   "wad": "1d3519035b573db7c6e7994de7fa18008d6097bf1db6300f753f09444204ea61",
    "zone": "zones/Marleybone-MB_Station-Interiors-MB_Ironworks_T1.json"
   },
   "Marleybone/MB_Station/Interiors/MB_Ironworks_T5": {
    "floor": "floors/b29142a237c7d018.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a43f48a44ee30551ecd5840b85e6863a280d1cfb612ba474fec52ccbd4ed563e",
+   "wad": "072b3a06bf661a5df641e8912a26ff15f1fb3fdcb9501a6c7d3d90c8d4008bdb",
    "zone": "zones/Marleybone-MB_Station-Interiors-MB_Ironworks_T5.json"
   },
   "Marleybone/MB_Station/MB_ChelseaCourt": {
    "floor": "floors/8ad99b01337402df.npz",
    "objects": "379eca60b8999da2237ffd57e55a27cb280cfc474e1bd33d207383e1392a86c1",
-   "wad": "c35fb8cf8d02ff0ccacf6f90b553f1309830baec6500fc57029dc6ebb1cfaccc",
+   "wad": "80e3c48d684002d2137ebde3547a216f4bf2e8b90cdc284b83b525f591ef2917",
    "zone": "zones/Marleybone-MB_Station-MB_ChelseaCourt.json"
   },
   "Marleybone/MB_Station/MB_FlightToIronworks": {
    "floor": "floors/1d0e1e5f86525380.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "2b8e50acdadbc639ba53cd86fe5e617b1e7e8f2ba81b1e7ace2f8655569a769f",
+   "wad": "0d8379f5a81123ec97e0d8b3a3de24600c7dcd506b1b7ddfb3afd85c40ccc722",
    "zone": "zones/Marleybone-MB_Station-MB_FlightToIronworks.json"
   },
   "Marleybone/MB_Station/MB_HydePark": {
    "floor": "floors/4a07498441abae37.npz",
    "objects": "379eca60b8999da2237ffd57e55a27cb280cfc474e1bd33d207383e1392a86c1",
-   "wad": "6bd06b72c5aa711c56922d085f7046551a1c409a80d76879cf76751684f2c14a",
+   "wad": "cee810da7a18d97d2922fe849d7c7331e1b58851ee81c79e1d4ce38fbcb0bd0e",
    "zone": "zones/Marleybone-MB_Station-MB_HydePark.json"
   },
   "Marleybone/MB_Station/MB_Ironworks": {
    "floor": "floors/85187b9cea584747.npz",
    "objects": "dc732ea7d29613ceeab3396ec124743bfb44fea175ae52640987c4ae85c2a892",
-   "wad": "b212f740971220d997516b33d55cf17f5076d485e447573b0afcff4a854fb125",
+   "wad": "6ab1b54ba3143d1500f4c0bc5c9e6511eb91e7b99fcae7e9609e8348887f5f2a",
    "zone": "zones/Marleybone-MB_Station-MB_Ironworks.json"
   },
   "Marleybone/MB_Station/MB_Station_Hub": {
    "floor": "floors/dc2e7d8cea116962.npz",
    "objects": "a8350f90744495fffedb51b084b495e865f8a3db8932d1cac0ed5a1c207a109c",
-   "wad": "a8ab9fd46a667ad4ba42fa405c59d9d9c8ff5d3e097e446ba465891ff3a9cead",
+   "wad": "d04c020e8901a2cf3fc972b94644a9fe96b1b024f93036273612c7c0eb00ba21",
    "zone": "zones/Marleybone-MB_Station-MB_Station_Hub.json"
   },
   "Mirage/Interiors/MR_Z04_BaronsAudienceChamber": {
    "floor": "floors/7b61fc2ced2c6b06.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "47eec03327948cd73ce327c1b0b9c650de98aa927b63f64bd483ba5e204b9efc",
+   "wad": "90a783c7460bf1ee8c1215bc0bbc5061590aab046af133a48c4ed0bc22560712",
    "zone": "zones/Mirage-Interiors-MR_Z04_BaronsAudienceChamber.json"
   },
   "Mirage/Interiors/MR_Z04_CalixcoManor": {
    "floor": "floors/146c622f00f2711c.npz",
    "objects": "4ea1143bc9cbabd7886d0b78c1cae6631f9903b27450db43084d905c34caa2b9",
-   "wad": "f99f46940609384e6c32b448ab884ad64f48da7433c0326a71bcec5e6c5c6f45",
+   "wad": "10e05d72d9a961217c901a4d70404c34069ad9f555e5732f8cf7554494580b6b",
    "zone": "zones/Mirage-Interiors-MR_Z04_CalixcoManor.json"
   },
   "Mirage/Interiors/MR_Z04_MonguRefuge": {
    "floor": "floors/14e3fd7509774b93.npz",
    "objects": "670e7f3a45612564c9438090ccc49729ca0ec2aa06cec96ee280182a9bdb8e9c",
-   "wad": "05227bf9bf86228fcf3e27f05930bf3f3e6bfffeb7027c9b602ca9f8d62dafc9",
+   "wad": "67aa98e185bb645d465b5c2f5417c9a809454ad143f4ec35d952bba4b126a591",
    "zone": "zones/Mirage-Interiors-MR_Z04_MonguRefuge.json"
   },
   "Mirage/Interiors/MR_Z08_EeremGardens": {
    "floor": "floors/48c55c0fdb425166.npz",
    "objects": "4dd49d95190483a1a92846e09a42b455d9cf29a5b94ef497a537c62d631de5e3",
-   "wad": "2551ba2b373dcaf29ba4e9a9fbc7cb4683d2f8548b3d9cafe6469e4f5e956b10",
+   "wad": "046a11bf12d42e07d2920abeb40ad2f98083270e18d98cef49fb2e0d4e731381",
    "zone": "zones/Mirage-Interiors-MR_Z08_EeremGardens.json"
   },
   "Mirage/Interiors/MR_Z10_NorthTimeDunes": {
@@ -2314,31 +2314,31 @@
   "Mirage/MR_Z00_Hub": {
    "floor": "floors/5bcd287a1716ee46.npz",
    "objects": "9bb13f07f516485ce1cc5a7934a98322643a4904c6b21da37b27369b289bafab",
-   "wad": "a7c8432a05b2703a0bab61f19f424e78d3617fb275027a10d2f61880c026d13a",
+   "wad": "ffe0f1368c32aafb475f24281e4aed08ff798cd0a4f757c8c6c0a8687ae3c1bb",
    "zone": "zones/Mirage-MR_Z00_Hub.json"
   },
   "Mirage/MR_Z01_AlkaliBarrows": {
    "floor": "floors/81dd210e2077fe75.npz",
    "objects": "26dc08d4e7d81f278162dce6c7def4347ac563c753f830175e306577ca802bd4",
-   "wad": "e67131f03973d209234a98f4dbad809f6d754f93f3eb6bdc6abbc4452c62ea2b",
+   "wad": "1593c72c692d28509259a9cce8e4b9b2aa0be6c4fbdaa5efeb3d70235e956e77",
    "zone": "zones/Mirage-MR_Z01_AlkaliBarrows.json"
   },
   "Mirage/MR_Z02_Aggrobah": {
    "floor": "floors/5548292bb73e2b2c.npz",
    "objects": "f6196ddbb93b638b17fabecac183928610eebf78c88138f95c1ad4d6587a1da6",
-   "wad": "efbaab321e1d822ce61ad6ed23d6aa468eca46fa42c2d96e7cb178abf24a7721",
+   "wad": "8485e6eb9dbe086e809a616bec2cc27c3a33a9a4e66507257fb80a074331bd26",
    "zone": "zones/Mirage-MR_Z02_Aggrobah.json"
   },
   "Mirage/MR_Z03_CaterwaulCanyon": {
    "floor": "floors/a66767a8eda72734.npz",
    "objects": "ff44845a7d91deb16c99a49d08074860959dceb258a23eaa83f425509b26512f",
-   "wad": "b73ae889e12a6bf1530a96af256e65a1ec03f00299d1e6e67f2361a2f306ebf4",
+   "wad": "59b8010fd03e99bf471b05c10dbcb63924106e62a31f6fa0ad4e55ecd2ccbfc8",
    "zone": "zones/Mirage-MR_Z03_CaterwaulCanyon.json"
   },
   "Mirage/MR_Z04_RubalWastes": {
    "floor": "floors/f845557f06daa96a.npz",
    "objects": "268d1433cce9e1701472dff91272f02f76b5b29ee631a3c868d1b1e2602c6fbf",
-   "wad": "766869c48b0a2d306418b76e865015c6a758a29a1e834e084c9c3dba9b65a381",
+   "wad": "1e6e3d1a793f56dd10a9134c322da42e087c6f1be87870e7773b51c168d1d8e9",
    "zone": "zones/Mirage-MR_Z04_RubalWastes.json"
   },
   "Mirage/MR_Z05_Istanboa": {
@@ -2368,7 +2368,7 @@
   "Mirage/MR_Z10_Chronoverge": {
    "floor": "floors/461cd7f9550dbc84.npz",
    "objects": "7b23fcf07e4fffb9b52b29b30d2789bf48b7daf0c6b8fb1b2fc34179b365b07b",
-   "wad": "5da033edb17ebe89215d5798dd7c36dff37aa401d90b8b7de431103c947e8fd0",
+   "wad": "1b118b1c6dfa0b4feb2e655e5170888f33ddee8c60ec2b9a746551a89f6da7f5",
    "zone": "zones/Mirage-MR_Z10_Chronoverge.json"
   },
   "MonthlyEvents/ME_SpiralCup/Spiral_Cup_01": {
@@ -2614,13 +2614,13 @@
   "Novus/Interiors/NV_Z06_NucleusDuelingSpace": {
    "floor": "floors/8b7b0444e696dcc9.npz",
    "objects": "eb224d9726a1a138bf4507ba6233ec034ed91d336f4b0d403eb9d062e53afcc6",
-   "wad": "d0cc12bf1fd9e7c9ed00e20fd325617711ad590b9650b09413d5bf75c0250ec4",
+   "wad": "6fa4b70239c7b531337ecdfd2838269e2634a616a9d69f9dd6026bbb3f81f22e",
    "zone": "zones/Novus-Interiors-NV_Z06_NucleusDuelingSpace.json"
   },
   "Novus/Interiors/NV_Z07_I01_EngineeringWing": {
    "floor": "floors/938f08e0071116a0.npz",
    "objects": "2f506a8666015d80e89ca4843b74614839c63b3824a134f415cbe92e5fc96432",
-   "wad": "750ec377a60f35b862e045822a4b3b51b293eac34c8fe19edc888ef6c4a14e87",
+   "wad": "8e280426c1a6016209cacd244152fe302298e944c123c4f1e2ca1418315938bc",
    "zone": "zones/Novus-Interiors-NV_Z07_I01_EngineeringWing.json"
   },
   "Novus/Interiors/NV_Z07_I03_DoomMoonBridge": {
@@ -2638,7 +2638,7 @@
   "Novus/NV_Z01_Conatus": {
    "floor": "floors/cf3b9531de84261b.npz",
    "objects": "cb403d4989f2f180adabc43240825e1d1982495dcce008fae788f23176642f36",
-   "wad": "ec4ae7f86d543e43e87cdee21e6a63c3a1c1a6cb44aad9b229d15bcc0f667ee3",
+   "wad": "9ff7473985dbfa056d84015a08d6790555da042e71691c7fa1e3db9c89e4e2aa",
    "zone": "zones/Novus-NV_Z01_Conatus.json"
   },
   "Novus/NV_Z02_StoneOfHeaven": {
@@ -2668,7 +2668,7 @@
   "Novus/NV_Z05_LaVilleRose": {
    "floor": "floors/01011b02d8454517.npz",
    "objects": "db9f39c672b6419c1bd3cb8f80f6d0008f50f63f74c3b8c4be96a371cda05808",
-   "wad": "c2b62c2f234bbe6d9785711cb5bab1e7a77a0102cbbb487941d0dafbb5edd411",
+   "wad": "63941a864061ca31ddae3272277651d8fed7b17e06466e05f1bee7087d517c03",
    "zone": "zones/Novus-NV_Z05_LaVilleRose.json"
   },
   "Novus/NV_Z06_NucleusGallery": {
@@ -2680,7 +2680,7 @@
   "Novus/NV_Z07_DoomMoon": {
    "floor": "floors/5a2b9714f013aa77.npz",
    "objects": "29bf3fbe7e2029adf60b30f9d3f8ef20c33bd47807fc40065bd80d6c0b26e512",
-   "wad": "41319478737a00eae821f5dbba2cdade93732b5295228a7e36249a23d0c54234",
+   "wad": "eca8e7105bd3ac1a7e54d93adad03af57f7a5f1a21f249e65512e7b82cfc4adb",
    "zone": "zones/Novus-NV_Z07_DoomMoon.json"
   },
   "Polaris/Interiors/PL_Z02_BabaYagaHut_Int": {
@@ -2716,31 +2716,31 @@
   "Polaris/Interiors/PL_Z07_PL_Horizon_Hold": {
    "floor": "floors/53ed0d1decef5a3c.npz",
    "objects": "6a26e6de15e6773b81ec9483d9af619f1e6bfec986ab4b79d6aa202937dc39c7",
-   "wad": "b8bc96977ddc3a2f7b0e54c47015cbc70bf46fe923707e7c3ddd600a79c71f81",
+   "wad": "24b1610504b10158e76ccdc53d30655347a359fc3bb412a00f2b188f716e0804",
    "zone": "zones/Polaris-Interiors-PL_Z07_PL_Horizon_Hold.json"
   },
   "Polaris/Interiors/PL_Z07_SkyAnchorPeak": {
    "floor": "floors/0962c75f335bc604.npz",
    "objects": "4589744be383bcdea050d817d1af05c6b6ae7f52d0a9a5cbcfad672fa165240a",
-   "wad": "241f7742a41c759214ebf1ef589719dffecf5196140113268ea6ef341940d237",
+   "wad": "13d168b873691decc5d78b8e50b85cd542175c68541411e27ece8be616c05eec",
    "zone": "zones/Polaris-Interiors-PL_Z07_SkyAnchorPeak.json"
   },
   "Polaris/PL_Z00_Walruskberg": {
    "floor": "floors/dcfb5fd368a521fb.npz",
    "objects": "e4571ad754b5a3046cfdcfd7b15999d4060d5952d9c4a1eadc7d6da27c3cbf6c",
-   "wad": "9823ca5665fd9d04ba35e416819fdb73792eafe3ddde7d2137f1ab1f75307eec",
+   "wad": "728dc4deaf0542fde54b99bf3a592b3591c9651e87b02a5972d08e4e93b67142",
    "zone": "zones/Polaris-PL_Z00_Walruskberg.json"
   },
   "Polaris/PL_Z01_Harbor": {
    "floor": "floors/ff123bb882d03da1.npz",
    "objects": "20914825e894473949896ffc7cacf0f753da7cc151df27ce788ce008d00c102b",
-   "wad": "49d155ac822da3eef16dbeffdf1b0b2871bfe4dbb9c3af70c708cd90d7cbe8d8",
+   "wad": "d5c7e539bbff2bde792cccbba15cd3609dcd03371de3c8340ecfd523945db32a",
    "zone": "zones/Polaris-PL_Z01_Harbor.json"
   },
   "Polaris/PL_Z02_ForlornTaig": {
    "floor": "floors/0ad6b7b946af0794.npz",
    "objects": "c34f0676c44a0909d4cdb229cda3e3a76f551734bc4120a621ea72f99c452c6c",
-   "wad": "1335530daee54e205ab862678ed79d682b3d663079e10aae3b1e8cdd9bcb5c66",
+   "wad": "e7f9e2041aae1a3d1ce08e3d6d7322e137ebb94c3fc8333396e6efae09d8b19a",
    "zone": "zones/Polaris-PL_Z02_ForlornTaig.json"
   },
   "Polaris/PL_Z03_IcefallPassage": {
@@ -2758,13 +2758,13 @@
   "Polaris/PL_Z05_FrigidMine": {
    "floor": "floors/5b326c2dd33e4b96.npz",
    "objects": "82c3bdbdb2f32ff0be961f8ca37642c1a4ec0a25421a6ad9038a622178bb82a9",
-   "wad": "eec0bc1fbd95b954175cd8221dcaaee1790fea9c16b1e43a8cb105918d6e8499",
+   "wad": "9f0239337a72d17d0df24b63db8dd02c2a361bb7b9097cb2020ce9c8696e3664",
    "zone": "zones/Polaris-PL_Z05_FrigidMine.json"
   },
   "Polaris/PL_Z06_KatabaIceblock": {
    "floor": "floors/b99d3b1cdb5bd7d5.npz",
    "objects": "ec7b83dc35e7eb431bcd9eee4b39c5bd9952d0b02c6b98632f4fe07d41c7cc6e",
-   "wad": "5a6610534f9631b4afb6cdf7707489977400f8330b550ddf008ef24517288c57",
+   "wad": "33600038f445061c309ad99b6522aece33984dd582709996fd94feeae3f994a2",
    "zone": "zones/Polaris-PL_Z06_KatabaIceblock.json"
   },
   "Polaris/PL_Z07_BorealisPeaks": {
@@ -2854,265 +2854,265 @@
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_01": {
    "floor": "floors/55b4a8ace667886f.npz",
    "objects": "2f8469e2664c610b5c8474cb404e8df081cac7c7e12d05aaadf734cdc080571e",
-   "wad": "0f46f42b4761cd7455b9c85d63ab6efcb76c994cf489b7420ae73bede9ad0c21",
+   "wad": "90d6545b3623c50573cf77fa5b800d04d134afa4b4c80aa9ea258fccddff8f11",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_01.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_01a": {
    "floor": "floors/29ff2cfa7a6474ed.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "4e34a2481fdf3410d9538ab926ea485fcc239ec28f2974e5176649dd56dab986",
+   "wad": "8b7912dac1e9ab56764050a8417230841f0d4fe7fc4c9f863286c3aedf5903bd",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_01a.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_02": {
    "floor": "floors/a853dbdf51df778e.npz",
    "objects": "7c6bcc7e243bcc3cf81cec0883e54ef74bf5f5ca96ee29d65f806a042e51a51c",
-   "wad": "2db9ae57e069e89ec7dc3a4286ca22c94f62503859dda46807db4e294866830f",
+   "wad": "208ee5a1949857d641877e715e47082f540014c0681431fb383f6524a1f03c37",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_02.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_03": {
    "floor": "floors/2f3099a751d6033a.npz",
    "objects": "c31b3966dcbbbf328ea5d55cfdad472586fa9c46a749722d41bf0616eaa0e649",
-   "wad": "7c8f85bd7c778cb640ad4aba0e0428d210ee8a3f2bc57b3c1f3158216e6fe870",
+   "wad": "14e014d9b5f3d361dacc23408769bf71f173bac253458dad1b225d6ce95a6a78",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_03.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_04": {
    "floor": "floors/dfeaa0db40ce327b.npz",
    "objects": "cd7554397af817402204a702c5a3c56ab57fd6971ae87c82fee37f9bcc9e2e2b",
-   "wad": "7ab38980baeef85c16006f60568750d2944ea0d6a358f2114c5ea7f57dfe7608",
+   "wad": "b52f26e5482278088f328243788f0d58417367ffc4efa914e749ba4e18eeeb34",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_04.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_05": {
    "floor": "floors/027957de3035e289.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "5feba5b94da9874d8d3fde6448a84a53da20268cbe29d0d513e5e3df12501104",
+   "wad": "450b6ffc715c34e3b8dab0f686a7c518bf7177e4925ef6bbda1e301ad9e7e420",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_05.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_06": {
    "floor": "floors/605569ad3c1e44d7.npz",
    "objects": "ca3624c65c5343004453e6ac7b2a39b85f432a385520769ec5eac5acafbeab4f",
-   "wad": "cc462df2af7e4a107f721b89280bbc54de360f0ec535a89dc16cca9f7c801744",
+   "wad": "ec59ad78ca0ef228226e10e9a4b1ba27b65a90b20b59ccc0bf4807ca99ca81bf",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_06.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_07": {
    "floor": "floors/c461c61eac4e04e5.npz",
    "objects": "8ed0e66dea0be706be66780cfba9076d83b05a0c4ee4b8716b8d3f6150879c7c",
-   "wad": "63975ead20d63311dde555319b8fe38ee1c99cffd5f63ba2bceb864cb6dc21e0",
+   "wad": "dcbe77ffdc0c673276a7d52443c0d7628fbeaaac944ff327d9b1abfe2ed965f6",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_07.json"
   },
   "WizardCity/Gauntlets/WC_Triton_Gauntlet1/WC_Triton_Gauntlet_08": {
    "floor": "floors/6803ffc17533c799.npz",
    "objects": "029c6dc4ddfe8378164c56ac000a239b801b98cddc1e00ba123126ff4b92f7bc",
-   "wad": "f0ce8e993c8821dddb61a5935649161448aecf3ba4d38620b76d124fb4d6e013",
+   "wad": "31afe12f21446ea5482311e3897aada88010d046ea3573daf41455641efe6831",
    "zone": "zones/WizardCity-Gauntlets-WC_Triton_Gauntlet1-WC_Triton_Gauntlet_08.json"
   },
   "WizardCity/Interiors/WC_Housing_Dorm_Interior": {
    "floor": "floors/81bcb604e476c6e7.npz",
    "objects": "ba88d64e981b7c1fa262439c71892ede8154fae35254ad512fe38f867ea6cf6c",
-   "wad": "ce6727ee7e1398c0c882d0289be905d85807a6f36e0324f6b2d482e8623cdf60",
+   "wad": "b823163d458516d4073b0ea1c47de348d994356d7e7c2b818407107f3d8b2548",
    "zone": "zones/WizardCity-Interiors-WC_Housing_Dorm_Interior.json"
   },
   "WizardCity/WC_Duel_Arena": {
    "floor": "floors/c6520bbfed87f744.npz",
    "objects": "f909702a07dcf9b4cebcaccadd803650bfc83a775e8d1a3ba911457feb582a6c",
-   "wad": "3121dcb6b2f79d9d0d474c1b7a241778fd7427ef75033e2b40962e92e103f270",
+   "wad": "8d008b44fb57cad20be1fe8ea0a07cc425f4bc61f4e0d3295a35dd6cc908aee8",
    "zone": "zones/WizardCity-WC_Duel_Arena.json"
   },
   "WizardCity/WC_Golem_Tower": {
    "floor": "floors/b4a3439b0e5ba7b1.npz",
    "objects": "f53f6b609c832780427b809184b334fd751a08df85fb8c0c0d07167acc0ba46e",
-   "wad": "e0cdfa99def35a3156b54fb2eafd5f5e4951b554c209d92b43a4172b40215a90",
+   "wad": "bf90ad470ea88374b8495fe71a19b8d83966e9dd8eea3dc86d2aab32389db6c2",
    "zone": "zones/WizardCity-WC_Golem_Tower.json"
   },
   "WizardCity/WC_Hub": {
    "floor": "floors/d674effe1806002d.npz",
-   "objects": "069693b03e94f559743c0bc8c87a3b70677e4b2eaaf1d355a29ae29f4fca455e",
-   "wad": "e48260c7976cbffb7ec25c4654caf95e1bfac8fd6a97409d8b07b70515768520",
+   "objects": "0a142e6fb3242c08296d3f862c8d3031b1ff403cc50cde3358d505e61431c498",
+   "wad": "8377ed9c0deebeb2cf8de3abdc79b88f18414eec120f6601094a75525b206c26",
    "zone": "zones/WizardCity-WC_Hub.json"
   },
   "WizardCity/WC_NightSide": {
    "floor": "floors/5e212be0edb0a72b.npz",
    "objects": "f508fef62b98cfe9306bd0ab73eb7291eaa488b6d14c52fe9af87021b9f05009",
-   "wad": "19a796e29d2d3a6250950148d71e5a0a063d877edb185ccd96c93374aed71258",
+   "wad": "e61f0d9ebd797432e6e7669973456840709719f6e5ce31229c4805a38cf54ead",
    "zone": "zones/WizardCity-WC_NightSide.json"
   },
   "WizardCity/WC_Ravenwood": {
    "floor": "floors/d1c0b3cccb5de032.npz",
    "objects": "9a7422ab98a19baa1ffecd71b54320746a985572e03a881055bbacaacfab20f3",
-   "wad": "4360058a6f89c230127db08cb94087ff452f3c7c0c298411a5994d597dd29a28",
+   "wad": "578989600991d7b689e33e20da2485dadd554b042ee86dc001854d92d636c895",
    "zone": "zones/WizardCity-WC_Ravenwood.json"
   },
   "WizardCity/WC_Ravenwood_Teleporter": {
    "floor": "floors/e5a66eabe7472270.npz",
    "objects": "c849ca6a716fb4a05bd07e02e14c6fa9ef8b87d665a3b3fc0e484728d25c925f",
-   "wad": "5b0fdcdbefd268608819efa81ca90d350c1107f756cc138969c2dc02281bf570",
+   "wad": "a90c9d405b5d7c0b0740aa624d5e23c82ce57439b5b0479d9f8a2b6748a749b8",
    "zone": "zones/WizardCity-WC_Ravenwood_Teleporter.json"
   },
   "WizardCity/WC_Shop_Area": {
    "floor": "floors/a54ef6a0de6ca119.npz",
    "objects": "7384c4c284a1f32220167e7eaf6568b559c023524ccc3fdc2463004784e0bac4",
-   "wad": "de301b1d1256ebe949dd10586bf8107d9058eab99be7b15047a22948b908ab0a",
+   "wad": "514ffaf33ab59f7ace7b28dde25a8be4c54621d8f93889d26063eae312f183b0",
    "zone": "zones/WizardCity-WC_Shop_Area.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_Catacombs_ViggorsTomb": {
    "floor": "floors/1c607e83de5f102f.npz",
    "objects": "7daf1a8265bdaa33c385b3ea412af2c8e42d34e9d5c05d52e5d58462033397f3",
-   "wad": "04ff61adb2b004df570811053bd264cba25e7bc82b5b25b53a94a06c36615601",
+   "wad": "5dff05039ee6704941e858d22e165f2f7b974a20ffd6024be62086c5c5b5aef8",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_Catacombs_ViggorsTomb.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_Colossus_ThroneRoom": {
    "floor": "floors/0f29ac2f188c1d7f.npz",
    "objects": "9c93c15762a16bb14431f829f20f68cac274838e4c9dd9e7a6c39c4b033f464a",
-   "wad": "d53db80a681c93a8bf0423b938999e584da36831815decc5b005ada74114f4cd",
+   "wad": "63b3b23a1ff17c31df322b50615fe159bb68345213aa00c068f7b1f6bf14f27f",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_Colossus_ThroneRoom.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_Firecat_Theatre": {
    "floor": "floors/24ea944bf04571bb.npz",
    "objects": "9b4c1dccffccedb87aca2935bfb62da928c06b8adf8f6e402d4934cb59031033",
-   "wad": "c113508f994063eda84dda0a63f870ed04c7888673a0e69c26622da8de494139",
+   "wad": "6bdad403defe43afe64e5148da970ec687a751b7cab92a194c8a5481cd266c4f",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_Firecat_Theatre.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_HauntedCave_T1": {
    "floor": "floors/584f5bf0f3499603.npz",
    "objects": "4434b8793a497f1654bf8fea9a64af19ed625aa20dd046e5c60bd4fe4db03a44",
-   "wad": "5d99937b9e9b1bee9245f9c525a18c8864ba571866ab27ba227e97b402804033",
+   "wad": "b0197b219628e67f8580681348c79fdd3c50c4ba7039de41a9f7752775e751f1",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_HauntedCave_T1.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_OldeTown_AuctionHouse": {
    "floor": "floors/50ca0f5b1b1b9958.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b33173892a2474daef8a27148350722215b2fc91e97055d4a47255c4ed3d87ba",
+   "wad": "425b37d753d8c3810585063e708b91e73d4b9b6c6044274f62dde91db2eaefc5",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_OldeTown_AuctionHouse.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_OldeTown_T2": {
    "floor": "floors/b72c38be94017015.npz",
    "objects": "9b4c1dccffccedb87aca2935bfb62da928c06b8adf8f6e402d4934cb59031033",
-   "wad": "a1889b3382efe104a0fa91896261dfe3a79bede03e79bf223aad33f0f659423a",
+   "wad": "f9751e20515def0eeacfca2edc9ca4aba5120f4e0a3b00b2d29d581944324e7f",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_OldeTown_T2.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_PET_Park": {
    "floor": "floors/fad969237f447b49.npz",
    "objects": "2b583ba9b03b4a7f83ad7eec84f92f69cec1ba23e582491203c8b6425b95bdd2",
-   "wad": "4c56bafd5143604c39c04655d4f6182f740a78f1e10947d5a8bb9e9f0cff13d9",
+   "wad": "430a32049e67495841e131f6021d914435774c507d6b63d3d2595e1045aafee5",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_PET_Park.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_SkelKey_FathomlessTomb1": {
    "floor": "floors/88ac44d264a16136.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "2fd8493f50a40ef498f02d55e11601cd0035e641d334cf0f585640f19aa68211",
+   "wad": "3cca1d85f05c2bb5e5dd2bbfc9bc86c6f4b010b8f63e4e4a1a9f01512263aa2b",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_SkelKey_FathomlessTomb1.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_SkelKey_FathomlessTomb2": {
    "floor": "floors/88ac44d264a16136.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "a8318b7f6f4b71c917779a9d5bf675cb209d24e014ac3b609b4ddcc2cf459832",
+   "wad": "be97098d1bbceabb27a50c25cafa08a994436a65c6b0939657ac1f369f5ff183",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_SkelKey_FathomlessTomb2.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_Triton_T1": {
    "floor": "floors/e0ffe90b7a6f8769.npz",
    "objects": "4327f266a96ae9e78083657331d40c7676fb8e870d3e244b2b8b7abb56b5bf7e",
-   "wad": "cfcdb150b71d5c40b3e71bdece30ad7865a55b5acb2599b5d5e738f85ae04b52",
+   "wad": "a90f20876ebeb71c7dc8ba785817a548bc24ac277ea0a95f7cdb6aabcbc1235d",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_Triton_T1.json"
   },
   "WizardCity/WC_Streets/Interiors/WC_Triton_T2": {
    "floor": "floors/147126a8aef0bdf1.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "b382130574dcd5e57e6edd9dea0e7961d184d3c505ddfabf97f548a755671a16",
+   "wad": "d0450c8098cb3a7e8cb4e7139d623e01ed052d9fadbcc31884f7b4b5a3324595",
    "zone": "zones/WizardCity-WC_Streets-Interiors-WC_Triton_T2.json"
   },
   "WizardCity/WC_Streets/WC_Catacombs": {
    "floor": "floors/d2672d8ae14c58ed.npz",
    "objects": "c30e5c633d886d6897aa70b27cabfacd6d92600e5d036d84d45b3c9da3472653",
-   "wad": "469aeacd7e2fbf3c0891b951ebf1c5e444a8f4f40b0c46650f0bdd9976d1158c",
+   "wad": "07bdb31a0c9e32ecfbd4c70c9a1362ad16f7f79bbaeb21a8f6f80866fa661225",
    "zone": "zones/WizardCity-WC_Streets-WC_Catacombs.json"
   },
   "WizardCity/WC_Streets/WC_Catacombs_B": {
    "floor": "floors/fc50c812cd6eb1a1.npz",
    "objects": "c30e5c633d886d6897aa70b27cabfacd6d92600e5d036d84d45b3c9da3472653",
-   "wad": "de91aa835f0d01edcb94780ba4a99aa0554b5f861debcfd6572929bb0fe05ed1",
+   "wad": "1a5f3ce60fafcabeae80171c78affcca7bbafc027e9a52df878d20a4cfc22638",
    "zone": "zones/WizardCity-WC_Streets-WC_Catacombs_B.json"
   },
   "WizardCity/WC_Streets/WC_Colossus": {
    "floor": "floors/73d2158a3fd0fd91.npz",
    "objects": "52bc3d7801c828e67d5315f3464e8c0912340053ad0f8a37823d8fe0965b44cc",
-   "wad": "31180cdad16625752d5ea5b7239e2c0a36680436434c90e47d6297d34760c05d",
+   "wad": "afbed52d2275928b1bb0d5970b152871b7cdec2c56035fb26b8e75a327d909f5",
    "zone": "zones/WizardCity-WC_Streets-WC_Colossus.json"
   },
   "WizardCity/WC_Streets/WC_Cyclops": {
    "floor": "floors/982fa84d9388c13b.npz",
    "objects": "62775456fa5770b6f533e85c3dec9927ba33b1e2e5648068f51447e6f6c6e5cd",
-   "wad": "0999dcf3f6b32a1faafafa31116e3de1676457f078c6e330369e62af3b2ca6f8",
+   "wad": "884329e8aafc96cc0c3709d8d9057ee411722bd0c9f817282d8565447f819050",
    "zone": "zones/WizardCity-WC_Streets-WC_Cyclops.json"
   },
   "WizardCity/WC_Streets/WC_DarkCave": {
    "floor": "floors/b115214e89714d8e.npz",
    "objects": "57f7db3fa1c292735d33deabdba3ab012e0253b94f7c01cd20cb995a1b3e7ede",
-   "wad": "3d5ef97c5b2446e05b0bd1b327d299a9ea3eb23c0a2fc6530c8cd0408e86c940",
+   "wad": "5cb859ee3689d00aee73d49ace25015a370e07c9095c673757a4891d124f9238",
    "zone": "zones/WizardCity-WC_Streets-WC_DarkCave.json"
   },
   "WizardCity/WC_Streets/WC_Drains/Z00_ClubBackyard": {
    "floor": "floors/bc7a3758cead89cb.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "491b598e3c22694823f8f84c826e14ddc40f12d6f220cbf3baa02809a978ce48",
+   "wad": "1672b48317253a0c28d6e68293ceb379b7d6945fa7a54dd4497f49bc7267f666",
    "zone": "zones/WizardCity-WC_Streets-WC_Drains-Z00_ClubBackyard.json"
   },
   "WizardCity/WC_Streets/WC_Drains/Z00_ClubHouse": {
    "floor": "floors/9a4d2bf883e127c5.npz",
    "objects": "4b92c3315a0dfb67a836d9d61e1e61f12abf052581bef01dc2f648633a4f3799",
-   "wad": "beec9244d4ec6960fa4d791694dd435ae919f4b956c1a2f47c2cc385ca6aa367",
+   "wad": "7b79b6aca1f497e1d9421fea34c91145be507f2802d7864a9c607ec739dfa92d",
    "zone": "zones/WizardCity-WC_Streets-WC_Drains-Z00_ClubHouse.json"
   },
   "WizardCity/WC_Streets/WC_Drains/Z00_Drains_HUB": {
    "floor": "floors/db2c1ac19c5bdb15.npz",
    "objects": "c30e5c633d886d6897aa70b27cabfacd6d92600e5d036d84d45b3c9da3472653",
-   "wad": "c070cb3b11cdcc7c51eabd9b71828a403acd89a297804cc158e4e5e723b3433e",
+   "wad": "2ef130735386cb7a885ba56077b5ede3b558807ca6e8dd7584b874bd9b492262",
    "zone": "zones/WizardCity-WC_Streets-WC_Drains-Z00_Drains_HUB.json"
   },
   "WizardCity/WC_Streets/WC_Firecat": {
    "floor": "floors/60860eb20eb977b4.npz",
    "objects": "a51a94f532fd229f3a6b2d32157e2133e84b1c04dc229eca0850d07e0f66eeed",
-   "wad": "de504e6ee32f63c401d5b6c8c49dae5e1219918b8e2bf5a88490dd95b83ade59",
+   "wad": "532257a9f2a4fab582142ef3608ccc423a08f2b1a6c25ee425775d2e6fb4f1f8",
    "zone": "zones/WizardCity-WC_Streets-WC_Firecat.json"
   },
   "WizardCity/WC_Streets/WC_HauntedCave": {
    "floor": "floors/63d9940fa88c3868.npz",
    "objects": "552b889dccd3d56a36b819ac85baebd47dd00b4bba461e6fa1041e63e004c989",
-   "wad": "66e5cab9382f9edbe07ba5aeb242823ce7ac8b0f76216d300cd0dddf80c23023",
+   "wad": "76b275faa56f002523684d1ed94ebb5082ea49415a26e0f1a554a254f3274a74",
    "zone": "zones/WizardCity-WC_Streets-WC_HauntedCave.json"
   },
   "WizardCity/WC_Streets/WC_OldeTown": {
    "floor": "floors/090bee69155d2ff1.npz",
    "objects": "2610c617229534f63d70f534722eb5bdcdf4ad4733592fd68e46d2716fa2a264",
-   "wad": "f1eda6bd6b8dbe9c3bd34178d8bfbd7947a83b826534215ab43d7f5f26a95d8c",
+   "wad": "c8ab81de993a0995ceb59921b5fb914c27900f6ee5437822958719de7a8d0168",
    "zone": "zones/WizardCity-WC_Streets-WC_OldeTown.json"
   },
   "WizardCity/WC_Streets/WC_Triton": {
    "floor": "floors/1a2380f21e6d8ac3.npz",
    "objects": "5cffcad0e283ee03e57b0649437ba272e0e3baa94cf26f0be3180caa7cf311a0",
-   "wad": "4a7d348e0aa26967ae7a23b8e45e0c3ff4c9d390c14a5715a0739a529877eb4a",
+   "wad": "9b545b31d2ac839d7db4a9269008622d424ca5a95781e5ad05c01fa9d4e214f9",
    "zone": "zones/WizardCity-WC_Streets-WC_Triton.json"
   },
   "WizardCity/WC_Streets/WC_Triton_Underwater/WC_Triton_Underwater": {
    "floor": "floors/32efe340f5ad9b99.npz",
    "objects": "dd6363fde892059293f404df30619f3d090169c379b3c4ae76917a565293441d",
-   "wad": "887f0d37f5ce2a3cd3ff82ff2d977e80c0cb5aaeca08e0594a25f3afbf8e85fa",
+   "wad": "c96074bbe7e6002569d048499640b86187acf6ff2accddc4e356f745d0a9512b",
    "zone": "zones/WizardCity-WC_Streets-WC_Triton_Underwater-WC_Triton_Underwater.json"
   },
   "WizardCity/WC_Streets/WC_Triton_Underwater/WC_Triton_Warren01": {
    "floor": "floors/2253079d3b71dcbd.npz",
    "objects": "44cbacd035241598230ab1ca2f1be17f576c2b41c943f12c22c4dc60c034ba99",
-   "wad": "f17c389184bda9b558b8afa95f7089bb6df9f2d6b44e94d8bd2fddf82975802e",
+   "wad": "f52656d6642bacc82911f01c56849e00595be20789066fca43a65b91a5b74dce",
    "zone": "zones/WizardCity-WC_Streets-WC_Triton_Underwater-WC_Triton_Warren01.json"
   },
   "WizardCity/WC_Streets/WC_Triton_Underwater/WC_Triton_Warren02": {
    "floor": "floors/784fc73c1620fb4c.npz",
    "objects": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-   "wad": "c4faaf4cf70d67343a2e03d09e5adf208f32fcacc54804f4383d2d7bf74af568",
+   "wad": "75f80fd73915e03c55cd0b7f19757a33313fba4ca4a5062e5f6995e1e6693b95",
    "zone": "zones/WizardCity-WC_Streets-WC_Triton_Underwater-WC_Triton_Warren02.json"
   },
   "WizardCity/WC_Streets/WC_Unicorn": {
    "floor": "floors/02748c6c8eb24f9c.npz",
    "objects": "63d3b3062cdb0d9dadf1efa3ca09e5da316566842f74b4671182f693489dee7e",
-   "wad": "a8dcbbe8e5f60e00189895a974741e8a4473d273851db4f5bbc05d39c7308375",
+   "wad": "e3de44ed87bca058a294ef5fdb8540279f912572eda42f262e486d1cf2ffb6f7",
    "zone": "zones/WizardCity-WC_Streets-WC_Unicorn.json"
   },
   "Wysteria/Interiors/PA_Crystal_Tower": {
@@ -3148,7 +3148,7 @@
   "Zafaria/ZF_Z00_Hub": {
    "floor": "floors/ea3434d706607972.npz",
    "objects": "49ae192384401bb1907bdcec4038fe6f60505fafc3ccb81c8e22733b3d9e178c",
-   "wad": "4ec5aefcf77c32671f5c275333e9f6238eb66aea25d9ebebbbc17613c6b7dcdd",
+   "wad": "b9e93707b575370ced2bada0ad5d14e21efa9154c1d8d5e2395d0c71016e1cd5",
    "zone": "zones/Zafaria-ZF_Z00_Hub.json"
   },
   "Zafaria/ZF_Z01_Baobab_Crown": {
@@ -3166,13 +3166,13 @@
   "Zafaria/ZF_Z03_Savannah": {
    "floor": "floors/c3d10c0fd1ad0f3e.npz",
    "objects": "4c4725bf5268f98956b84651b6eacb8ca143f19603255389b791344c83a5710b",
-   "wad": "850ef309388084f83ec12598c2490a6d78e7b10f63ee7f4c0dbc82183f77b189",
+   "wad": "8b6685a2a38f1449c97d033d908392becfa122ca399d03101b9940ac897e5c09",
    "zone": "zones/Zafaria-ZF_Z03_Savannah.json"
   },
   "Zafaria/ZF_Z05_Zamunda_Outskirts": {
    "floor": "floors/82c9a3e217ac85c7.npz",
    "objects": "600e1353640ff0f6590957bce152abf96bebb7917e8e51f2b5402398f1d2f2d1",
-   "wad": "2064c008c75facb4722c158ff3ec961cdb159085ea2caa2b170e69f52a659435",
+   "wad": "4912f4935135a5a2f561f241f22681ada9959681fc1725d72edb8f191c972875",
    "zone": "zones/Zafaria-ZF_Z05_Zamunda_Outskirts.json"
   },
   "Zafaria/ZF_Z06_Zamunda": {
@@ -3184,7 +3184,7 @@
   "Zafaria/ZF_Z07_Stone_Town": {
    "floor": "floors/95442c78dc90f915.npz",
    "objects": "df822a840d4e03b9c80cf6b8e5ac902dc65cd7b448106230fec9e63fdf17e2eb",
-   "wad": "2c16dca0f29a5f4381fa83eff74a6a74dc3f67dcae07e4648e52c7bc2db8b1a3",
+   "wad": "429eecf2487d26a71fc14daecc2ebdf97956b2bd49fb2b0bd8f479d0b8935592",
    "zone": "zones/Zafaria-ZF_Z07_Stone_Town.json"
   },
   "Zafaria/ZF_Z08_Waterfront": {
@@ -3196,7 +3196,7 @@
   "Zafaria/ZF_Z09_Drum_Jungle": {
    "floor": "floors/17dbb2939c36dfad.npz",
    "objects": "3da2932224d12056538464fe8eed60962b86333f1193a90cbaf7ad623ae6ecba",
-   "wad": "8addef3656ae394177f631afcf0a20ad2a8669386e2695531ddadd974deea296",
+   "wad": "91912aa6f3eb2dd7045df33898d520204eef74a9c79feadeba4087d9d8987f5b",
    "zone": "zones/Zafaria-ZF_Z09_Drum_Jungle.json"
   },
   "Zafaria/ZF_Z10_Elephant_Graveyard": {
@@ -3214,7 +3214,7 @@
   "Zafaria/ZF_Z12_Shining_Mountain": {
    "floor": "floors/b2a3d34a06177b7a.npz",
    "objects": "90d189968790ea3ee6061ab5642f5eb62e4c7d8cdc49e96b13b9a2193f22f3bc",
-   "wad": "7e999ce4c48ff1ac63dc6aaef3ddee6892a4cea94fe13f7fc239a8e42376d0c5",
+   "wad": "f065bd471d4eba11564f9748bc1d98bf8ea3f37228a94b3571f48f2955fb1ddf",
    "zone": "zones/Zafaria-ZF_Z12_Shining_Mountain.json"
   },
   "Zafaria/ZF_Z13_Mirror_Lake_Drained": {
