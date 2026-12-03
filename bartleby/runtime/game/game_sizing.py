@@ -51,7 +51,7 @@ Nothing here is a QWidget or reads settings, so the arithmetic can be tested on 
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import NamedTuple
 
 from bartleby.runtime.game.tile_layouts import GAP, SIDE_SHARE, TileSize, grid_for
@@ -509,6 +509,19 @@ def aspect_family(resolution: tuple[int, int]) -> tuple[tuple[int, int], ...] | 
     return None
 
 
+def floored(family: Sequence[tuple[int, int]], floor: Collection[tuple[int, int]] = ()) -> tuple[tuple[int, int], ...]:
+    """The rungs of *family* from the one *floor* names for it upward, or all of it if it names none.
+
+    *floor* is a product's lowest rung for each family it sets one for, such as BartleBot's run
+    floor, 800x600 and 854x480: a game never goes below it, whatever its tile.
+    """
+    named = [rung for rung in family if rung in floor]
+    if not named:
+        return tuple(family)
+    least = named[0][0] * named[0][1]
+    return tuple(rung for rung in family if rung[0] * rung[1] >= least)
+
+
 def rung_tiles(family: Sequence[tuple[int, int]], dpr: float = 1.0) -> list[tuple[int, int]]:
     """The tile of each rung of *family*, smallest first, as ``tile_layouts.arrange`` takes them."""
     return [tile_size(rung, dpr) for rung in family]
@@ -533,11 +546,15 @@ def fits_tile(resolution: tuple[int, int], area: tuple[int, int], dpr: float = 1
 def _at_most_launch(
     launch: tuple[int, int], area: tuple[int, int], family: Sequence[tuple[int, int]], dpr: float
 ) -> tuple[int, int]:
-    """*launch* if a tile of *area* holds it, else the largest smaller rung of *family* that fits."""
+    """*launch* if a tile of *area* holds it, else the largest smaller rung of *family* that fits.
+
+    With no smaller rung, *launch* all the same: a game at or below its family's lowest rung,
+    the floor's included, keeps the size it launched at rather than being grown to one.
+    """
     if fits_tile(launch, area, dpr):
         return launch
     smaller = [rung for rung in family if rung[0] * rung[1] < launch[0] * launch[1]]
-    return fitting_rung(area, smaller or family[:1], dpr)
+    return fitting_rung(area, smaller, dpr) if smaller else launch
 
 
 def _at_most_pixels(family: Sequence[tuple[int, int]], cap: tuple[int, int] | None) -> Sequence[tuple[int, int]]:
@@ -555,6 +572,7 @@ def tile_targets(
     *,
     grow: bool = False,
     cap: tuple[int, int] | None = None,
+    floor: Collection[tuple[int, int]] = (),
 ) -> list[tuple[int, int] | None]:
     """The size each client should run at, in slot order, or None for one with no target.
 
@@ -577,9 +595,13 @@ def tile_targets(
     its tile, and for a Side tile always a rung below every Main tile's, since a follower
     has no use for more. *cap* never touches it. A client with no ladder has no target
     either way.
+
+    *floor* names the lowest rung of each family it sets one for (``floored``): no target is
+    ever below it, and a client launched below it keeps its launch size. BartleBot's run floor.
     """
     sizes = tile_sizes(tiles)
     families = [None if launch is None else aspect_family(launch) for launch in launches]
+    families = [None if family is None else floored(family, floor) for family in families]
     if TileSize.SIDE not in sizes:
         if len(sizes) < 2:
             return [launch if family else None for launch, family in zip(launches, families)]

@@ -553,6 +553,33 @@ def test_by_rung_all_equal_without_grow_shrinks_to_a_small_tile_and_comes_back(b
     assert game.game_targets() == {100: (640, 360), 101: (640, 360)}
 
 
+def test_by_rung_with_a_floor_no_game_goes_below_it_and_the_view_holds_it_whole(by_rung):
+    """BartleBot's run: the tiles shrink no further than the floor's grid, and each game no further than the floor."""
+    game = by_rung((1920, 971), [(1280, 720), (1280, 720)])
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False, floor=[(800, 600), (854, 480)])
+
+    assert (game.minimumWidth(), game.minimumHeight()) == required_game_area((854, 480), 2)
+    game.resize(*required_game_area((534, 300), 2))
+    game._recompute_geometry()
+    assert game.game_targets() == {100: (854, 480), 101: (854, 480)}
+
+
+def test_by_rung_with_a_floor_above_every_launch_the_view_floor_is_the_launch_grid(by_rung):
+    game = by_rung((1920, 971), [(640, 360), (640, 360)])
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False, floor=[(800, 600), (854, 480)])
+
+    assert (game.minimumWidth(), game.minimumHeight()) == required_game_area((640, 360), 2)
+    assert game.game_targets() == {100: (640, 360), 101: (640, 360)}
+
+
+def test_by_rung_a_layout_with_no_floor_drops_the_last_one(by_rung):
+    game = by_rung((1920, 971), [(1280, 720), (1280, 720)])
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False, floor=[(854, 480)])
+    game.set_layout(ALL_EQUAL, [True, True], by_rung=True, grow=False)
+
+    assert (game.minimumWidth(), game.minimumHeight()) == required_game_area((534, 300), 2)
+
+
 def test_by_rung_the_cap_never_touches_the_large_tile(by_rung):
     game = by_rung((1920, 971), [(640, 360), (640, 360)])
 
