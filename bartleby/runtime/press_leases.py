@@ -95,7 +95,10 @@ class _ClickLeasingMouse:
 
     def __init__(self, client) -> None:
         self._client = client
-        self._mouse = client.mouse_handler
+
+    @property
+    def _mouse(self):
+        return self._client.mouse_handler
 
     def __getattr__(self, name):
         return getattr(self._mouse, name)
