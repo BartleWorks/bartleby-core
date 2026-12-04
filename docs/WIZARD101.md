@@ -502,5 +502,8 @@ fuller simulator nothing imports. Checked 2026-10-14 against wizsprinter `e0bd4b
   the pet's spell does, so a heal or blade Willcast aimed `@ enemy` is wasted.
 - A spell template's `m_disposition` is 0 for every spell (Feint, Attenuate, Frenzy, Tower
   Shield...), so it cannot tell a buff from a debuff. Judge by effect type and the sign of
-  `m_effectParam` (wizsprinter `_AURA_SIGN`). Attenuate is `modify_incoming_damage` at
-  `enemy_single`, 4 rounds; a trap has 0.
+  `m_effectParam` (wizsprinter `_HOLDER_SIGN`). Attenuate is `modify_incoming_damage` at
+  `enemy_single`, 4 rounds; a trap has 0. A *hanging* effect's disposition is no better:
+  a blade on the hitter read as a harmful charm, so a Purge waiting on a debuff fired on
+  every bladed hitter (Captain Nemo, 2026-12-04). wizsprinter's `_effect_disposition` judges
+  those the same way, from `cc10043`.
