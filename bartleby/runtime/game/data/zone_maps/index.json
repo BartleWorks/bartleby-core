@@ -97,6 +97,12 @@
    "wad": "45e381542c9789a2a354bf95d497745f61cf6745c05ca7f178bbab021e52182f",
    "zone": "zones/Ahmarra-Interiors-AH_Z10I07_SkallofJudgement_Hard.json"
   },
+  "Ahmarra/Interiors/AH_Z10I08_MonsterChasm": {
+   "floor": "floors/8938b4968d484b6d.npz",
+   "objects": "f7af1527a1cdc99b0305284eae203f16dc2325b2d2fbd2fbf9cd623ea28d93fc",
+   "wad": "758e2e007a10fa78e623f9a4c09f12281b53086fc2aeb4176aee664438741316",
+   "zone": "zones/Ahmarra-Interiors-AH_Z10I08_MonsterChasm.json"
+  },
   "Ahmarra/Interiors/AH_Z10I13_LegionOfTheDeep": {
    "floor": "floors/c7e48654eb95af56.npz",
    "objects": "fdc922505c7d4be1180080f8051509d7d6c9df890d56b4a5afcab27359d8c6cb",

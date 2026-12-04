@@ -6,12 +6,14 @@ import numpy as np
 import pytest
 
 from bartleby.runtime.movement.collision import (
+    BOX,
     CYLINDER,
     LIP_RISE,
     MESH,
     NON_MOVEMENT,
     OBJECT,
     SPHERE,
+    WALKABLE,
     Solid,
     blocking_footprints,
     object_rotation,
@@ -66,6 +68,42 @@ def test_a_steep_lip_no_taller_than_a_step_is_floor_and_joins_the_floor_either_s
 def test_a_steep_face_taller_than_a_step_stays_a_cliff():
     assert len(walkable_triangles([mesh(floor(0, 0, 8, 400, 0, LIP_RISE + 10))])) == 0
     assert not _walkway(LIP_RISE + 10)
+
+
+def _slab(category: int = WALKABLE) -> Solid:
+    """A slab 2000 across and 100 deep, centered at z 1000 and tilted 4 degrees about x, as
+    Monster Chasm's platform is: its top rises toward -y."""
+    tilt = math.radians(4)
+    c, s = math.cos(tilt), math.sin(tilt)
+    rotation = (1.0, 0.0, 0.0, 0.0, c, -s, 0.0, s, c)
+    return Solid(BOX, category, rotation, (0.0, 0.0, 1000.0), 1.0, (2000.0, 2000.0, 100.0))
+
+
+def test_with_box_floor_a_walkable_box_is_floor_by_its_top_and_no_wall():
+    slab = _slab()
+
+    tris = walkable_triangles([slab], box_floor=True)
+
+    assert len(tris) == 2  # the top's two triangles, never the underside
+    tilt = math.radians(4)
+    top = 1000 + 50 * math.cos(tilt)  # the top face's center
+    assert tris[:, :, 2].min() == pytest.approx(top - 1000 * math.sin(tilt))
+    assert tris[:, :, 2].max() == pytest.approx(top + 1000 * math.sin(tilt))
+    assert blocking_footprints([slab], box_floor=True) == []
+
+
+def test_without_box_floor_a_walkable_box_is_a_wall_and_no_floor():
+    slab = _slab()
+
+    assert len(walkable_triangles([slab])) == 0
+    assert len(blocking_footprints([slab])) == 1
+
+
+def test_box_floor_leaves_a_box_not_flagged_walkable_a_wall():
+    slab = _slab(category=0)
+
+    assert len(walkable_triangles([slab], box_floor=True)) == 0
+    assert len(blocking_footprints([slab], box_floor=True)) == 1
 
 
 def test_a_cylinder_is_read_as_length_then_radius():

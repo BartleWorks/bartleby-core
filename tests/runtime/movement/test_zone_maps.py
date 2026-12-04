@@ -494,7 +494,10 @@ BUILT_BY = (
 # 2026-11-26: walkable_triangles keeps a step's lip. It runs when a map is built, not when a copy
 # is, so a copy of the same map is the same; a floor the rule changed has new bytes, and so a new
 # key. CACHE_VERSION kept.
-BUILT_BY_SHA = "3925d42fdac09e80c352a76daee6f3d3b54239fc531a62abce04810cd6a1ab47"
+# 2026-12-04: a zone of BOX_FLOOR_ZONES takes its walkable boxes' tops as floor. That too runs
+# only when a map is built: a copy is read through read_floor and grid_of, unchanged, and Monster
+# Chasm's floor file has new bytes, so a new key. CACHE_VERSION kept.
+BUILT_BY_SHA = "1c433e54ae95e369b21a2109f7f3dcfb22de4519353cee1519b45ca42d5d6d87"
 CHECKED_AT = 3
 
 

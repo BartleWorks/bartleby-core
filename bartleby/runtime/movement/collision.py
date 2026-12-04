@@ -1,7 +1,8 @@
 """A zone's floor and walls, read from its ``collision.bcd``.
 
-The floor is every mesh flagged walkable; the walls are its boxes, cylinders and spheres. The
-parser follows Deimos' ``src/collision.py`` (PeechezNCreem, ISC), and the rule for when a solid
+The floor is every mesh flagged walkable; the walls are its boxes, cylinders and spheres. In the
+zones of :data:`BOX_FLOOR_ZONES` alone, a box flagged walkable is floor by its top instead of a
+wall. The parser follows Deimos' ``src/collision.py`` (PeechezNCreem, ISC), and the rule for when a solid
 blocks a foot comes from Deimos' ``src/collision_math.py`` (GPL-3, as this library is). Moved
 from BartleBot's ``tools/probe_walk_route.py``; core's ``docs/WALKING.md``, *The floor*, has
 what each rule was measured against.
@@ -50,6 +51,20 @@ MIN_FLOOR_NORMAL_Z = 0.5
 # across rising 12 to 18 (61 to 73 degrees); left out, they left a hole a cell wide between the
 # street and the walkway, and the walk failed there in game.
 LIP_RISE = 20.0
+
+#: The zones whose boxes flagged walkable are floor, by each face that looks up, and not walls.
+#: Everywhere else the floor is the walkable meshes alone, whatever a box's flags say: taking
+#: every box's top as floor made every crate and wall top floor (core's ``docs/WALKING.md``,
+#: *What is not done*, item 10). A zone joins only once a walk there is shown to need it, and its
+#: map is rebuilt. A Challenge Mode copy is a zone of its own, so it is listed by its own name.
+BOX_FLOOR_ZONES = frozenset(
+    {
+        # Its raised platform, where the Monster Chasm minigame is played and every point a bot
+        # walks to stands, is one walkable box 3,098 by 3,264, tilted 4 degrees: walled, the zone
+        # had no floor above z 1360. The user's choice of 2026-12-04.
+        "Ahmarra/Interiors/AH_Z10I08_MonsterChasm",
+    }
+)
 
 
 @dataclass
@@ -118,14 +133,40 @@ def _to_world(points: np.ndarray, solid: Solid) -> np.ndarray:
     return points @ m + np.asarray(solid.location, dtype=float)
 
 
-def walkable_triangles(solids: list[Solid]) -> np.ndarray:
+def _box_tops(solid: Solid) -> np.ndarray:
+    """A box's faces that look up, as triangles in world space, (N, 3, 3): each face whose
+    outward normal is at least :data:`MIN_FLOOR_NORMAL_Z` upward, so a tilted slab's top and
+    never its underside. Sized as :func:`blocking_footprints` sizes a box."""
+    half = np.asarray(solid.params[:3], dtype=float) / 2
+    axes = np.asarray(solid.rotation, dtype=float).reshape(3, 3).T  # row k: local axis k in the world
+    out = []
+    for k in range(3):
+        for sign in (-1.0, 1.0):
+            normal = sign * axes[k]
+            if normal[2] / np.linalg.norm(normal) < MIN_FLOOR_NORMAL_Z:
+                continue
+            u, v = (j for j in range(3) if j != k)
+            corners = []
+            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+                local = np.zeros(3)
+                local[k], local[u], local[v] = sign * half[k], a * half[u], b * half[v]
+                corners.append(local)
+            world = _to_world(np.asarray(corners), solid)
+            out += [world[[0, 1, 2]], world[[0, 2, 3]]]
+    return np.asarray(out).reshape(-1, 3, 3)
+
+
+def walkable_triangles(solids: list[Solid], box_floor: bool = False) -> np.ndarray:
     """Every floor triangle in world space, (N, 3, 3): the walkable meshes' faces, cliffs left
-    out but not a step's lip (:data:`LIP_RISE`)."""
+    out but not a step's lip (:data:`LIP_RISE`). With *box_floor*, for a zone of
+    :data:`BOX_FLOOR_ZONES`, each walkable box's top too (:func:`_box_tops`)."""
     chunks = []
     for s in solids:
         if s.proxy == MESH and s.category & WALKABLE and s.faces:
             world = _to_world(np.asarray(s.vertices, dtype=float), s)
             chunks.append(world[np.asarray(s.faces, dtype=np.intp)])
+        elif box_floor and s.proxy == BOX and s.category & WALKABLE:
+            chunks.append(_box_tops(s))
     tris = np.concatenate(chunks) if chunks else np.empty((0, 3, 3))
     normals = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     lengths = np.linalg.norm(normals, axis=1)
@@ -167,11 +208,14 @@ def _convex_hull(points: np.ndarray) -> np.ndarray:
     return np.asarray(lower[:-1] + upper[:-1])
 
 
-def blocking_footprints(solids: list[Solid]) -> list[Footprint]:
-    """The footprint of every box, sphere and cylinder a wizard cannot walk through."""
+def blocking_footprints(solids: list[Solid], box_floor: bool = False) -> list[Footprint]:
+    """The footprint of every box, sphere and cylinder a wizard cannot walk through. With
+    *box_floor*, a walkable box is floor (:func:`walkable_triangles`), and no wall."""
     out = []
     for s in solids:
         if s.category & NON_MOVEMENT and not s.category & OBJECT:
+            continue
+        if box_floor and s.proxy == BOX and s.category & WALKABLE:
             continue
         if s.proxy == BOX:
             length, width, depth = (v / 2 for v in s.params)
