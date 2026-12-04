@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 
 from bartleby.runtime.movement import route as route_module
-from bartleby.runtime.movement.collision import Footprint
+from bartleby.runtime.movement.collision import WALKABLE, Footprint
 from bartleby.runtime.movement.gates import Gate
 from bartleby.runtime.movement.patrols import HARD, Patrol
 from bartleby.runtime.movement.route import (
@@ -68,6 +68,30 @@ def test_a_route_joins_two_storeys_by_the_stairs_and_by_nothing_else():
 def test_with_the_stairs_walled_off_there_is_no_route_between_the_storeys():
     planner = _planner(two_storeys(), box((1250, 150, 200), 100, 400, 600))
     assert planner.route((500, 500, 400), (500, 500, 0)) is None
+
+
+# --- walkable boxes ----------------------------------------------------------------------------
+
+
+def _platform_zone(zone: str) -> ZonePlanner:
+    """A street at z 0 and, above it, a platform that is one walkable box, its top at z 520."""
+    street = mesh(floor(0, 0, 2000, 1000, 0))
+    platform = box((1000, 500, 500), 1200, 800, 40, category=WALKABLE)
+    return build_planner(ZoneFiles(zone, [street, platform], [], {}))
+
+
+def test_a_listed_zones_walkable_box_is_floor_at_its_top():
+    planner = _platform_zone("Ahmarra/Interiors/AH_Z10I08_MonsterChasm")
+
+    x, y, z = planner.grid.world(*planner.node(1000, 500, 520))
+    assert z == pytest.approx(520) and math.hypot(x - 1000, y - 500) <= planner.grid.cell
+    assert planner.route((600, 300, 520), (1400, 700, 520)) is not None
+
+
+def test_an_unlisted_zones_walkable_box_is_no_floor():
+    planner = _platform_zone(ZONE)
+
+    assert planner.grid.world(*planner.node(1000, 500, 520))[2] == pytest.approx(0)
 
 
 # --- patrols -------------------------------------------------------------------------------

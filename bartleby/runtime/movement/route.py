@@ -29,7 +29,13 @@ from dataclasses import dataclass, field
 
 import numpy as np
 
-from bartleby.runtime.movement.collision import Footprint, Solid, blocking_footprints, walkable_triangles
+from bartleby.runtime.movement.collision import (
+    BOX_FLOOR_ZONES,
+    Footprint,
+    Solid,
+    blocking_footprints,
+    walkable_triangles,
+)
 from bartleby.runtime.movement.gates import Crossing, Gate, NoRoute, mark_walls
 from bartleby.runtime.movement.patrols import (
     HARD,
@@ -885,7 +891,7 @@ def build_planner(
     max_rise: float = MAX_RISE,
 ) -> ZonePlanner:
     """A zone's planner, from its files. The keywords are the probes' to vary; a run uses the defaults."""
-    grid = floor_grid(files.solids, cell)
+    grid = floor_grid(files.solids, cell, box_floor=files.zone in BOX_FLOOR_ZONES)
     passable = grid.passable(radius, max_rise)
     links, exits = links_and_exits(files, grid, passable, pieces(grid, passable, max_rise))
     gates = mark_walls(files.gates, links)
@@ -929,9 +935,11 @@ def links_and_exits(
     return links, zone_exits(files.volumes, files.teleports, links)
 
 
-def floor_grid(solids: Sequence[Solid], cell: float = CELL) -> Grid:
-    """The zone's floor from its ``collision.bcd``: rastered, and walled by its solids."""
-    return grid_of(walkable_triangles(list(solids)), blocking_footprints(list(solids)), cell)
+def floor_grid(solids: Sequence[Solid], cell: float = CELL, box_floor: bool = False) -> Grid:
+    """The zone's floor from its ``collision.bcd``: rastered, and walled by its solids. With
+    *box_floor*, for a zone of ``collision.BOX_FLOOR_ZONES``, its walkable boxes are floor."""
+    solids = list(solids)
+    return grid_of(walkable_triangles(solids, box_floor), blocking_footprints(solids, box_floor), cell)
 
 
 def grid_of(triangles: np.ndarray, footprints: Sequence[Footprint], cell: float = CELL) -> Grid:

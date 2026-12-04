@@ -62,7 +62,7 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from bartleby.runtime.movement import zone_maps  # noqa: E402
-from bartleby.runtime.movement.collision import blocking_footprints, walkable_triangles  # noqa: E402
+from bartleby.runtime.movement.collision import BOX_FLOOR_ZONES, blocking_footprints, walkable_triangles  # noqa: E402
 from bartleby.runtime.movement.gates import mark_walls  # noqa: E402
 from bartleby.runtime.movement.route import ZoneFiles, build_planner, grid_of, links_and_exits  # noqa: E402
 from bartleby.runtime.movement.zone_grid import pieces  # noqa: E402
@@ -126,8 +126,17 @@ def with_challenge_copies(zones: dict[str, list[str]], game_data: Path) -> dict[
 
 def build_group(group: Sequence[ZoneFiles]) -> tuple[bytes, dict[str, str]]:
     """The floor file and each zone's own file for zones sharing one ``collision.bcd``: the
-    grid built once, each zone's links and exits found on it as ``build_planner`` finds them."""
-    triangles, footprints = walkable_triangles(group[0].solids), blocking_footprints(group[0].solids)
+    grid built once, each zone's links and exits found on it as ``build_planner`` finds them.
+    A zone of ``BOX_FLOOR_ZONES`` has walkable boxes as floor, so it can share its floor only
+    with zones that are listed too: one floor file can't be built both ways."""
+    box_floor = {files.zone in BOX_FLOOR_ZONES for files in group}
+    if len(box_floor) > 1:
+        raise ValueError(
+            f"{', '.join(f.zone for f in group)} share a collision.bcd, and BOX_FLOOR_ZONES lists only some of them"
+        )
+    (box_floor,) = box_floor
+    solids = group[0].solids
+    triangles, footprints = walkable_triangles(solids, box_floor), blocking_footprints(solids, box_floor)
     grid = grid_of(triangles, footprints)
     passable = grid.passable()
     label = pieces(grid, passable)

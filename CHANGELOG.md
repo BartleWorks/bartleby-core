@@ -8,6 +8,18 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Added
+
+- **A walk map for Ahmarra's Monster Chasm**, which BartleBot's Monster Chasm bot walks in.
+  Its raised platform, where the bot's points are, is one tilted box flagged walkable, so
+  `collision.BOX_FLOOR_ZONES` names the zone: there, and only in the zones it names, a walkable
+  box is floor by its top and no wall, in a shipped map and in a planner built from a wad alike
+  (`walkable_triangles`, `blocking_footprints` and `route.floor_grid` take `box_floor`).
+  Everywhere else a box is a wall, as before (`WALKING.md`, *What is not done*, item 10), and
+  every other zone's map is byte for byte what it was. `CACHE_VERSION` is unchanged.
+
 ## 0.19.7
 
 ### Fixed

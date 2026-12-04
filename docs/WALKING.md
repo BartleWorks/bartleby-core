@@ -63,7 +63,8 @@ stretches to walk.
 `src/collision_math.py` (GPL-3, as core is).
 
 - **Floor** is every mesh with the WALKABLE flag (bit 1), rotated and placed by its matrix
-  (applied transposed, as Deimos does). Faces steeper than a normal z of 0.5 are cliff, not floor,
+  (applied transposed, as Deimos does), and in the zones `BOX_FLOOR_ZONES` names alone, the top
+  of every box with that flag (*What is not done*, item 10). Faces steeper than a normal z of 0.5 are cliff, not floor,
   **unless they rise no more than 20** (`LIP_RISE`, the step a walk takes, `STEP_TOL`): those
   are a step's lip, and a wizard walks over them. Ironworks' raised walkway ends in lips 3 to 5
   units across rising 12 to 18 (61 to 73 degrees); taken for cliffs, they left a hole a cell
@@ -966,3 +967,16 @@ In rough order of what a bot needs first. Most is a stage of BartleBot's Walking
     is rare. The Arena is joined by its stones instead. A zone split this way is found by
     recording a walk across the split with that tool, whose analysis names the solid in the
     way.
+
+    **The decision stands for every zone but those `collision.BOX_FLOOR_ZONES` names**, where a
+    box flagged walkable (bit 1) is floor by each face that looks up and no wall, in the map
+    built and in a planner built from the wad alike. Monster Chasm is the one, the user's choice
+    of 2026-12-04: its raised platform, where its minigame is played, is a single walkable box
+    3,098 by 3,264, tilted 4 degrees, and walled it left the zone no floor above z 1360, so every
+    point on it snapped 900 to 2,000 units away. Narrower than the Arena's trial, since it takes
+    only boxes flagged walkable and only in the zones named, it still was not made the rule:
+    57 of the 538 mapped zones have such boxes, 32 of them one 200 by 200 or larger (Heretical
+    Academy 31, Lemuria's hub 4), and none of their walks was shown to need them. A zone joins
+    the list once one is, and its map is rebuilt; `build_zone_maps.py` refuses a listed zone that
+    shares its `collision.bcd` with one that is not, since one floor file can't be built both ways.
+    A full rebuild with the list wrote every other zone's files byte for byte as before.

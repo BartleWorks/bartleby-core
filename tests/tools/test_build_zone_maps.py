@@ -8,7 +8,9 @@ import zipfile
 import pytest
 
 from bartleby.runtime.movement import zone_maps
+from bartleby.runtime.movement.collision import WALKABLE
 from tests.runtime.movement.test_zone_maps import TWIN, ZONE, _isles, _ship
+from tests.runtime.movement.zone_fixtures import box
 from tools import build_zone_maps as build
 from tools import zone_files
 
@@ -92,6 +94,32 @@ def test_rebuilding_an_unchanged_zone_writes_byte_identical_files():
     assert first_texts == second_texts
     with zipfile.ZipFile(io.BytesIO(first_floor)) as archive:
         assert {info.date_time for info in archive.infolist()} == {(1980, 1, 1, 0, 0, 0)}
+
+
+CHASM = "Ahmarra/Interiors/AH_Z10I08_MonsterChasm"  # in collision.BOX_FLOOR_ZONES
+
+
+def _with_platform(zone: str):
+    """The isles, as *zone*, with a platform above the west isle that is one walkable box."""
+    files = _isles(zone)
+    platform = box((1000, 500, 500), 1200, 800, 40, category=WALKABLE)
+    return dataclasses.replace(files, solids=[*files.solids, platform])
+
+
+def test_a_listed_zones_floor_file_holds_its_walkable_boxes_top_and_no_wall_for_them():
+    listed, _ = build.build_group([_with_platform(CHASM)])
+    unlisted, _ = build.build_group([_with_platform(ZONE)])
+
+    listed_triangles, listed_walls = zone_maps.read_floor(listed)
+    unlisted_triangles, unlisted_walls = zone_maps.read_floor(unlisted)
+    assert len(listed_triangles) == len(unlisted_triangles) + 2
+    assert listed_triangles[:, :, 2].max() == 520
+    assert len(listed_walls) == len(unlisted_walls) - 1
+
+
+def test_zones_sharing_a_floor_are_refused_when_only_some_are_listed():
+    with pytest.raises(ValueError, match="BOX_FLOOR_ZONES"):
+        build.build_group([_with_platform(CHASM), _with_platform(ZONE)])
 
 
 def test_a_file_already_holding_the_bytes_is_left_alone(tmp_path):
