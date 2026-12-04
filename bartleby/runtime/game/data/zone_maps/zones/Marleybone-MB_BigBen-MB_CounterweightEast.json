@@ -2341,21 +2341,6 @@
    ]
   },
   {
-   "name": "TeleportVol_Teleport location (Level1 BigBenHub Exit)",
-   "kind": "volume",
-   "source": [
-    0.0,
-    -5238.77685546875,
-    10.0
-   ],
-   "landing": "zone.nav node 525",
-   "target": [
-    2984.2275390625,
-    16023.6953125,
-    -204.1322021484375
-   ]
-  },
-  {
    "name": "Activator Volume (Level10 to Boss)",
    "kind": "volume",
    "source": [
@@ -2372,6 +2357,19 @@
   }
  ],
  "exits": [
+  {
+   "name": "TeleportVol_Teleport location (Level1 BigBenHub Exit)",
+   "center": [
+    0.0,
+    -5238.77685546875,
+    10.0
+   ],
+   "shape": "Sphere",
+   "radius": 100.0,
+   "length": 0.0,
+   "width": 0.0,
+   "height": 0.0
+  },
   {
    "name": "TeleportVol_Teleport location (Boss Level10 Exit)",
    "center": [

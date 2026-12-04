@@ -8,6 +8,18 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **A zone's way out is no longer taken for an in-zone link.** The teleport volume nearest a
+  zone's `Start`, within `zone_links.START_EXIT_REACH` (1,000), is never made a link by a
+  `zone.nav` edge starting near it (`zone_links.start_exit`). Monster Chasm's exit had become a
+  link to the Kaiju's platform, leaving the zone with no exit, and a walk after its first fight
+  routed into the exit and stopped at the game's prompt to leave. Rebuilt, three maps changed:
+  Monster Chasm's exit, and Big Ben's two counterweights' `Level1 BigBenHub Exit`, are exits
+  now; every other map is byte for byte what it was. `CACHE_VERSION` is unchanged.
+
 ## 0.19.8
 
 ### Added
