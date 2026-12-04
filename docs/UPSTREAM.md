@@ -226,6 +226,12 @@ Current pins, both on `main`:
   where they were fixed waits, and the round waits read the duel every 0.2 s, not 0.5 s.
   On top of `7900369` (`bartlebot-pin-20261021`), which polls for the friend-teleport
   confirmation.
+- **wizsprinter `cc10043`** (`bartlebot-pin-20261204`): a hanging effect is beneficial or
+  harmful by what it does, not by its disposition, which reads `both` on a blade as on a
+  weakness: a damage or heal over time by its type, a modifier by the sign of its param, an
+  aura by its strongest effect. So `harmful_charms` no longer counts a blade. Conditions and
+  the gambit/clear counts share one count. `main` also takes `dev`'s suite pin of wizwalker
+  `19df452`. Run in game on 2026-12-04. On top of `c561203`, below.
 - **wizsprinter `c561203`** (`bartlebot-pin-20261129`): `ally(last)` is the team's last seat.
   `team_order` reseats the order's players in the seats they hold, where it put everyone it
   doesn't name ahead of them, so a minion or someone else's wizard keeps its own seat and one

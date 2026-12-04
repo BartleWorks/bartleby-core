@@ -8,6 +8,18 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **`harmful_charms` and its kin count by what an effect does** (wizsprinter `cc10043`). A
+  hanging effect's own disposition reads `both` on a blade as on a weakness, and a `both`
+  effect counted for either side, so `?(ally(last).harmful_charms > 0) "Purge" @ ally(last)`
+  cast Purge on every bladed hitter. A damage or heal over time now counts by its type, a
+  modifier by the sign of its value, and an aura by its strongest effect. A trap on you no
+  longer counts toward `beneficial_wards`, nor a negative aura toward `beneficial_auras`, so a
+  shield or aura line they held back now casts. The gambit and clear counts read the same way.
+
 ## 0.19.6
 
 ### Fixed
