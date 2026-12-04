@@ -158,7 +158,7 @@ together from what the files do keep, in this order (`zone_links.py`'s `zone_lin
 | source | gives | where it holds |
 |---|---|---|
 | a volume's name | the arrival point sharing the most words, "to"/"from" breaking a tie, no link where two fit as well | Triton's six volumes (four walked, 1 to 5 off) |
-| `zone.nav` | for a volume the name leaves on its own piece, if its name says it moves the wizard (teleport, to) or a teleporting trigger fires on it (*Exits*), the far end of the quest arrow's edge starting at it | Lemuria's tower lifts, each named for the end it stands at; Krokotopia's Forgotten Tombs; Crimson Fields' passage north, an `Activator Volume` that carries the wizard 20,000 units to `FromBattlefieldAMain` and walks like a passage in game |
+| `zone.nav` | for a volume the name leaves on its own piece, if its name says it moves the wizard (teleport, to) or a teleporting trigger fires on it (*Exits*), and it is not the zone's way out beside Start (*Exits*), the far end of the quest arrow's edge starting at it | Lemuria's tower lifts, each named for the end it stands at; Krokotopia's Forgotten Tombs; Crimson Fields' passage north, an `Activator Volume` that carries the wizard 20,000 units to `FromBattlefieldAMain` and walks like a passage in game |
 | a carpet ride's template | its `InteractCarpetRide` names its zone and **the arrival point it lands on**. One naming no arrival point of its zone leaves it, and is no link by any rule here | Ahmarra's leaves and wing harnesses (12 in Primal Archipelago; `Leaf-ToBird` and the harness land where a player saw them land, `Leaf-ToBird` on a point farther from its return leaf than another); the Oasis's boat names a point on the Sphinx's island |
 | another ride's template | a zipline's `InteractableBehavior` holds its two ends as LOCATION records; it lands on the arrival point nearest the second (800 to 920 past it) | all four Floating Mountains ziplines; two pressed, 3 off each |
 | a stone's partner | a `TeleporterX` stone lands at the arrival point nearest `TeleporterX_ToMain`, and that one at the arrival point nearest the hub's stones; Dragonspyre names its own by letter and role in either order (`DS_TeleportStoneA_Main`, `ArenaTeleportStoneSecondaryA`), Main at the hub and Secondary at the far end | Triton's four (pressed, 1 to 5 off); Colossus, Cyclops, Firecat, nine Krokotopia zones and Hametsu give names like "StreetB", "Target_Arena", "BackToHub", "HamPorter2"; Dragonspyre's Arena, whose `FromMainStoneA` and `FromOuterStones` match (not yet pressed) |
@@ -246,6 +246,15 @@ exit is a volume that teleports a wizard and is not one of the zone's links
   lands on another piece of the zone is a link, not an exit. Taking that rule from the trigger
   rather than the name (2026-11-26) made links of nine volumes once taken for exits, in Crimson
   Fields, Nana's HQ, Krokotopia's hub and the Temple of Storms.
+- **The way back out is never a link by `zone.nav`**: the teleport volume nearest a zone's
+  `Start`, the arrival point a wizard entering it lands on, within `START_EXIT_REACH` (1,000;
+  `zone_links.start_exit`). A quest-arrow edge starting 264 units from Monster Chasm's exit made
+  it a link to the Kaiju's platform, so the zone had no exit at all, and a walk after its first
+  fight routed into the exit to save going past the spawners, stopping at the game's "leave the
+  dungeon?" prompt (2026-12-04). The same edge made a link of Big Ben's counterweights' second
+  exit, `Level1 BigBenHub Exit`. Those three stand 452 to 837 from Start, and across the 538
+  maps the nearest true link by `zone.nav` stands 1,401 (Mirage's rock); a rebuild changed those
+  three zones' maps and no other. A link its name pairs is left alone.
 - **How big each is** comes from `volumes.xml` (`zone_links.parse_volumes`). After a volume's
   position come its shape and size records: `m_radius`, and for a box `m_length`, `m_width` and a
   third side, the hashes being the type dump's for properties of those names. A volume with no

@@ -7,6 +7,7 @@ import pytest
 from bartleby.runtime.movement.collision import walkable_triangles
 from bartleby.runtime.movement.zone_grid import Grid, pieces
 from bartleby.runtime.movement.zone_links import (
+    START_EXIT_REACH,
     InteractTemplate,
     Link,
     PlacedObject,
@@ -17,6 +18,7 @@ from bartleby.runtime.movement.zone_links import (
     parse_interact_template,
     parse_volumes,
     parse_zone_nav,
+    start_exit,
     teleport_volumes,
     zone_exits,
     zone_links,
@@ -480,3 +482,44 @@ def test_a_teleporting_volume_whose_zone_nav_edge_lands_on_its_own_piece_stays_a
 
     assert links == []
     assert zone_exits([exit_], teleports, links) == [exit_]
+
+
+def test_the_teleport_volume_beside_start_is_the_way_out_whatever_zone_nav_says():
+    grid, passable, label = _islands()
+    exit_ = _volume("TeleportVol_Teleport source", (500, 500, 0))
+    nav = ZoneNav([(520, 500, 0), (3480, 500, 0)], [(0, 1), (1, 0)])
+    named = {"Start": (300, 300, 0), "Land_B_to_Kaiju": (3500, 500, 0)}
+    teleports = frozenset({exit_.name})
+
+    links = zone_links(ZONE, grid, passable, label, [exit_], [], named, nav, teleports)
+
+    assert links == []
+    assert zone_exits([exit_], teleports, links) == [exit_]
+
+
+def test_a_zone_nav_link_is_kept_where_another_teleport_volume_is_nearer_start():
+    grid, passable, label = _islands()
+    exit_, passage = _volume("Exit", (100, 100, 0)), _volume("Activator Volume", (900, 900, 0))
+    nav = ZoneNav([(920, 900, 0), (3480, 500, 0)], [(0, 1), (1, 0)])
+    named = {"Start": (100, 300, 0), "FromMain": (3500, 500, 0)}
+    teleports = frozenset({exit_.name, passage.name})
+
+    links = zone_links(ZONE, grid, passable, label, [exit_, passage], [], named, nav, teleports)
+
+    assert [(link.name, link.landing) for link in links] == [("Activator Volume", "FromMain")]
+    assert zone_exits([exit_, passage], teleports, links) == [exit_]
+
+
+@pytest.mark.parametrize(
+    ("named", "expected"),
+    [
+        ({"Start": (500, 1499, 0)}, ("Activator Volume", (500, 500, 0))),
+        ({"Start": (500, 1501, 0)}, None),
+        ({"FromMain": (500, 500, 0)}, None),
+    ],
+)
+def test_the_way_out_is_the_teleport_volume_nearest_start_within_reach(named, expected):
+    assert START_EXIT_REACH == 1000
+    volumes = [_volume("Activator Volume", (500, 500, 0)), _volume("Not a teleport", (500, 1400, 0))]
+
+    assert start_exit(volumes, frozenset({"Activator Volume"}), named) == expected

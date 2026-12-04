@@ -266,6 +266,11 @@ RIDE_LANDING_REACH = 1000.0  # a ride lands on the arrival point this near its f
 # no pair: the Krokotopia Crypt's twin "Teleporter-Static" have only a point 10,000 away.
 PAIR_LANDING_REACH = 2000.0
 PAD_REACH = 300.0  # an object this near a volume is the pad drawn at it
+# The teleport volume nearest a zone's Start, this near it, is the way back out (Monster Chasm's
+# exit 837 off, Big Ben's counterweights' 452 and 530); the nearest zone.nav link volume is
+# 1,401 off (Mirage's rock).
+START_EXIT_REACH = 1000.0
+START = "Start"  # the arrival point a wizard entering the zone lands on
 SHORTCUT_MIN = 1000.0  # a press that moves the wizard less than this, up included, is no link worth routing through
 
 _LINK_VOLUME = re.compile(r"teleport|activator", re.IGNORECASE)
@@ -639,7 +644,9 @@ def zone_links(
     stands at) takes its landing from zone.nav instead, if its name says it moves the wizard or
     it is one of *teleports*, the volumes a teleporting trigger fires on
     (:func:`teleport_volumes`): Crimson Fields' passage north is an "Activator Volume" that
-    carries the wizard 20,000 units. An object standing at a volume is the pad drawn there
+    carries the wizard 20,000 units. Not the zone's way out (:func:`start_exit`): a quest-arrow
+    edge starting at Monster Chasm's exit made it a link to the Kaiju's platform, and the zone
+    had no exit to keep a route out of. An object standing at a volume is the pad drawn there
     (Triton's Telepapads), not a link of its own. *label* is each passable spot's piece, from
     :func:`~bartleby.runtime.movement.zone_grid.pieces`."""
     by_name = link_candidates(volumes, named)
@@ -676,7 +683,8 @@ def zone_links(
             joined.add(link.name)
     if nav is not None:
         points = {n: p for n, p in named.items() if "cinematic" not in n.lower()}
-        unpaired = [(n, p) for n, p in moving if n not in joined and "cinematic" not in n.lower()]
+        way_out = start_exit(volumes, teleports, named)
+        unpaired = [(n, p) for n, p in moving if n not in joined and "cinematic" not in n.lower() and (n, p) != way_out]
         for (name, at), (landing, target) in nav_links(nav, unpaired, points, crosses).items():
             link = Link(name, at, landing, target)
             found = ends(link)
@@ -691,6 +699,22 @@ def zone_links(
         if label[found[0]] != label[found[1]] or shortcut:
             out.append(link)
     return out
+
+
+def start_exit(
+    volumes: Sequence[Volume], teleports: frozenset[str], named: Mapping[str, XYZ]
+) -> tuple[str, XYZ] | None:
+    """The zone's way back out, as (name, center): the teleport volume nearest its Start, if
+    within :data:`START_EXIT_REACH`. A wizard entering the zone lands at Start, beside the volume
+    that takes it back; no zone.nav edge makes that one a link. None with no Start, or none so near."""
+    start = named.get(START)
+    near = (
+        [(math.dist(v.center, start), v.name, tuple(v.center)) for v in volumes if v.name in teleports] if start else []
+    )
+    if not near:
+        return None
+    distance, name, center = min(near)
+    return (name, center) if distance <= START_EXIT_REACH else None
 
 
 def zone_exits(volumes: Sequence[Volume], teleports: frozenset[str], links: Sequence[Link]) -> list[Volume]:

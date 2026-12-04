@@ -234,24 +234,23 @@
     3766.33203125,
     203.35000610351562
    ]
-  },
+  }
+ ],
+ "exits": [
   {
    "name": "TeleportVol_Teleport source",
-   "kind": "volume",
-   "source": [
+   "center": [
     8133.498046875,
     6501.0849609375,
     203.34970092773438
    ],
-   "landing": "Land_B_to_Kaiju",
-   "target": [
-    -196.7073974609375,
-    3620.138916015625,
-    1857.376953125
-   ]
+   "shape": "Sphere",
+   "radius": 254.081298828125,
+   "length": 0.0,
+   "width": 0.0,
+   "height": 0.0
   }
  ],
- "exits": [],
  "gates": [
   {
    "name": "AH-Dark-Kaiju-ActionOneDropoff instance",

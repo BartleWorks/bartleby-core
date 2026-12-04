@@ -1787,24 +1787,22 @@
     -4962.4189453125,
     6.103516352595761e-05
    ]
-  },
+  }
+ ],
+ "exits": [
   {
    "name": "TeleportVol_Teleport location (Level1 BigBenHub Exit)",
-   "kind": "volume",
-   "source": [
+   "center": [
     1.322219967842102,
     -5208.9130859375,
     0.0
    ],
-   "landing": "Target location (Boss Level10 Exit)",
-   "target": [
-    25851.529296875,
-    16039.900390625,
-    -204.1322021484375
-   ]
-  }
- ],
- "exits": [
+   "shape": "Sphere",
+   "radius": 100.0,
+   "length": 0.0,
+   "width": 0.0,
+   "height": 0.0
+  },
   {
    "name": "TeleportVol_Teleport location (Boss Level10 Exit)",
    "center": [
