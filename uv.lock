@@ -73,7 +73,7 @@ requires-dist = [
     { name = "pyperclip", marker = "extra == 'qt'", specifier = ">=1.8" },
     { name = "pyqt6", marker = "extra == 'qt'", specifier = ">=6.9" },
     { name = "vdf", specifier = ">=3.4" },
-    { name = "wizsprinter", marker = "extra == 'runtime'", git = "https://github.com/BartleWorks/wizsprinter.git?rev=cc10043792c2964627f99a2c470c94bc21e62855" },
+    { name = "wizsprinter", marker = "extra == 'runtime'", git = "https://github.com/BartleWorks/wizsprinter.git?rev=8019831aad1723cc1bd7dc118c79424ce1ba4f85" },
     { name = "wizwalker", marker = "extra == 'runtime'", git = "https://github.com/BartleWorks/wizwalker.git?rev=19df4521a32927f29d3aa245310c35b627d983c8" },
 ]
 provides-extras = ["qt", "runtime"]
@@ -1003,7 +1003,7 @@ wheels = [
 [[package]]
 name = "wizsprinter"
 version = "0.5.5"
-source = { git = "https://github.com/BartleWorks/wizsprinter.git?rev=cc10043792c2964627f99a2c470c94bc21e62855#cc10043792c2964627f99a2c470c94bc21e62855" }
+source = { git = "https://github.com/BartleWorks/wizsprinter.git?rev=8019831aad1723cc1bd7dc118c79424ce1ba4f85#8019831aad1723cc1bd7dc118c79424ce1ba4f85" }
 dependencies = [
     { name = "lark" },
     { name = "wizwalker" },

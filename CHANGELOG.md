@@ -8,6 +8,16 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **A round no longer fails when the game rebuilds its combatants** (wizsprinter `8019831`).
+  A member read before the rebuild raises `MemoryInvalidated` on every read, and the round's
+  cached read could hold one, as a Sinek Spawn fight in Monster Chasm did. A read is cached
+  only once every member in it reads a participant, and checked each time it is served. A
+  round waits up to `COMBATANTS_SETTLE_TIMEOUT` for a whole read once.
+
 ## 0.19.9
 
 ### Fixed

@@ -226,6 +226,11 @@ Current pins, both on `main`:
   where they were fixed waits, and the round waits read the duel every 0.2 s, not 0.5 s.
   On top of `7900369` (`bartlebot-pin-20261021`), which polls for the friend-teleport
   confirmation.
+- **wizsprinter `8019831`** (`bartlebot-pin-20261204b`): the combatants are read again once
+  the game rebuilds their windows during a planning phase, where the round's cached read held
+  members that raise `MemoryInvalidated` and the round failed. A round caches only a whole
+  read, checks it each time it is served, and waits for one at most once. On top of
+  `cc10043`, below.
 - **wizsprinter `cc10043`** (`bartlebot-pin-20261204`): a hanging effect is beneficial or
   harmful by what it does, not by its disposition, which reads `both` on a blade as on a
   weakness: a damage or heal over time by its type, a modifier by the sign of its param, an
