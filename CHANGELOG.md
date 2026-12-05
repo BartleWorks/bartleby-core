@@ -8,6 +8,16 @@ core*, says how a release is cut.
 Versions are SemVer, with Cargo's rule while core is 0.x: a minor bump (0.2.0 to 0.3.0)
 can break a product, and a patch bump (0.2.0 to 0.2.1) breaks nothing.
 
+## Unreleased
+
+### Fixed
+
+- **A round a combatant is rebuilt under is played again** (wizsprinter `1c4bc69`). The
+  game can still rebuild a combatant between 0.19.10's check and the read after it, and that
+  read raised `MemoryInvalidated` and ended the wizard's combat, as a Sinek Spawn fight in
+  Monster Chasm did again. The round is replayed up to `ROUND_REPLAYS` (3) times while its
+  turn is unspent; once it has cast at a combatant or passed, it raises as before.
+
 ## 0.19.10
 
 ### Fixed

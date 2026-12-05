@@ -226,6 +226,10 @@ Current pins, both on `main`:
   where they were fixed waits, and the round waits read the duel every 0.2 s, not 0.5 s.
   On top of `7900369` (`bartlebot-pin-20261021`), which polls for the friend-teleport
   confirmation.
+- **wizsprinter `1c4bc69`** (`bartlebot-pin-20261204c`): a round is played again, up to
+  `ROUND_REPLAYS` times, when a combatant is rebuilt between the cached read's check and the
+  read after it and that read raises `MemoryInvalidated`, as long as the round has not cast
+  at a combatant or passed. The round's start is counted once. On top of `8019831`, below.
 - **wizsprinter `8019831`** (`bartlebot-pin-20261204b`): the combatants are read again once
   the game rebuilds their windows during a planning phase, where the round's cached read held
   members that raise `MemoryInvalidated` and the round failed. A round caches only a whole
